@@ -35,6 +35,10 @@
      "ours_sha256": {
       "type": "string"
      },
+     "previous_sha256": {
+      "type": "string",
+      "description": "bytes the last update replaced; still accepted, so an interrupted update can be restored"
+     },
      "original_file": {
       "type": "string",
       "description": "<sha prefix>.bin in the same folder"

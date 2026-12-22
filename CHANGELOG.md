@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.9.0 — 2026-12-22
+Audit of the SDK together with the engine project. Offline; nothing was installed and nothing here was seen in game. Details: `reports/AUDIT.md`.
+- Workflow `own_character.md` (default method) and five skills: own-character, animation, effects-and-transparency, names-and-icons, memory-budget. `skills/README.md` starts with a task -> skill -> tool table.
+- `templates/author_clips.py`, `sm.py pack`, `build_character.py --extra`.
+- `hka_spline.repack(tolerance=True)`: knots follow an error bound, unchanged channels stay native. Default of `author_clips.py`; `--uniform` keeps the old encoding.
+- Fixed: `update3.pak` and later are no longer read as native; `install --dry-run` reports files they hide. Damaged input, unsafe archive names and interrupted updates.
+- Corrected: arm angle per driver instead of 57 degrees; evidence levels; status of VOLTRIX and of the own-proportion method.
+
+## 1.8.0 — 2026-12-22
+Results of the engine project's phase 6. Offline; nothing was installed and nothing here was seen in game.
+- Corrected: iridescence does not replace the maps; transparent parts sort back to front with `_sortKey` on top; `_storeDisplayName` is the name to change.
+- Knowledge: causes of invisible and dark parts, shader cost, race picture order, what CharacterData really varies, podium music, the Crash kart flag, one incomplete native skin.
+- Knowledge: "native" files can be mods that left no backup record; how to tell and recover.
+- `knowledge/registry/character_atlas.json`: measures of all 68 drivers; donor selection uses it.
+- Skill `ctr-character-engine`: `render check|state|shaders`, `runtime deps|lifecycle|components`, `atlas ...`.
+
+## 1.7.0 — 2026-12-22
+Results of the engine project's phase 5. Offline; nothing was installed and nothing here was seen in game.
+- Fixed `hka_spline`: two- and three-frame clips got a degree 3 curve with too few points (TNT head clip of KIRITO and KUROBOSHI). Rebuild clips made with older versions.
+- Fixed voice plans: no script plays Positive/Negative, so `voice-plan` reports a line that is only there.
+- Added: `sm.py tune` (kart size, pedals, feet, idle timing), `"clean_voice"` in voice plans (baby drivers), `voice_prep.py --rms`, `packkit.screen` and the optional light of `to_srgb8`.
+- Knowledge: how clips are mixed and hands meet the wheel, the shader's colour curve, moving textures, the mixer from sample to speaker, distance fading; 8 claims.
+
+## 1.6.0 — 2026-12-22
+Full audit of code, documents and claims. Offline; nothing was installed. Details: `reports/AUDIT.md`.
+- Fixed: texture format is read from the file (RGBA8 supported, BC4 guess removed); voice budgets for drivers without a nested sample pak; `Igz.deps`.
+- Added: `mod-validate` refuses repeated IGZ dependencies; `hka_spline.repack` / `compare`; `ownrig.py`; `rigcheck.flips` / `fold_bones`;
+  `material.texture_slots` / `set_emissive`; `"line_rates"` in voice plans; `texture.py --ui`.
+- Knowledge: own-proportion method first, donor fit as fallback; in-game groups g1/g2; voice script rules; corrected claims.
+- Tests run with pytest (unittest skipped two files). Removed 32 stale `.pre-*` copies and the 1.0.0 reports.
+
 ## 1.5.0 — 2026-12-22
 Character engine project (Rust, separate folder) and ASTRO Character Lab. Checked offline; the only new in-game evidence is the lab's overall pass.
 - Fixed `ctrsdk/skinmaker/hka_spline.py`: `enc_quat40` keeps the sign of the largest component; `adaptive_fit` no longer explodes. Clips built with

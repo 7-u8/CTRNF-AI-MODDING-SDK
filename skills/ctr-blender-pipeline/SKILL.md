@@ -13,7 +13,7 @@ description: Run Blender safely in the background for inspection, arm repose, LO
 
 ## Procedure
 1. Always: blender -b --factory-startup -P tools/blender/<script>.py -- <args>  (never touch the user's open scene).
-2. Repose arms to the donor angle (57 deg): bl_repose_arms.py in.glb out.glb 57 --left --right (--left-hand/--right-hand to include hands).
+2. Repose arms to the donor's own angle (arm_angle_below_horizontal_deg of sm.py donor; 0 to 75 degrees, not the same for every driver): bl_repose_arms.py in.glb out.glb <angle> --left --right (--left-hand/--right-hand to include hands).
 3. Export tiers: bl_export_rest.py <model> <prefix_lod0>; then --decimate 0.5 / 0.45 / 0.3 for the race LODs (vertex groups kept).
 4. Render to check: bl_render_views.py <model> <out dir>.
 5. Blender's Python has no PIL: scripts write .npz/.json; images are finished in system Python.

@@ -11,6 +11,7 @@ build time nor ours (another mod touched it: conflict); verifies every written e
 changed; the backup is written and re-read before the pak is touched.
 """
 import json
+import re
 import time
 from pathlib import Path
 
@@ -33,6 +34,11 @@ def _running(archives, force):
     return is_game_running()
 
 
+def _known(m):
+    """hashes an entry of this install may hold: the original, ours, and what the last update replaced"""
+    return {m['original_sha256'], m.get('ours_sha256'), m.get('previous_sha256')} - {None}
+
+
 def _others(pak, mine):
     return [(e.path, e.offset, e.size, e.compression) for e in pak.entries if e.path not in mine]
 
@@ -52,12 +58,25 @@ def plan(zip_path, archives, backups, name):
             state = 'already_ours'
         elif m is None and cur == o['original_sha256']:
             state = 'will_install'
-        elif m is not None and cur in (m['original_sha256'], m.get('ours_sha256')):
+        elif m is not None and cur in _known(m):
             state = 'will_update'
         else:
             state = 'CONFLICT'
         rows.append(dict(key=k, state=state, current_sha256=cur[:16], expected_original=o['original_sha256'][:16]))
-    return dict(name=name, mod=str(zip_path), entries=rows, conflicts=sum(r['state'] == 'CONFLICT' for r in rows))
+    return dict(name=name, mod=str(zip_path), entries=rows, conflicts=sum(r['state'] == 'CONFLICT' for r in rows), hidden_by=_hidden(archives, ops))
+
+
+def _hidden(archives, ops):
+    """{added pak: [files]}: files of this mod that will not show, because update3.pak, update4.pak, ... win over update and update2. Same path only:
+    a loose file of an added pak also beats the same file inside a package, which is not looked up here"""
+    mine, out = {o['asset'].lower() for o in ops if re.fullmatch(r'update2?\.pak', o['archive'].lower())}, {}
+    for p in sorted(Path(archives).glob('update*.pak')):
+        if re.fullmatch(r'update([3-9]|\d\d+)\.pak', p.name.lower()):
+            with Pak(p) as pak:
+                hit = [e.path for e in pak.entries if e.path.lower() in mine]
+            if hit:
+                out[p.name] = hit
+    return out
 
 
 def install(zip_path, archives, backups, name, force_running=False, log=print):
@@ -92,8 +111,10 @@ def install(zip_path, archives, backups, name, force_running=False, log=print):
                     if sha256(f.read_bytes()) != sha256(cur):
                         raise InstallError('backup write failed: %s' % f)
                     m = man['entries'][k] = dict(original_sha256=sha256(cur), original_file=f.name, original_descriptor=pak.descriptor(e).hex())
-                elif sha256(cur) not in (m['original_sha256'], m.get('ours_sha256')):
+                elif sha256(cur) not in _known(m):
                     raise InstallError('CONFLICT %s: holds bytes that are neither the original nor ours' % k)
+                if sha256(cur) not in (m['original_sha256'], o['patched_sha256']):
+                    m['previous_sha256'] = sha256(cur)      # an update cut off before the write leaves these bytes in place
                 m['ours_sha256'] = o['patched_sha256']
                 if sha256(cur) != o['patched_sha256']:
                     todo.setdefault(a, []).append((e.index, e.path, new))
@@ -138,7 +159,7 @@ def restore(archives, backups, name, force_running=False, log=print):
                 cur = 'unreadable'
         if cur == m['original_sha256']:
             continue
-        if cur != m.get('ours_sha256'):
+        if cur not in _known(m):
             raise InstallError('%s holds neither ours nor the original (another mod wrote it after us): restore that mod first' % k)
         plan_.setdefault(a, []).append((e.index, asset, bytes.fromhex(m['original_descriptor']), (d / m['original_file']).read_bytes()))
     out = {}
@@ -181,7 +202,7 @@ def status(archives, backups, name):
                 s = sha256(pak.extract(pak.get(asset)))
             except PakError as ex:
                 s = 'error: %s' % ex
-        r = 'original' if s == m['original_sha256'] else 'ours' if s == m.get('ours_sha256') else 'OTHER'
+        r = 'original' if s == m['original_sha256'] else 'ours' if s == m.get('ours_sha256') else 'ours (previous version)' if s in _known(m) else 'OTHER'
         counts[r] = counts.get(r, 0) + 1
         rows.append(dict(key=k, state=r))
     return dict(name=name, mod=man.get('mod'), counts=counts, entries=rows)

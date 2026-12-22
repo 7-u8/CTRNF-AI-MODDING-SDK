@@ -67,6 +67,7 @@ def main():
     ap.add_argument('--icon')
     ap.add_argument('--select-icon', help='NN of octane_ui_custo_ico_char_racer_NN (find with ctr.py lookup <driver>)')
     ap.add_argument('--voice', nargs=2, metavar=('PLAN', 'WAVDIR'))
+    ap.add_argument('--extra', action='append', default=[], metavar='"PATH[#n]=FILE"', help='another finished file for the same zip, e.g. the .hka of author_clips.py (rules: sm.py pack)')
     ap.add_argument('--pristine', help='install names whose originals to build from (always build from pristine entries)')
     ap.add_argument('--name')
     ap.add_argument('--version', default='1.0.0')
@@ -141,6 +142,9 @@ def main():
         r, info = voice.replacements(ix, drv, json.loads(Path(a.voice[0]).read_text()), a.voice[1])
         repl.update(r)
         print('  voices: %s' % info)
+    if a.extra:
+        import sm
+        repl.update(sm.pack_targets(ix, a.extra))
     name = a.name or 'Custom character (%s)' % drv.capitalize()
     packkit.zip_mod(ix, repl, a.out, drv, drv.capitalize(), name, 'Built with CTRNF AI MODDING SDK templates/build_character.py', a.version)
     ix.close()

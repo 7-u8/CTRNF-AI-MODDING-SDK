@@ -2,7 +2,8 @@
 
 ## Logs [game]
 The PC host writes a run log next to the game (`last_run_*.log`): missing files ("Required file ... failed to load"), streaming
-errors and crash offsets. Read it first.
+errors and crash offsets. Read it first. Racer loads show as `Loading hero ... in poolNN` (pools 83-90 = the 26 MB heroData pools, one per racer);
+neither package names nor unloads are printed.
 
 ## Address spaces [file, EU+USA 1.21]
 - Crash-log "guest offset" = eboot ELF virtual address; rip = 0x800000000 + offset.

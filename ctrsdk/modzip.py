@@ -3,9 +3,11 @@ mod.zip = mod.json + payload files. mod.json['operations'] = [{kind:'archive_ass
 asset:'archives/DriverLiz.pak', payload:'payload/…', original_sha256, patched_sha256}, …].
 original_sha256 is the game's entry AT BUILD TIME: build from pristine entries, or the install will refuse."""
 import json
+import re
 import zipfile
 
-from .pak import sha256
+from .igz import IgzError, repeated_deps
+from .pak import MAGIC, Pak, PakError, sha256
 
 
 class ModError(ValueError):
@@ -22,11 +24,22 @@ def read(path):
     bad = [o.get('kind') for o in ops if o.get('kind') != 'archive_asset']
     if bad:
         raise ModError('unsupported operation kinds %s (only archive_asset)' % sorted(set(bad)))
+    for o in ops:                               # the name is joined to the game's archives folder: never let a package point elsewhere
+        if not re.fullmatch(r'[\w.-]+\.pak', str(o.get('archive'))):
+            raise ModError('not an archive name: %r' % o.get('archive'))
     return z, meta, ops
 
 
+def dependency_errors(data, name):
+    """every IGZ in a payload (nested paks included) that lists a dependency twice: the game would never finish loading it"""
+    if data[:4] == MAGIC:
+        with Pak(data, name) as p:
+            return [e for x in p.entries if x.path.lower().endswith(('.igz', '.pak')) for e in dependency_errors(x.read(), name + '>' + x.path)]
+    return ['dependency listed twice (never finishes loading in game): %s: %s' % (name, r) for r in repeated_deps(data)]
+
+
 def validate(path):
-    """-> report dict; checks every payload hash and duplicate targets"""
+    """-> report dict; checks every payload hash, duplicate targets and repeated IGZ dependencies"""
     z, meta, ops = read(path)
     rep = dict(file=str(path), name=meta.get('name'), version=meta.get('version'), operations=len(ops), archives={}, errors=[], warnings=[])
     seen = {}
@@ -38,6 +51,11 @@ def validate(path):
             d = z.read(o['payload'])
             if sha256(d) != o['patched_sha256']:
                 rep['errors'].append('payload hash mismatch: %s' % o['payload'])
+            else:
+                try:
+                    rep['errors'] += dependency_errors(d, o['asset'])
+                except (IgzError, PakError) as e:
+                    rep['errors'].append('damaged payload %s: %s' % (o['asset'], e))
         except KeyError:
             rep['errors'].append('payload missing: %s' % o.get('payload'))
         key = (o.get('archive'), o.get('asset'))

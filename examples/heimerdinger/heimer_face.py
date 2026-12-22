@@ -9,7 +9,7 @@ import os, sys
 import numpy as np
 from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
 from scipy.spatial import cKDTree
-SDK = os.environ.get('CTRSDK_ROOT', r'C:\Users\PC\Documents\CTRNF-AI-MODDING-SDK')
+SDK = os.environ.get('CTRSDK_ROOT') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 sys.path.insert(0, SDK)
 from ctrsdk.skinmaker import facerig as FR
 from ctrsdk.skinmaker.facerig import curtain

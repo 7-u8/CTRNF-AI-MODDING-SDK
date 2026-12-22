@@ -1,5 +1,5 @@
 """Regression tests for defects found on Rudeus over Small Norm v0.1.8 (offline, no game/Skin Maker):
-py -m unittest discover -s tests -v   (from the SDK root)"""
+py -m pytest -q tests   (from the SDK root)"""
 import sys
 import unittest
 from pathlib import Path

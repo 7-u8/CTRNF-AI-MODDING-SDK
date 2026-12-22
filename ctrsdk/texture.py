@@ -1,13 +1,14 @@
 """CTR Nitro-Fueled (PS4) texture codec.
 A texture file is an IGZ with one igImage2 object; its pixel data is section 2: every mip level is BCn blocks grouped in
 8x8-block tiles (row-major tiles, Morton order inside a tile), each level padded to at least one tile.
-Formats: BC1 (8 B/block), BC4 (8), BC3 (16), BC5 (16). The header does not name the format, it is inferred from the
-payload size and the texture kind (NormalMap -> BC5)."""
+The EXID fixup names the format by hash: BC1 (8 B/block), BC3 (16), BC5 (16), RGBA8 (single texels, stored BGRA). Checked on 3,000
+native textures; height maps are BC1 and the small default maps RGBA8, so never guess the format from size or name alone."""
 import struct, numpy as np
 from PIL import Image
 from . import igz3
 
-FORMATS = {'BC1': 8, 'BC4': 8, 'BC3': 16, 'BC5': 16}
+FORMATS = {'BC1': 8, 'BC4': 8, 'BC3': 16, 'BC5': 16, 'RGBA8': 4}
+FORMAT_IDS = {0xf8313483: 'BC1', 0xf0b976cf: 'BC3', 0x7d081e6a: 'BC5', 0x9b54fb48: 'RGBA8'}
 
 
 def morton_table():
@@ -24,7 +25,7 @@ MORTON = morton_table()
 
 
 def level_geometry(w, h, bsize):
-    bw, bh = max(1, (w + 3) // 4), max(1, (h + 3) // 4); tw, th = (bw + 7) // 8, (bh + 7) // 8
+    bw, bh = (w, h) if bsize == 4 else (max(1, (w + 3) // 4), max(1, (h + 3) // 4)); tw, th = (bw + 7) // 8, (bh + 7) // 8
     return bw, bh, tw, th, tw * th * 64 * bsize
 
 
@@ -42,16 +43,20 @@ def read_header(raw):
     g = igz3.Igz(raw); o = [x for x in g.objs if g.tname(x) == 'igImage2'][0]
     w, h = struct.unpack_from('<2H', g.data, o + 24); fl = struct.unpack_from('<I', g.data, o + 28)[0]
     pay = g.secs[2][1]; name = g.strings[g.u64(o + 16)] if (o + 16) in g.sites['RSTT'] else ''
-    return dict(w=w, h=h, mips=fl >> 16, payload=pay, name=name)
+    fid = struct.unpack_from('<I', g.fix['EXID'][1])[0] if 'EXID' in g.fix else None
+    return dict(w=w, h=h, mips=fl >> 16, payload=pay, name=name, format_id=fid)
 
 
 def detect_format(info, kind=''):
+    """the format the file names, None when this codec cannot handle it; size and kind decide only for a file without a format id"""
+    if info.get('format_id') is not None:
+        f = FORMAT_IDS.get(info['format_id'])
+        return f if f and payload_size(info['w'], info['h'], info['mips'], FORMATS[f]) == info['payload'] else None
     cands = [f for f, b in FORMATS.items() if payload_size(info['w'], info['h'], info['mips'], b) == info['payload']]
     if not cands: return None
     k = kind.lower()
     if 'normalmap' in k and 'BC5' in cands: return 'BC5'
-    if 'heightmap' in k and 'BC4' in cands: return 'BC4'
-    return 'BC1' if 'BC1' in cands else 'BC3'
+    return next((f for f in ('BC1', 'BC3', 'RGBA8') if f in cands), None)
 
 
 # ------------------------------------------------------------------ decoders (vectorised, one mip level)
@@ -90,6 +95,8 @@ def _assemble(vals, bw, bh, w, h):        # vals (n,16,c) in raster block order 
 def decode_level(pay, off, w, h, fmt):
     bsize = FORMATS[fmt]; bw, bh, tw, th, size = level_geometry(w, h, bsize)
     blk = np.frombuffer(pay, np.uint8, size, off).reshape(-1, bsize)[block_index(bw, bh, tw).ravel()]
+    if fmt == 'RGBA8':
+        return Image.fromarray(blk.reshape(h, w, 4)[:, :, [2, 1, 0, 3]].copy(), 'RGBA')
     if fmt == 'BC1':
         rgb = _bc1_blocks(blk); a = np.full((len(blk), 16, 1), 255.0); img = _assemble(np.concatenate([rgb, a], 2), bw, bh, w, h)
     elif fmt == 'BC3':
@@ -151,12 +158,12 @@ def _blocks(img):       # RGBA image -> (n,16,4) float in raster block order (si
 
 
 def encode_level(img, fmt):
-    blk, bw, bh = _blocks(img); bsize = FORMATS[fmt]
-    if fmt == 'BC1': out = _enc_bc1(blk[:, :, :3])
+    bsize = FORMATS[fmt]; blk, bw, bh = (None, *img.size) if fmt == 'RGBA8' else _blocks(img)
+    if fmt == 'RGBA8': out = np.asarray(img.convert('RGBA'))[:, :, [2, 1, 0, 3]].reshape(-1, 4)
+    elif fmt == 'BC1': out = _enc_bc1(blk[:, :, :3])
     elif fmt == 'BC3': out = np.concatenate([_enc_bc4(blk[:, :, 3]), _enc_bc1(blk[:, :, :3], (blk[:, :, 3:4] > 8).astype(np.float64))], 1)
     elif fmt == 'BC4': out = _enc_bc4(blk[:, :, 0])
     else:
-        nx = blk[:, :, 0] / 255 * 2 - 1; ny = blk[:, :, 1] / 255 * 2 - 1
         out = np.concatenate([_enc_bc4(blk[:, :, 0]), _enc_bc4(blk[:, :, 1])], 1)
     _, _, tw, th, size = level_geometry(img.width, img.height, bsize)
     dst = np.zeros((tw * th * 64, bsize), np.uint8); dst[block_index(bw, bh, tw).ravel()] = out
@@ -166,10 +173,7 @@ def encode_level(img, fmt):
 def mip_chain(img, mips, fmt):
     out = []; w, h = img.size
     for l in range(mips):
-        s = (max(1, w >> l), max(1, h >> l)); m = img if l == 0 else img.resize(s, Image.LANCZOS)
-        if fmt == 'BC3':          # keep colour out of fully transparent texels from darkening the mip edges
-            pass
-        out.append(m)
+        s = (max(1, w >> l), max(1, h >> l)); out.append(img if l == 0 else img.resize(s, Image.LANCZOS))
     return out
 
 

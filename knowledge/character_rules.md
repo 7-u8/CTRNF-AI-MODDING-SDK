@@ -20,8 +20,8 @@ Every rule names the project that taught it. Build USA 1.21 unless noted ("EU" =
 
 - Use the donor's **bind joints** (`sm.py donor`), not a guess. Keep head and torso near the donor's joints: a "seated" inverse
   solve put the head ~38 above its bone and it swung out on a long neck in idle variations (rejected) [game, Gojo V2 round 6].
-- Arms: the bind pose has arms 57 deg below horizontal. Repose the source arms in Blender (`bl_repose_arms.py`), otherwise hands
-  float 19 cm off the wheel [game, Gojo V1 38->57 deg, Yuji 44->57].
+- Arms: repose the source's arms to the donor's own bind angle (`arm_angle_below_horizontal_deg` of `sm.py donor <key>`; 0 to 75 degrees, NOT 57 for everyone) with
+  `bl_repose_arms.py`, otherwise hands float: 19 cm off the wheel on two 57-degree donors [game, Gojo V1 38->57 deg, Yuji 44->57].
 - Elbows/wrists/knuckles: Gin's elbow/wrist were 12-14 cm off Ami's joints; a 3-segment rotation onto shoulder->elbow->wrist->knuckles
   by the source's own weights took grip error 3.7 -> 0.8-1.1 cm [game, Gin round 6].
 - Ankles: Gin's ankles were 11.6 outside Ami's joints and the boots sat in the front wheels -> leg_align [exp, Gin round 12].
@@ -92,15 +92,57 @@ Every rule names the project that taught it. Build USA 1.21 unless noted ("EU" =
 - Robe/sleeve that "eats" a hand while steering: slim it [exp, Gin].
 - Check: hand points vs `Bone_L_HandAttach` in the driving idle (`sim_game`-style GRIP number), wrist skin through the cuff [game, Goku].
 
+## 6b. Own proportions instead of a fit onto the donor [game: VOLTRIX on the select screen; exp: races; file: KUROBOSHI]
+
+The method for any new humanoid or creature. Details and pitfalls: `lessons/own_proportions.md`, steps: `workflows/own_character.md`, helpers in `ctrsdk/skinmaker/ownrig.py`.
+- Native bones are carriers. Keep names, order, parents and inverse binds; store `W[b] = M[b] @ NB[b]` where M is the motion of your own bind.
+  The body then keeps its own height, limb lengths and head size in every clip.
+- Rewrite every clip. Take timing and events from the native clip, posture and acting from your own design.
+- The steering layer `race_driver_turn_partial` replaces spine, neck, head and arm bones (26 tracks on Komodo Joe): author it too, and hang extras
+  on bones it does not own.
+- `kartfit_additive` frame 1 must be identity; `tntheadscale_additive` frame 1 scales the head to .3. Both hold changes added to the pose, not poses.
+- Heads: 1 head in 6-7 for a serious character. The player rejected big heads and squashed bodies every time.
+
+## 6c. How the game mixes the clips, and what makes them natural [code and file: engine project, findings p5.a1.*, p5.m.*]
+
+- **Order:** base clip (idle, accel, ...) -> steering layer replaces every bone it has a track for (99% at full steer) -> additive clips (kart fit, TNT head)
+  are added in bone space -> the kart's `Bone_Rider` carries the whole driver (landing squash, spin-outs, body yaw come from the kart clips).
+  So arms, spine, head and face in `turn_partial` / `reverse_turn_partial` are what the player sees in every corner.
+- **Hands on the wheel:** no IK. Idle hands belong on the centred wheel; `turn_partial` frames 45 and 135 (full lock for most drivers) belong on the rim of the kart wheel
+  at its own frames 45 and 135. The game blends in between. Measure with `ctrchar anim hands <hka> <kart hka>`.
+- **Seat:** `Bone_Root` of the race clips holds seat offset and size. A new clip must keep it.
+- **Kart fit:** `_scaleKartUp` 1 moves wheel and pedals .63 m forward, `_pedalsCloseUp` 1 brings the pedals .41 m closer, `_applyLowerBodyKartFit` lets the game move the feet
+  for the kart. All drivers share the numbers' meaning; write them with `sm.py tune <driver> kart_size= pedals_close= feet_fit=`.
+- **Idle:** idle and idle_02 are drawn at random (62/38%); idle_03 plays after 30 s, then every 60 s. `sm.py tune ... idle_first= idle_every=` changes that.
+- **State changes** cross-fade with a smooth curve, .13 s for the driving states: start and end poses of neighbouring clips must be close or the body snaps through.
+- **Liveliness, native against ours** (`ctrchar anim quality <made> <native>`): natives move about 90 bones per clip, ours 39 (VOLTRIX), 75 (KUROBOSHI); face bones 34-37 against 21-25.
+  These are measurements, not a proven cause of a player's complaint.
+- **Two-frame clips need a degree 1 curve.** SDK 1.6.0 and older wrote degree 3 with two points for the TNT head clip (KIRITO, KUROBOSHI): malformed. Fixed in 1.7.0; rebuild old clips.
+- No data-only head look was found, and no driver clip exists for burning, shock or poison (those are material/effect side).
+
 ## 7. Materials, colour, gloss
 
 - **Albedo**: native colour maps never exceed ~200 luminance (Tawna hair median 151, Isabella hair 138, Ami skin 113, Tawna skin 101)
-  [file]. The game shows albedo a as about 1-exp(-2.7a): `packkit.native_albedo` inverts it (fitted on captures: grey 98 -> 139,
+  [file]. On captures albedo a looked like about 1-exp(-2.7a), an empirical fit: `packkit.native_albedo` inverts it (fitted on captures: grey 98 -> 139,
   skin 228/172/132 -> 240/222/191); colours on screen then matched the source (cheek 223/180/126 vs 228/172/132) [game, Goku round 3].
+  The shader's own curve [file]: the colour map is squared, multiplied by the light S, then y = 1.0275 c S / (c S + .22). Dark colours therefore come out darker and bright ones
+  flatter than the fit says. `packkit.screen(img, light)` previews it and `to_srgb8(img, light=)` inverts it; the light in a race is not known, so compare two or three values.
   A per-tile linear darkening (Gin E4) was retracted: it double-darkened tile overlaps [no].
-- **Gloss** (composite G): skin 10, dark hair 10-22, dark cloth 22, native skin/eyes 50-75 measured on some drivers — but gloss 60 on a
+- **Gloss** (composite G = smoothness; screen-space reflections start above 51 of 255): skin 10, dark hair 10-22, dark cloth 22, native skin/eyes 50-75 measured on some drivers — but gloss 60 on a
   model skin made white blotches and lost the eyes (Yuji) and 78 made Goku's hair plastic -> use 10-26 for skin/hair/cloth unless the
   material is metal/plastic [game, Yuji v2, Goku round 4].
+- Reflections alone do not explain white blotches: at gloss 60 their weight is only about 3.5% [file], and the sun highlight formula does not give them either; the cause is open.
+- **A part is invisible** [file, first one seen in game]: a dependency path listed twice in the materials file; a draw whose material name does not resolve; a material without the pass it needs;
+  colour alpha 0 on a transparent part, or below the clip limit; the mesh outside its stored box. Culling uses the stored boxes, never the moving vertices: make the box hold every pose.
+- **A part is too dark** [file]: vertex colour and `ig_color_value` multiply the map before the lighting squares it (0.5 leaves about a quarter); composite B (metal) removes diffuse light.
+- Run `ctrchar render check <materials.igz>` on every materials file before packing: it reports these faults where the file shows them (0 errors on 797 native files). A clean result does not mean it looks right.
+- Cost per pixel, instructions/texture reads [file]: standard 106/3, emissive +3/1, anisotropic 172/3, iridescent 235/3, fur about 335/6, transparent 319/8 (the dearest).
+- Emissive has no strength field: 255 shows the raw texel, never brighter, and drives bloom [file].
+- **Moving textures and colours** [file]: a material may loop a texture shift, a rotation or a colour (Nash water, N. Trance). `ctrchar render scroll` edits one, `render anim-add`
+  gives one to a material that has none (`scroll`, `spin`, `flip` for picture-by-picture frames, `color` and `pulse` for opaque or cut-out materials). Not seen in game yet.
+- Effects: `ctrchar render timeline <vfx>` prints when each emitter starts and its rate, life, size, alpha and colour over time [file]. Transparent parts are drawn after every opaque part, back to front; a higher `_sortKey` always draws on top, a positive `_sortDepthOffset` draws the part earlier [file]. Whether they write depth is open.
+- Iridescence changes colour and metal/gloss by view angle on top of your maps (1.7.0 said it replaces them: too strong); switch it off for your own textures [file].
+- Transparent parts light themselves and cast no shadow; no refraction [file]. A permanent effect belongs to the kart's data, not the driver's [file].
 - Iridescence: Ami's Outfit material has `standard__iridescentEnabled=1`; turning it off is a valid one-flag mod but was NOT the cause
   of Gin's washout [exp]. Liz/Goku: set to 0 on the Outfit material of every Liz material file [game].
 - Palette-ramp atlas (u = light, v = colour row, 16 tiles so mips do not bleed) avoids texture work entirely [game, Goku].

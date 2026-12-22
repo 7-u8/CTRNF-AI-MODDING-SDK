@@ -1,5 +1,5 @@
 {
- "_comment": "ids = WAV file names (without .wav) in the wav folder made by tools/voice_prep.py. Rules: no 'silence' on frequent events (Boosting, BigAir, ItemUse, ItemDrop, PassingRacer, Positive); follow-ups share no line (ItemUse/ItemDrop -> Positive, Boosting -> PassingRacer, BigAir -> Boosting); more distinct lines on Boosting/BigAir. Lists shorter than an event's slots are cycled. Check with: py tools/ctr.py --json voice-plan <this file>",
+ "_comment": "ids = WAV file names (without .wav) in the wav folder made by tools/voice_prep.py. Rules: no 'silence' on frequent events (Boosting, BigAir, ItemUse, ItemDrop, PassingRacer); events heard close together share no line (Boosting/PassingRacer, BigAir/Boosting); no script plays Positive/Negative, so put no line only there; more distinct lines on Boosting/BigAir. Lists shorter than an event's slots are cycled. Check with: py tools/ctr.py --json voice-plan <this file>",
  "events": {
   "BeenHit": ["hurt1", "hurt2", "hurt3"],
   "BeenHit_Burned": ["hurt2"], "BeenHit_Crushed": ["hurt3"], "BeenHit_Eaten": ["hurt1"], "BeenHit_Electrified": ["hurt2"],
@@ -9,9 +9,10 @@
   "BigAir": ["air1", "air2", "air3"],
   "PassingRacer": ["pass1", "pass2"],
   "ItemUse": ["item1", "item2"], "ItemDrop": ["item3", "item1"],
-  "Positive": ["happy1", "happy2"], "Negative": ["sad1"],
+  "Positive": ["boost1", "win1"], "Negative": ["sad1"],
   "Win": ["win1"], "Lose": ["sad1"], "Selected": ["select1"],
   "Podium_Lose": ["sad1"], "Podium_Victory": ["win1"]
  },
+ "line_rates": true,
  "podium": {}
 }

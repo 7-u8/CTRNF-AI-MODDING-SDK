@@ -11,7 +11,7 @@
   py tools/ctr.py lookup <driver>                every file of one driver (LODs, textures, materials, skins, banks, anims, icons)
   py tools/ctr.py drivers                        driver keys present in update/update2
   py tools/ctr.py voice-bank <driver>            events -> slots -> recordings, duplicates, silent slots, cooldowns
-  py tools/ctr.py voice-export <driver> <out dir> [--lang English]   decode the driver's race lines to WAV
+  py tools/ctr.py voice-export <driver> <out dir> [--lang English]   the driver's lines: native ones as .mp3 (unchanged MPEG), replaced ones as .wav
   py tools/ctr.py voice-plan <plan.json>         check + simulate an event plan {event: [clip ids]}
   py tools/ctr.py mod-validate <mod.zip>
   py tools/ctr.py install <mod.zip> --name <install name> [--dry-run]
@@ -22,6 +22,7 @@ import argparse
 import json
 import re
 import sys
+import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -387,7 +388,7 @@ def main(argv=None):
     OUT_JSON = a.json
     try:
         a.f(a)
-    except (PakError, install.InstallError, modzip.ModError) as e:
+    except (install.InstallError, OSError, ValueError, zipfile.BadZipFile) as e:          # PakError, IgzError and ModError are ValueErrors
         emit(dict(error=str(e), kind=e.__class__.__name__))
         sys.exit(2)
 

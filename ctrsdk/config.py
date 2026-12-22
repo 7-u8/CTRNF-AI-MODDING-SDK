@@ -59,4 +59,28 @@ def use_skinmaker(cfg=None):
     kit = p / 'ctrskin' / 'kit'
     if str(kit) not in sys.path:
         sys.path.insert(0, str(kit))
+    _native_paks_only()
     return p
+
+
+def _native_paks_only():
+    """builds must not read or write update3.pak, update4.pak, ...: those are added by mods or experiments, not part of the game"""
+    import re
+    import sys
+    from ctrskin.archives import GameIndex
+    if getattr(GameIndex, 'skips_added', False):
+        return
+    init = GameIndex.__init__
+
+    def __init__(self, *a, **k):
+        init(self, *a, **k)
+        added = {n for n in self._paks if re.fullmatch(r'update([3-9]|\d\d+)\.pak', n.lower())}
+        if added:
+            for path in list(self.by_path):
+                keep = [l for l in self.by_path[path] if l.top not in added]
+                if keep:
+                    self.by_path[path] = keep
+                else:
+                    del self.by_path[path]
+            print('note: %s added by a mod or experiment; its files win in the game over anything installed here, and are not used as a source' % ', '.join(sorted(added)), file=sys.stderr)
+    GameIndex.__init__, GameIndex.skips_added = __init__, True

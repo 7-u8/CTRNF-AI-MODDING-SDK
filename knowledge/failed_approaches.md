@@ -34,5 +34,10 @@
 | Dropping the largest quaternion component's sign | antipodal neighbours that native clips never have | engine project |
 | Judging an SDK rotation error by one cause | the lab's 171 deg error came from its 0.4 tolerance, not from the sign (same error with either encoder) | engine project |
 | A new pak with slop 0 | the lookup would miss most files, with no error; caught offline by comparing with native paks | engine project, phase 3 |
+| Rebinding a finished model onto the donor's proportions (Kirito over Komodo Joe) | passed every offline check and render, rejected in game at first sight; the exact visual fault was not recorded | Kirito |
+| Reading the elbow direction from each frame's native pose | arms turn over by 180 deg between frames; carry one rest direction with `ownrig.arc` | KUROBOSHI |
+| Enlarging the head to make a small driver readable | rejected three times | KUROBOSHI |
+| Pointing two texture slots at one new file | the path is listed twice in `TDEP`, the file never finishes loading, the character is invisible | engine project, group g2 |
+| Grouping voice budgets by nested entry for a driver without a nested sample pak | every sample became its own group, nothing fitted | KUROBOSHI |
 | Rebuilding `systemData_*.lng` from the game's copy while the hub runs | hides the hub's own menu labels; start from the hub's version | engine project, phase 3 |
 | Oversized test files on a driver, tested in a race with computer drivers | an opponent may carry the risky driver and crash the race; use Time Trial | engine project, phase 3 |

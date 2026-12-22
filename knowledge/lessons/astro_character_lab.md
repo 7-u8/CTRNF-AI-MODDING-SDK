@@ -1,6 +1,6 @@
 # ASTRO Character Lab: eight variants over Nash's default outfit
 
-USA 1.21, 2026-12-21. The owner reported: all eight passed the initial in-game test. No observation per variant was recorded, so [game] below means
+USA 1.21, 2026-12-21. (Later single-variable tests answered part of this: `engine_groups.md`.) The owner reported: all eight passed the initial in-game test. No observation per variant was recorded, so [game] below means
 "loads and runs", nothing about looks.
 
 | Variant | [game] | Not observed |
@@ -16,7 +16,7 @@ USA 1.21, 2026-12-21. The owner reported: all eight passed the initial in-game t
 
 Lessons [file]:
 - Fewer draws than the donor is fine; unused draw records stay in the file.
-- 25 bones per draw is the builder's limit and the native maximum, not a proven engine maximum.
+- 25 bones per draw is a real limit: the shader constant `ig_matrix_blending` holds 25 matrices (1200 bytes).
 - Glass exists only in Nash LOD0-2; LOD3-4 need another material.
 - Only the `Armor` material has its emissive map enabled; editing another material's emissive texture does nothing by design.
 - The two .hka copies and the two combat copies differ: build each from its own original.

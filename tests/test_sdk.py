@@ -1,4 +1,4 @@
-"""Offline regression tests (no game, no Blender, no Skin Maker): py -m unittest discover -s tests -v   (from the SDK root)"""
+"""Offline regression tests (no game, no Blender, no Skin Maker): py -m pytest -q tests   (from the SDK root)"""
 import json
 import os
 import struct

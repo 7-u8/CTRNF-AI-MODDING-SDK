@@ -30,7 +30,8 @@ class Igz:
         s.fix={}; p=s.secs[0][0]
         for _ in range(cnt):
             tag,n,length,start=struct.unpack_from('<4sIII',raw,p)
-            s.fix[tag.decode()]=(n,raw[p+start:p+length]); p+=length
+            if length<16: raise ValueError('damaged fixup table')
+            s.fix[tag.decode('latin1')]=(n,raw[p+start:p+length]); p+=length
         s.data=raw[s.secs[1][0]:s.secs[1][0]+s.secs[1][1]]
         s.types=read_strings(s.fix['TMET'][1],s.fix['TMET'][0])
         s.strings=read_strings(s.fix['TSTR'][1],s.fix['TSTR'][0]) if 'TSTR' in s.fix else []

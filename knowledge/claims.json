@@ -1,9 +1,10 @@
 {
  "legend": {
-  "game": "seen working in the running game",
-  "file": "confirmed offline by reading/writing files",
-  "exp": "experimental",
-  "assume": "inference",
+  "game": "seen in the running game (runtime-verified)",
+  "code": "read in the executable or a shader (executable-verified)",
+  "file": "measured offline in the files or by a test (offline-verified)",
+  "exp": "built, in-game result unknown (experimental)",
+  "assume": "inference (unresolved)",
   "no": "does not work"
  },
  "builds": {
@@ -41,8 +42,8 @@
   {
    "id": "layering",
    "topic": "archives",
-   "claim": "loose update2.pak entries are searched before update.pak and before nested driver paks (last mounted first); still replace every copy",
-   "status": "file",
+   "claim": "loose update-pak entries win over nested driver paks, last mounted pak first (seen for a texture, an .hka and a materials package); still replace every copy",
+   "status": "game",
    "source": "Liz bank 41 vs 39 events; CTRNF-CHARACTER-ENGINE disassembly 0x14ebf50/0x14e6790",
    "build": "USA",
    "see": "architecture.md"
@@ -111,11 +112,11 @@
    "see": "failed_approaches.md"
   },
   {
-   "id": "arm-57",
+   "id": "arm-angle",
    "topic": "pose",
-   "claim": "bind pose arms are 57 deg below horizontal; repose sources or hands miss the wheel",
+   "claim": "the source's arms must stand at the donor's own bind angle or the hands miss the wheel. The angle differs per driver: 0 to 75 degrees below horizontal over 60 drivers (median 35; Tawna, Isabella, Ami, Liz, Megumi 57); 8 drivers have no upper-arm and hand bones",
    "status": "game",
-   "source": "Gojo V1, Yuji; sm.py donor tawna",
+   "source": "seen in game for 57-degree donors (Gojo V1, Yuji); angles measured on 60 native models from the bind joints and, separately, from the skinned vertices",
    "build": "EU+USA",
    "see": "character_rules.md"
   },
@@ -192,15 +193,6 @@
    "see": "character_rules.md"
   },
   {
-   "id": "composite-channels",
-   "topic": "materials",
-   "claim": "_g composite: G gloss, B metal, R third input",
-   "status": "file",
-   "source": "Gin round 8",
-   "build": "USA",
-   "see": "formats.md"
-  },
-  {
    "id": "material-bool",
    "topic": "materials",
    "claim": "igShaderConstantValueBool value at +24, name pointer at +16; file edit takes effect after restart",
@@ -257,8 +249,8 @@
   {
    "id": "cooldown",
    "topic": "audio",
-   "claim": "CSound +132 (0x84) float is _cooldown (the executable's own field name); values fit seconds",
-   "status": "file",
+   "claim": "CSound +132 (0x84) is _cooldown in seconds, kept per sound, started only when a voice starts",
+   "status": "code",
    "source": "CTRNF-CHARACTER-ENGINE schema",
    "build": "USA",
    "see": "audio.md"
@@ -315,7 +307,7 @@
    "status": "exp",
    "source": "SDK audit 2026-12-03",
    "build": "USA",
-   "see": "workflows/full_character.md"
+   "see": "../workflows/full_character.md"
   },
   {
    "id": "voice-build-sdk",
@@ -324,7 +316,7 @@
    "status": "file",
    "source": "SDK audit (synthetic tones)",
    "build": "USA",
-   "see": "skills/ctr-voice-replacement/SKILL.md"
+   "see": "../skills/ctr-voice-replacement/SKILL.md"
   },
   {
    "id": "hka-scale-sdk",
@@ -333,7 +325,7 @@
    "status": "file",
    "source": "SDK audit",
    "build": "USA",
-   "see": "skills/ctr-scale-and-seating/SKILL.md"
+   "see": "../skills/ctr-scale-and-seating/SKILL.md"
   },
   {
    "id": "tracks",
@@ -436,7 +428,7 @@
   },
   {
    "id": "hka-face-tolerance",
-   "topic": "anims",
+   "topic": "animation",
    "claim": "default spline tolerance flattens 0.1-0.3 u face motion 30-50%; tolerance x0.1 for face/eyes, x0.3 for hair keeps errors <=0.009 u / 0.06 deg",
    "status": "file",
    "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
@@ -445,7 +437,7 @@
   },
   {
    "id": "turn-partial-keep",
-   "topic": "anims",
+   "topic": "animation",
    "claim": "turn_partial keeps spine/neck/head/arm tracks only; pelvis-parented bones do not follow the head (gap to 14 u)",
    "status": "file",
    "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
@@ -454,7 +446,7 @@
   },
   {
    "id": "cross-ancestry-hka",
-   "topic": "anims",
+   "topic": "animation",
    "claim": "a simulated bone above face-channel bones makes their tracks inherit the swing; .hka outgrew its free space",
    "status": "file",
    "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
@@ -463,7 +455,7 @@
   },
   {
    "id": "baked-hair-sim",
-   "topic": "anims",
+   "topic": "animation",
    "claim": "per-strand hair simulation baked into a rebuilt .hka decodes within 0.31 u / 0.38 deg, seamless loops, 0 kart contacts",
    "status": "file",
    "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
@@ -472,7 +464,7 @@
   },
   {
    "id": "baked-hair-sim-ingame",
-   "topic": "anims",
+   "topic": "animation",
    "claim": "baked hair simulation and face acting play in game",
    "status": "exp",
    "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
@@ -491,9 +483,9 @@
   {
    "id": "hka-loaded-copy",
    "topic": "archives",
-   "claim": "the archive search order makes the loose update2 .hka win over the nested update.pak copy; not observed in the running game",
-   "status": "file",
-   "source": "CTRNF-CHARACTER-ENGINE disassembly 0x14ebf50/0x14e6790",
+   "claim": "a loose .hka (seen for one in an added update pak) wins over the copy in the driver package",
+   "status": "game",
+   "source": "group g1, 2026-12-22",
    "build": "USA",
    "see": "architecture.md"
   },
@@ -508,7 +500,7 @@
   },
   {
    "id": "thin-cape-collision",
-   "topic": "anims",
+   "topic": "animation",
    "claim": "nearest-surface sign tests fail on thin double-layer capes; a one-sided back height profile works",
    "status": "file",
    "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
@@ -546,7 +538,7 @@
    "id": "exe-schema",
    "topic": "runtime",
    "claim": "the executable registers 8975 classes with field names, offsets and types; every pointer slot of 723 character files falls on a declared field",
-   "status": "file",
+   "status": "code",
    "source": "CTRNF-CHARACTER-ENGINE",
    "build": "USA",
    "see": "architecture.md"
@@ -591,7 +583,7 @@
    "id": "hero-pools",
    "topic": "runtime",
    "claim": "memoryconfiguration.igz gives each of 8 heroes heroData 26 MB; driver and outfit packages of a racer load into it (disassembly)",
-   "status": "file",
+   "status": "code",
    "source": "CTRNF-CHARACTER-ENGINE",
    "build": "USA",
    "see": "architecture.md"
@@ -601,15 +593,6 @@
    "topic": "models",
    "claim": "eight ASTRO Character Lab experiments over Nash (own mesh in 5 LODs, 42,736-triangle LOD0, edited composite/emissive maps, Glass/Water bindings, two rewritten clips, moved VFX bolt) load and passed the owner's initial test",
    "status": "game",
-   "source": "ASTRO Character Lab, owner 2026-12-21",
-   "build": "USA",
-   "see": "lessons/astro_character_lab.md"
-  },
-  {
-   "id": "lab-visuals-open",
-   "topic": "materials",
-   "claim": "what the lab variants look like (metal/gloss channels, glow, transparency, LOD distances, laser origin) was not recorded",
-   "status": "assume",
    "source": "ASTRO Character Lab, owner 2026-12-21",
    "build": "USA",
    "see": "lessons/astro_character_lab.md"
@@ -636,7 +619,7 @@
    "id": "bone-match-by-name",
    "topic": "rig",
    "claim": "model and rig bones are matched by exact case-sensitive name; max 25 bones per draw, 256 per rig",
-   "status": "file",
+   "status": "code",
    "source": "CTRNF-CHARACTER-ENGINE phase 4, 2026-12-22 (offline; not seen in game)",
    "build": "USA",
    "see": "architecture.md"
@@ -644,8 +627,8 @@
   {
    "id": "texture-channels",
    "topic": "materials",
-   "claim": "composite R translucency, G smoothness, B metal; emissive red only, mixed toward the colour map",
-   "status": "file",
+   "claim": "composite R light through the back, G smoothness, B metal; emissive red only, mixed toward the colour map",
+   "status": "code",
    "source": "CTRNF-CHARACTER-ENGINE phase 4, 2026-12-22 (offline; not seen in game)",
    "build": "USA",
    "see": "formats.md"
@@ -654,7 +637,7 @@
    "id": "tdep-unique",
    "topic": "igz",
    "claim": "a dependency path listed twice in TDEP keeps the file loading for ever; its materials never appear",
-   "status": "file",
+   "status": "code",
    "source": "loader code 0x154d280; the invisible drivers themselves were seen in game, 2026-12-22",
    "build": "USA",
    "see": "formats.md"
@@ -667,6 +650,267 @@
    "source": "group g2 screenshots, 2026-12-22",
    "build": "USA",
    "see": "formats.md"
+  },
+  {
+   "id": "own-proportions",
+   "topic": "rig",
+   "claim": "native bones as carriers (W = M @ native bind) with every clip rewritten give a character its own proportions; seen on the driver select screen, seated in the kart, each skin with its own form",
+   "status": "game",
+   "source": "VOLTRIX over Baby Cortex, five screenshots of the player, 2026-12-22. Races, motion and sounds were not reported",
+   "build": "USA",
+   "see": "lessons/own_proportions.md"
+  },
+  {
+   "id": "own-proportions-race",
+   "topic": "animation",
+   "claim": "a character with its own proportions and clips looks right in races (steering, hits, podium)",
+   "status": "exp",
+   "source": "VOLTRIX update and KUROBOSHI installed 2026-12-22, no report yet",
+   "build": "USA",
+   "see": "lessons/own_proportions.md"
+  },
+  {
+   "id": "kirito-rejected",
+   "topic": "rig",
+   "claim": "a finished model bent onto a very different donor's joints passed all offline checks and was rejected in game; fault not recorded",
+   "status": "no",
+   "source": "Kirito over Komodo Joe, 2026-12-22",
+   "build": "USA",
+   "see": "lessons/own_proportions.md"
+  },
+  {
+   "id": "kuroboshi-ingame",
+   "topic": "rig",
+   "claim": "KUROBOSHI (own proportions, six outfits, six glow colours) looks right in game",
+   "status": "exp",
+   "source": "installed 2026-12-22, answer pending",
+   "build": "USA",
+   "see": "lessons/own_proportions.md"
+  },
+  {
+   "id": "hka-repack",
+   "topic": "animation",
+   "claim": "hka_spline.repack reproduces the shipped KUROBOSHI .hka byte for byte (41 clips, native file size)",
+   "status": "file",
+   "source": "audit 1.6.0",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "hka-rewrite-ingame",
+   "topic": "animation",
+   "claim": "an .hka with all clips rewritten at its native size loads and poses the character",
+   "status": "game",
+   "source": "VOLTRIX, select screen screenshots 2026-12-22; the motion itself was not judged",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "hka-grown",
+   "topic": "animation",
+   "claim": "an .hka larger than native loads",
+   "status": "exp",
+   "source": "group g3-g4 pending",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "emissive-repoint",
+   "topic": "materials",
+   "claim": "a material's emissive pointer can be moved to a texture the file already lists; no TDEP change",
+   "status": "file",
+   "source": "KUROBOSHI, 6 material files identical to the shipped build",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "ui-bottom-up",
+   "topic": "textures",
+   "claim": "interface pictures are stored bottom row first",
+   "status": "game",
+   "source": "group g1",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "texture-format-id",
+   "topic": "textures",
+   "claim": "EXID names the pixel format (BC1, BC3, BC5, RGBA8); height maps are BC1, no BC4 found",
+   "status": "file",
+   "source": "3,000 native textures, audit 1.6.0",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "voice-no-positive",
+   "topic": "audio",
+   "claim": "no script plays Positive, Negative or NPC Win/Lose lines",
+   "status": "file",
+   "source": "driver voice graph, engine project",
+   "build": "USA",
+   "see": "audio.md"
+  },
+  {
+   "id": "voice-group-whole-pak",
+   "topic": "audio",
+   "claim": "voice samples lying directly in a driver pak form one group per language over the whole pak",
+   "status": "file",
+   "source": "KUROBOSHI, 180 samples identical to the shipped build",
+   "build": "USA",
+   "see": "audio.md"
+  },
+  {
+   "id": "bones-per-draw",
+   "topic": "rig",
+   "claim": "the vertex shader holds 25 bone matrices (1200-byte constant); 256 bones per rig",
+   "status": "code",
+   "source": "shader constants, engine project",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "voice-inherited-pitch",
+   "topic": "audio",
+   "claim": "baby drivers raise every voice: Baby Cortex +930 cents, Baby N. Tropy +1130, Baby Crash and Baby Coco +330 (player)",
+   "status": "file",
+   "source": "driver banks and VolumeGroups, engine project p5.a3",
+   "build": "USA",
+   "see": "audio.md"
+  },
+  {
+   "id": "voice-native-loudness",
+   "topic": "audio",
+   "claim": "649 native race lines have a median loudness of -19 LUFS",
+   "status": "file",
+   "source": "ebur128 over the native samples, engine project p5.a3",
+   "build": "USA",
+   "see": "audio.md"
+  },
+  {
+   "id": "voice-distance",
+   "topic": "audio",
+   "claim": "a rival voice fades with the square of the remaining distance between _min3d and _max3d",
+   "status": "code",
+   "source": "executable 0x288c20, engine project p5.a3.9",
+   "build": "USA",
+   "see": "audio.md"
+  },
+  {
+   "id": "additive-clips",
+   "topic": "animation",
+   "claim": "kartfit and tntheadscale clips are additive deltas composed in bone space; turn clips replace the bones they track",
+   "status": "file",
+   "source": "blend hint and layer generator, engine project p5.a1",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "two-frame-degree",
+   "topic": "animation",
+   "claim": "native two-frame clips store degree 1 splines; degree 3 with 2 control points is malformed",
+   "status": "file",
+   "source": "driverkomodojoe.hka, SDK test",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "hands-no-ik",
+   "topic": "animation",
+   "claim": "hands follow the wheel by authored clips only (turn frames 45/135), no IK",
+   "status": "code",
+   "source": "executable 0xe20310, engine project p5.a1.wheel",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "shader-tone-curve",
+   "topic": "materials",
+   "claim": "screen value = 1.0275 cS/(cS+0.22) with c the squared colour map and S the light",
+   "status": "code",
+   "source": "TiledLight shader code, engine project p5.a2.light",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "animated-materials",
+   "topic": "materials",
+   "claim": "44 native driver materials loop a texture shift, rotation or colour; adding one to another material parses but is not seen in game",
+   "status": "file",
+   "source": "driver materials, engine project p5.a2.anim",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "transparent-sort",
+   "topic": "materials",
+   "claim": "transparent parts draw after all opaque parts, back to front; higher _sortKey on top; depth write open",
+   "status": "code",
+   "source": "executable, engine project p6.a2.sortkey.1",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "cull-boxes",
+   "topic": "geometry",
+   "claim": "culling uses the stored model and draw boxes, not the moving vertices: boxes must hold every pose",
+   "status": "code",
+   "source": "executable, p6.a2.submit.1",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "race-pictures-order",
+   "topic": "icons",
+   "claim": "race pictures: skin package, then material packages in order, then the character; race ranking uses the minimap icon",
+   "status": "code",
+   "source": "executable, p6.m.portrait",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "rename-field",
+   "topic": "names",
+   "claim": "_storeDisplayName is the name to change; no reader of _displayName was found",
+   "status": "code",
+   "source": "executable, p6.m.names; select screen seen in game",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "crash-kart-flag",
+   "topic": "runtime",
+   "claim": "_isCrashBandicoot in CharacterData selects stronger kart jump clips (28.9 against 14.1 degrees); native on Crash only",
+   "status": "code",
+   "source": "executable and files, p6.m.crashflag",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "podium-theme",
+   "topic": "audio",
+   "claim": "podium music = outfit _overridePodiumThematic, else character _driverThematic",
+   "status": "code",
+   "source": "executable, p6.m.podiumtheme",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "coco-babysitter",
+   "topic": "roster",
+   "claim": "Coco Babysitter names three packages that do not exist; not a usable donor",
+   "status": "file",
+   "source": "files, p6.a1.deps.2",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "unrecorded-mods",
+   "topic": "install",
+   "claim": "files without a backup record are not proven native; 31 replaced files were found that way",
+   "status": "file",
+   "source": "files, p6.m.unrecorded",
+   "build": "USA",
+   "see": "install_restore.md"
   }
  ]
 }

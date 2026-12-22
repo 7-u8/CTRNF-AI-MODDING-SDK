@@ -1,12 +1,14 @@
 """Rewrite tracks of an hkaSplineCompressedAnimation in place (Havok 2014 packfile, as in CTR:NF USA 1.21 driver hka files).
 
-What it can do: replace the rotation (and optionally the translation) of chosen tracks of one clip with new per-frame values;
-every other track keeps its original bytes. The new block is written into the clip's existing data array (it must not grow), and
+rewrite(): replace the rotation (and optionally translation / scale) of chosen tracks of ONE clip with new per-frame values;
+every other track keeps its original bytes. repack(): new curves for ANY number of clips, sharing the space of all their data arrays.
+In rewrite() the new block is written into the clip's existing data array (it must not grow), and
 the float-block offset (= end of the transform data) is updated. Nothing else in the file moves, so all packfile fixups stay valid.
 Encoding: rotations THREECOMP40 cubic B-splines (least-squares fit, uniform integer knots), translations 16-bit cubic B-splines.
 Limits: no float tracks. Multi-block clips (> maxFramesPerBlock frames, e.g. podium) are rewritten block by block.
 [SDK] written for the Rudeus/Small Norm project (2026-12-20): removing Small Norm's hat-lift gesture from two clips.
-Status: offline round-trip exact for copied tracks, fitted tracks checked by decoding (see verify()); NOT yet seen in game.
+Status: rewritten clips load in game (ASTRO Character Lab over Nash; VOLTRIX over Baby Cortex, all clips, same file size, seen on the select screen). A file that
+grew is NOT seen in game. Check every result by decoding it: verify() for rewrite(), compare() for repack().
 """
 import math
 import struct
@@ -19,6 +21,13 @@ use_skinmaker()
 from ctrskin import hkx  # noqa: E402
 from ctrskin.gamepreview import Anims  # noqa: E402
 
+
+def _string(pack, at):
+    t = pack.ptr.get(at)
+    return None if t is None else pack.data[t:pack.data.index(b'\0', t)].decode('utf8', 'replace')
+
+
+hkx.Pack.s = _string            # same result; the original copies and splits the rest of the file for each name (8 ms each on 4 MB)
 F40 = 0.000345436
 M12 = 4095
 
@@ -68,6 +77,7 @@ def _knots(m, n, p=3):
 
 
 _BASIS = {}
+_SOLVED = {}
 
 
 def _basis(knots, p, n, ts):
@@ -80,9 +90,13 @@ def _basis(knots, p, n, ts):
     return B
 
 
-def fit_spline(values, step=3.0, p=3):
-    """values [m, k] sampled at frames 0..m-1 -> (knots, control points [n, k])"""
-    m = len(values)
+def fit_spline(values, step=3.0, p=3, smooth=0.0):
+    """values [m, k] sampled at frames 0..m-1 -> (knots, control points [n, k]). smooth: weight of a second-difference penalty on the
+    control points (.06 in repack: dense knots without ringing)"""
+    m = len(values); p = min(p, m - 1)                  # two frames = a straight line of degree 1, as native additive clips store them
+    if (m, step, p, smooth) in _SOLVED:                 # the solver depends on the frame count only: one per block length, not one per track
+        kn, S = _SOLVED[m, step, p, smooth]
+        return kn, S @ np.asarray(values, float)
     n = int(np.clip(math.ceil((m - 1) / step) + p, p + 1, m))
     while True:
         try:
@@ -90,6 +104,10 @@ def fit_spline(values, step=3.0, p=3):
         except ValueError:
             n -= 1
     Bm = _basis(kn, p, n, np.arange(m))
+    if smooth:
+        D = np.diff(np.eye(n), 2, axis=0) * smooth
+        _SOLVED[m, step, p, smooth] = kn, np.linalg.pinv(np.r_[Bm, D])[:, :m]
+        return kn, _SOLVED[m, step, p, smooth][1] @ np.asarray(values, float)
     cps = np.linalg.lstsq(Bm, values, rcond=None)[0]
     return kn, cps
 
@@ -99,9 +117,7 @@ def adaptive_fit(values, tol, p=3, max_cp=None):
     knot span holding the worst frame until every frame is within tol (per component). (A knot AT the worst frame marched in from both
     ends one frame at a time: near-singular fit, control points of 1e9 and a ruined curve after quantisation.) Flat stretches cost nothing, a blink costs a few points.
     The game reads knots as explicit uint8 frame numbers, so non-uniform knots are native (CTR's own clips use them)."""
-    V = np.asarray(values, float); m = len(V)
-    if m < p + 1:
-        raise ValueError('clip block too short for a cubic spline')
+    V = np.asarray(values, float); m = len(V); p = min(p, m - 1)
     inner = []
     max_cp = max_cp or m
     while True:
@@ -124,39 +140,57 @@ def adaptive_fit(values, tol, p=3, max_cp=None):
         inner = sorted(inner + [new])
 
 
+def fit_levels(values, tols, unit=False):
+    """values [m, k], tols from coarse to fine -> one (knots, control points, reached?) per tolerance. Every knot span that misses the tolerance is halved, so
+    knots gather where the motion is and flat stretches cost nothing. unit: rotations; the encoder stores each control point as a unit quaternion,
+    so the error is measured with that already done"""
+    V = np.asarray(values, float); m = len(V); p = min(3, m - 1); x = np.arange(m); inner, out = [], []
+    while len(out) < len(tols):
+        kn = [0] * (p + 1) + inner + [m - 1] * (p + 1); B = _basis(kn, p, len(kn) - p - 1, x); c = np.linalg.lstsq(B, V, rcond=None)[0]; F = c
+        if unit: c = c / np.linalg.norm(c, axis=1, keepdims=True); F = B @ c; F /= np.linalg.norm(F, axis=1, keepdims=True)
+        else: F = B @ c
+        err = np.abs(F - V).max(1); edge = [0] + inner + [m - 1]
+        while len(out) < len(tols):
+            new = [(a + b) // 2 for a, b in zip(edge, edge[1:]) if b - a >= 2 and err[a:b + 1].max() > tols[len(out)]]
+            new = [k for k in new if 2 <= k <= m - 3]
+            if new: inner = sorted(inner + new); break
+            out.append((kn, c, err.max() <= tols[len(out)] and not (unit and len(c) > 1 and (c[1:] * c[:-1]).sum(1).min() < 0)))   # antipodal neighbours: refused
+    return out
+
+
 # ---------------------------------------------------------------- encoders
 def enc_quat40(q):
     """THREECOMP40 (the type every CTR driver clip uses): 3 x 12-bit smallest components, 2-bit index of the largest, its sign in
     bit 38. The sign must be kept: control points are blended component-wise and native clips never store antipodal neighbours."""
-    q = np.asarray(q, float); q = q / np.linalg.norm(q)
-    i = int(np.argmax(np.abs(q)))
-    rest = [q[j] for j in range(4) if j != i]
-    x, y, z = [int(np.clip(round(c / F40) + (M12 >> 1), 0, M12)) for c in rest]
-    return (x | (y << 12) | (z << 24) | (i << 36) | (int(q[i] < 0) << 38)).to_bytes(5, 'little')
+    q = np.atleast_2d(np.asarray(q, float)); q = q / np.linalg.norm(q, axis=1, keepdims=True); n = np.arange(len(q))
+    i = np.abs(q).argmax(1); rest = q[n[:, None], np.array([[1, 2, 3], [0, 2, 3], [0, 1, 3], [0, 1, 2]])[i]]
+    x, y, z = np.clip(np.round(rest / F40) + (M12 >> 1), 0, M12).astype(np.uint64).T
+    v = x | (y << 12) | (z << 24) | (i.astype(np.uint64) << 36) | ((q[n, i] < 0).astype(np.uint64) << 38)
+    return v.astype('<u8').view(np.uint8).reshape(-1, 8)[:, :5].tobytes()
 
 
-def rot_spline_bytes(start, quats, step=3.0, tol=None):
+def rot_spline_bytes(start, quats, step=3.0, tol=None, smooth=0.0, fit=None):
     """bytes of a rotation channel (spline, THREECOMP40, align 1) starting at absolute block offset `start` (for alignment).
-    tol (quaternion component units, 0.0087 ~ 1 degree): adaptive knots instead of a uniform step."""
+    tol (quaternion component units, 0.0087 ~ 1 degree): adaptive knots instead of a uniform step. fit: (knots, control points) already made."""
     Q = np.array(quats, float)
     for k in range(1, len(Q)):
         if Q[k] @ Q[k - 1] < 0: Q[k] = -Q[k]
-    kn, cps = adaptive_fit(Q, tol) if tol else fit_spline(Q, step)
-    out = bytearray(struct.pack('<HB', len(cps) - 1, 3)) + bytes(kn)
-    for c in cps: out += enc_quat40(c)
+    kn, cps = fit[:2] if fit else (adaptive_fit(Q, tol) if tol else fit_spline(Q, step, smooth=smooth))
+    out = bytearray(struct.pack('<HB', len(cps) - 1, len(kn) - len(cps) - 1)) + bytes(kn)
+    out += enc_quat40(cps)
     o = start + len(out); out += bytes(_al(o, 4) - o)
     return bytes(out)
 
 
-def vec_spline_bytes(start, vecs, step=3.0, eps=1e-5, tol=None, bits=16):
+def vec_spline_bytes(start, vecs, step=3.0, eps=1e-5, tol=None, bits=16, smooth=0.0, fit=None):
     """(flags, bytes) of a translation / scale channel: static components stored as floats, moving ones as a 16-bit (or 8-bit) spline.
     The caller sets the channel's quantization bits in the track's mask byte to match `bits`."""
     V = np.asarray(vecs, float); mov = [c for c in range(3) if np.ptp(V[:, c]) > eps]
     if not mov:
         flags = 7
         return flags, b''.join(struct.pack('<f', float(V[0, c])) for c in range(3))
-    kn, cps = adaptive_fit(V, tol) if tol else fit_spline(V, step)
-    flags = 0; out = bytearray(struct.pack('<HB', len(cps) - 1, 3)) + bytes(kn)
+    kn, cps = fit[:2] if fit else (adaptive_fit(V, tol) if tol else fit_spline(V, step, smooth=smooth))
+    flags = 0; out = bytearray(struct.pack('<HB', len(cps) - 1, len(kn) - len(cps) - 1)) + bytes(kn)
     o = start + len(out); out += bytes(_al(o, 4) - o)
     lo, hi = {}, {}
     for c in range(3):
@@ -169,10 +203,8 @@ def vec_spline_bytes(start, vecs, step=3.0, eps=1e-5, tol=None, bits=16):
     if bits == 16:
         o = start + len(out); out += bytes(_al(o, 2) - o)
     top = 65535 if bits == 16 else 255
-    for row in cps:
-        for c in mov:
-            q = int(np.clip(round((row[c] - lo[c]) / (hi[c] - lo[c]) * top), 0, top))
-            out += struct.pack('<H', q) if bits == 16 else bytes([q])
+    l, h = (np.array([d[c] for c in mov]) for d in (lo, hi))
+    out += np.clip(np.round((cps[:, mov] - l) / (h - l) * top), 0, top).astype('<u2' if bits == 16 else 'u1').tobytes()
     o = start + len(out); out += bytes(_al(o, 4) - o)
     return flags, bytes(out)
 
@@ -213,8 +245,8 @@ def rewrite(hka, name, new_rot, new_pos=None, new_scale=None, steps=(1.25, 1.5, 
                             tracks=len(set(new_rot) | set(new_pos or {}) | set(new_scale or {})))
 
 
-def _block(L, new_rot, new_pos, new_scale, step, adaptive=None):
-    adaptive = adaptive or {}
+def _block(L, new_rot, new_pos, new_scale, step, adaptive=None, smooth=0.0, fits=None):
+    adaptive = adaptive or {}; fits = fits or {}
     B = L['B']; masks = list(L['masks']); out = bytearray(4 * L['ntt']); o = _al(len(out), 4); out += bytes(o - len(out))
     body = bytearray()
     for i in range(L['ntt']):
@@ -225,7 +257,7 @@ def _block(L, new_rot, new_pos, new_scale, step, adaptive=None):
             if ad:
                 pf, pb = vec_spline_bytes(cur, new_pos[i], step, tol=ad[1], bits=8); qt = qt & ~3
             else:
-                pf, pb = vec_spline_bytes(cur, new_pos[i], step); qt = (qt & ~3) | 1
+                pf, pb = vec_spline_bytes(cur, new_pos[i], step, smooth=smooth, fit=fits.get((0, i))); qt = (qt & ~3) | 1
         else:
             pb = B[p0:r0]
         body += pb; cur = len(out) + len(body)
@@ -234,7 +266,7 @@ def _block(L, new_rot, new_pos, new_scale, step, adaptive=None):
             if np.abs(Q - Q[0]).max() < 2e-5:       # constant: one static quaternion (flags 0x0F) instead of a spline
                 rb = enc_quat40(Q[0]); o2 = cur + len(rb); rb += bytes(_al(o2, 4) - o2); rf = 0x0F
             else:
-                rb = rot_spline_bytes(cur, new_rot[i], step, tol=ad[0] if ad else None); rf = 0xF0
+                rb = rot_spline_bytes(cur, new_rot[i], step, tol=ad[0] if ad else None, smooth=smooth, fit=fits.get((1, i))); rf = 0xF0
             qt = (qt & ~(15 << 2)) | (1 << 2)
         else:
             rb = B[r0:s0]
@@ -244,7 +276,7 @@ def _block(L, new_rot, new_pos, new_scale, step, adaptive=None):
             if ad:
                 sf, sb = vec_spline_bytes(cur, new_scale[i], step, tol=ad[2] if len(ad) > 2 else ad[1], bits=8); qt = qt & ~(3 << 6)
             else:
-                sf, sb = vec_spline_bytes(cur, new_scale[i], step); qt = (qt & ~(3 << 6)) | (1 << 6)
+                sf, sb = vec_spline_bytes(cur, new_scale[i], step, smooth=smooth, fit=fits.get((2, i))); qt = (qt & ~(3 << 6)) | (1 << 6)
         else:
             sb = B[s0:e]
         body += sb
@@ -281,6 +313,140 @@ def verify(old, new, name, new_rot, new_pos=None, new_scale=None, tol_deg=1.0, t
     rep = dict(clip=name, worst_rot_deg=round(worst['rot'], 3), worst_pos=round(worst['pos'], 5), worst_scale=round(worst['scale'], 4),
                untouched_max_diff=untouched, bytes_changed_outside_clip=len(stray), worst_at=at)
     assert worst['rot'] < tol_deg and worst['pos'] < tol_pos and worst['scale'] < 0.01 and untouched == 0 and not stray, rep
+    return rep
+
+
+STEPS = (1.0, 1.25, 1.5, 2., 2.5, 3., 4., 5., 6.)
+
+
+def _encode(job):
+    """(clip layout, {track: (t, q, s)}, unchanged channels or None) -> per level: (block offsets, block lengths, bytes)"""
+    L, tracks, keep = job; rot, pos, scl = {}, {}, {}
+    for i, (t, q, s) in tracks.items():
+        q = np.array(q, float)
+        for j in range(1, len(q)):
+            if q[j] @ q[j - 1] < 0: q[j] *= -1
+        rot[i] = q                                    # a channel that moves less than the eye can see is stored as a constant
+        pos[i], scl[i] = [np.repeat(v.mean(0)[None], len(v), 0) if np.ptp(v, 0).max() < e else v
+                          for v, e in ((np.asarray(t, float), 2e-4), (np.asarray(s, float), 2e-3))]
+    cut = lambda bk: [{i: v[bk['f0']:bk['f0'] + bk['n']] for i, v in d.items()} for d in (rot, pos, scl)]
+    if keep is None:
+        levels = ([_block(bk, *cut(bk), step, {}, .06) for bk in L['blocks']] for step in STEPS)
+    else:
+        levels = zip(*[_tolerance_levels(bk, *cut(bk), set(keep)) for bk in L['blocks']])
+    out = []
+    for parts in levels:
+        off, o = [], 0
+        for p in parts: off.append(o); o = _al(o + len(p), 16)
+        out.append((off, [len(p) for p in parts], b''.join(bytes(p) + bytes(-len(p) % 16) for p in parts)))
+    return out
+
+
+# levels of repack(tolerance=True): largest error of a rotation in degrees; .5 mm in position and .005 in scale go with one degree
+DEGREES = (.05, .1, .2, .35, .5, .75, 1., 1.5, 2., 3., 5.)
+
+
+def _tolerance_levels(bk, rot, pos, scl, keep):
+    """one block at every level of DEGREES. An unchanged channel keeps its own bytes unless a new fit within the tolerance is smaller"""
+    tols = [math.radians(d) / 2 for d in DEGREES[::-1]]; fits = {}
+    for c, d in ((0, pos), (1, rot), (2, scl)):
+        for i, v in d.items():
+            still = np.abs(v * np.sign(v @ v[0])[:, None] - v[0]).max() < 2e-5 if c == 1 else np.ptp(v, 0).max() <= 1e-5
+            fits[c, i] = [None] * len(tols) if still else fit_levels(v / np.linalg.norm(v, axis=1, keepdims=True) if c == 1 else v, [t * (1, 1, .5)[c] * (.0573, 1, 1.146)[c] for t in tols], c == 1)[::-1]
+    out = []
+    for n in range(len(tols)):
+        use = [{}, {}, {}]
+        for (c, i), f in fits.items():
+            v = (pos, rot, scl)[c][i]; old = bk['spans'][i][c + 1] - bk['spans'][i][c]
+            size = (5 if c == 1 else 12) if f[n] is None else 3 + len(f[n][0]) + (5 if c == 1 else 6) * len(f[n][1])
+            if not ((c, i) in keep and (old <= size + 8 or f[n] and not f[n][2])): use[c][i] = v
+        out.append(_block(bk, use[1], use[0], use[2], 1, fits={k: f[n] for k, f in fits.items()}))
+    return out
+
+
+def _place(sizes, holes):
+    """best-fit, largest first: {clip: offset}, or None when the clips do not fit"""
+    free = [list(h) for h in holes]; at = {}
+    for k in sorted(sizes, key=lambda k: -sizes[k]):
+        h = min((h for h in free if h[1] >= sizes[k]), key=lambda h: h[1], default=None)
+        if h is None: return None
+        at[k] = h[0]; h[0] += sizes[k]; h[1] -= sizes[k]
+    return at
+
+
+def _samples(A, name):
+    """(positions [frames, tracks, 3], rotations [.., 4], scales [.., 3]) at the integer frames"""
+    a = A.anim(name); fr = [hkx.sample(a, f) for f in range(a['nframes'])]
+    return [np.array([[tuple(x[c]) for x in row] for row in fr], float) for c in range(3)]
+
+
+def _unchanged(old, tracks):
+    """[(0 position | 1 rotation | 2 scale, track)] equal to the file within .01 mm, .01 degree, 1e-5"""
+    out = []
+    for i, new in tracks.items():
+        for c, tol in enumerate((1e-5, 8e-5, 1e-5)):
+            a, b = old[c][:, i], np.asarray(new[c], float)
+            if c == 1: a, b = (v / np.linalg.norm(v, axis=1, keepdims=True) for v in (a, b)); b = b * np.where((a * b).sum(1) < 0, -1, 1)[:, None]
+            if np.abs(a - b).max() < tol: out.append((c, i))
+    return out
+
+
+def repack(hka, clips, last=(), first=(), workers=1, tolerance=False):
+    """new curves for many clips inside one file of the SAME size -> (bytes, {clip: level used}).
+    clips {name: {bone name or track index: (t [n, 3] metres, q [n, 4] xyzw, s [n, 3])}}; tracks not named keep their bytes. The data arrays of the
+    named clips are pooled, so a busy clip may use the room a quiet one frees. When the densest knots do not fit, clips are coarsened:
+    those in `last` (podium, cutscene) first, those in `first` (the clip the player looks at) at the end, longest before short.
+    Level = frames per control point (STEPS), the same for every curve: how the characters seen in game were made. tolerance=True: level = largest error in
+    degrees (DEGREES); knots go where a curve needs them and unchanged channels keep their bytes. Much closer on busy files; offline-verified only.
+    workers > 1 encodes in parallel (call it under `if __name__ == '__main__'`). Always run compare() on the result."""
+    A = Anims(hka); keys = sorted(clips, key=lambda k: -A.anim(k)['nframes']); lay = {k: clip_layout(A, k) for k in keys}; jobs = []
+    for k in keys:
+        idx = {b: i for i, b in enumerate(A.anim(k)['annot'])}; n = A.anim(k)['nframes']
+        tr = {(idx[b] if isinstance(b, str) else b): v for b, v in clips[k].items()}
+        if any(len(x) != n for v in tr.values() for x in v): raise ValueError('%s: every curve needs %d frames' % (k, n))
+        jobs.append((lay[k], tr, _unchanged(_samples(A, k), tr) if tolerance else None))
+    if workers > 1:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(workers) as ex: enc = dict(zip(keys, ex.map(_encode, jobs)))
+    else:
+        enc = dict(zip(keys, map(_encode, jobs)))
+    LV = DEGREES if tolerance else STEPS; holes = [[lay[k]['da'], lay[k]['nd']] for k in keys]; lv = dict.fromkeys(keys, 0); size = lambda k: len(enc[k][lv[k]][2])
+    while not (at := _place({k: size(k) for k in keys}, holes)):
+        c = [k for k in keys if lv[k] < len(LV) - 1]
+        if not c: raise ValueError('curves do not fit even at the coarsest level (%g): %d bytes, room %d' % (LV[-1], sum(map(size, keys)), sum(h[1] for h in holes)))
+        lv[min(c, key=lambda k: (lv[k] - 3 * (k in last) + 3 * (k in first), -size(k)))] += 1
+    for k in sorted(keys, key=lambda k: (k in last, k not in first, A.anim(k)['nframes'])) * 3:      # give left-over room back
+        if lv[k]:
+            lv[k] -= 1; t = _place({j: size(j) for j in keys}, holes)
+            if t: at = t
+            else: lv[k] += 1
+    base, local, glob = next(v for n, v in A.pk.secs if n == '__data__')[:3]; res = bytearray(hka)
+    fix = {struct.unpack_from('<I', hka, j)[0]: j for j in range(base + local, base + glob, 8)}                        # local fixups: pointer field -> target
+    for k in keys: res[base + lay[k]['da']:base + lay[k]['da'] + lay[k]['nd']] = bytes(lay[k]['nd'])
+    for k in keys:
+        off, ln, data = enc[k][lv[k]]; L = lay[k]; o = L['off']; j = fix[o + 152]
+        assert struct.unpack_from('<I', hka, j + 4)[0] == L['da']
+        res[base + at[k]:base + at[k] + len(data)] = data
+        struct.pack_into('<I', res, j + 4, at[k]); struct.pack_into('<II', res, base + o + 160, len(data), len(data) | 0x80000000)
+        for i, (s, n) in enumerate(zip(off, ln)):
+            struct.pack_into('<I', res, base + L['boa'] + 4 * i, s); struct.pack_into('<I', res, base + L['fboa'] + 4 * i, n)
+    assert len(res) == len(hka)
+    return bytes(res), {k: LV[lv[k]] for k in keys}
+
+
+def compare(hka, name, tracks):
+    """decode one clip as the game does and measure it against the curves given to repack(): worst rotation (degrees), position (metres),
+    scale, each with (bone, frame). hka: file bytes, or Anims(bytes) to check many clips without parsing again. Also `ends`, the largest
+    turn in degrees between first and last frame (a loop must close)"""
+    A = hka if isinstance(hka, Anims) else Anims(hka); a = A.anim(name); idx = {b: i for i, b in enumerate(a['annot'])}; now = _samples(A, name)
+    rep = dict(rot=(0., None, 0), pos=(0., None, 0), scale=(0., None, 0), ends=0.)
+    for b, (t, q, s) in tracks.items():
+        i = idx[b] if isinstance(b, str) else b; T, Q, S = (x[:, i] for x in now)
+        q = np.asarray(q, float); q = q / np.linalg.norm(q, axis=1, keepdims=True); Q = Q / np.linalg.norm(Q, axis=1, keepdims=True)
+        err = dict(rot=np.degrees(2 * np.arccos(np.clip(np.abs((q * Q).sum(1)), 0, 1))), pos=np.abs(T - t).max(1), scale=np.abs(S - s).max(1))
+        for key, e in err.items():
+            if e.max() > rep[key][0]: rep[key] = (float(e.max()), b, int(e.argmax()))
+        rep['ends'] = max(rep['ends'], float(np.degrees(2 * np.arccos(min(1., abs(Q[0] @ Q[-1]))))))
     return rep
 
 

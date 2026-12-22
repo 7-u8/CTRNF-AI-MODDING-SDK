@@ -4,8 +4,9 @@ trailing quiet), loudness-matched on the voiced part (RMS 0.21, the level that s
 Generalised from the Goku/Gojo/Yuji make_wavs.py. Vocal separation (Demucs) is NOT done here: run it yourself first if
 the clips have music under them (Yuji's needed it).
 
-  py tools/voice_prep.py <input folder> <output folder> [--id-regex REGEX] [--json]
+  py tools/voice_prep.py <input folder> <output folder> [--id-regex REGEX] [--rms 0.21] [--json]
 --id-regex picks the clip id from the file name (default: the file stem). Output names are <id>.wav.
+--rms: level of the voiced part. The default is about 6 dB above native lines (measured median -19 LUFS); 0.11 matches them (83 native lines: median 0.107).
 """
 import argparse
 import json
@@ -32,7 +33,7 @@ def decode(ffmpeg, f):
     return np.frombuffer(out.stdout, '<i2').astype(np.float32) / 32768
 
 
-def clean(a):
+def clean(a, level=.21):
     raw = len(a) / R
     if not len(a) or np.abs(a).max() < 1e-4:
         return None, dict(raw_s=round(raw, 3), error='silent')
@@ -43,7 +44,7 @@ def clean(a):
     v = a[env > .15 * env.max()]
     rms = float(np.sqrt((v ** 2).mean()))
     pk = float(np.abs(a).max())
-    a = a * min(0.21 / rms, 0.95 / pk * 2)
+    a = a * min(level / rms, 0.95 / pk * 2)
     if np.abs(a).max() > .95:
         a = np.tanh(a * 1.05) / np.tanh(1.05)
     a = np.clip(a, -.97, .97)
@@ -58,6 +59,7 @@ def main():
     ap.add_argument('src')
     ap.add_argument('dst')
     ap.add_argument('--id-regex')
+    ap.add_argument('--rms', type=float, default=.21)
     ap.add_argument('--json', action='store_true')
     a = ap.parse_args()
     ff = config.load().get('ffmpeg') or shutil.which('ffmpeg')
@@ -75,7 +77,7 @@ def main():
                 continue
             cid = m.group(1) if m.groups() else m.group(0)
         try:
-            pcm, info = clean(decode(ff, f))
+            pcm, info = clean(decode(ff, f), a.rms)
         except RuntimeError as e:
             rows.append(dict(file=f.name, error=str(e)))
             continue

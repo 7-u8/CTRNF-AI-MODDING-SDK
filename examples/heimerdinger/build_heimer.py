@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-SDK = os.environ.get('CTRSDK_ROOT', r'C:\Users\PC\Documents\CTRNF-AI-MODDING-SDK')
+SDK = os.environ.get('CTRSDK_ROOT') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 sys.path.insert(0, SDK)
 from ctrsdk.skinmaker import kit, packkit
 import heimer_fit as F, heimer_face as HF

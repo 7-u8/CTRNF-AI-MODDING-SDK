@@ -1,4 +1,6 @@
-# Workflow: replace a driver with a new character (model + textures + icons + voices)
+# Workflow: fit a finished model onto a driver and keep the driver's clips (fallback)
+
+The default for a new character is `workflows/own_character.md`. Use this one when the model already has the donor's build.
 
 Commands run from the SDK root. `C` = `py tools/ctr.py --json`, `S` = `py tools/sm.py --json`, `B` = `blender -b --factory-startup -P`.
 Status of the whole chain: every step was used for a character seen in game (Goku Black, Gojo V2, Gintoki), but the GENERIC tools
@@ -6,7 +8,7 @@ Status of the whole chain: every step was used for a character seen in game (Gok
 Expect 2-6 in-game rounds; each earlier character needed them.
 
 ## 0. Setup (once)  — skill ctr-environment-setup
-`C doctor` -> `C init --game <dir> --skinmaker <dir> --blender <exe> --ffmpeg <exe>` -> `py -m unittest discover -s tests`.
+`C doctor` -> `C init --game <dir> --skinmaker <dir> --blender <exe> --ffmpeg <exe>` -> `py -m pytest -q tests`.
 
 ## 1. Inspect the source  — ctr-model-intake
 ```
@@ -26,7 +28,7 @@ colour map path, LOD count and byte budgets, select icon number.
 
 ## 3. Pose and tiers  — ctr-blender-pipeline
 ```
-B tools/blender/bl_repose_arms.py -- src.glb <work>/posed.glb 57 --left --right
+B tools/blender/bl_repose_arms.py -- src.glb <work>/posed.glb <angle> --left --right    # angle = arm_angle_below_horizontal_deg in donor.json
 B tools/blender/bl_export_rest.py -- <work>/posed.glb <work>/t0
 B tools/blender/bl_export_rest.py -- <work>/posed.glb <work>/t1 --decimate 0.5      # one per race LOD (see budgets)
 ```

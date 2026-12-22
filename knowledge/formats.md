@@ -15,7 +15,7 @@ Header (little endian):
 | 16 | u32 | sector size 0x800 |
 | 20 | u32 | hash divider (0xffffffff // n) |
 | 24 | u32 | hash slop |
-| 28/32/36 | u32 | counts of the u8 / u16 / u32 chunk tables |
+| 28/32/36 | u32 | counts of the u32 / u16 / u8 chunk tables, stored in that order after the descriptors |
 | 40 | u64 | names table offset |
 | 48 | u32 | names table size |
 
@@ -59,10 +59,12 @@ A slop of 0 hides most files without an error.
 
 ## Textures  [ctrsdk/texture.py + tools/texture.py; Skin Maker texcodec] — [file], [game] for BC1/BC5 colour+normal
 
-BC1 (colour), BC3 (colour+alpha, hair cards), BC4, BC5 (normal), igImage2 RGBA8 in some third-party track paks.
+BC1 (colour, height), BC3 (colour+alpha, composite, UI), BC5 (normal), RGBA8 (small default maps, some track paks). The `EXID` fixup names the
+format: 0xf8313483 BC1, 0xf0b976cf BC3, 0x7d081e6a BC5, 0x9b54fb48 RGBA8 (3,000 native textures checked; no BC4). Do not guess it from the size.
+Interface pictures are stored bottom row first [game]: `tools/texture.py ... --ui`.
 Layout: 8x8-block tiles in Morton order, mips in sequence; **the payload size must stay exactly the same** (same size, format, mips).
 Our decode equals Skin Maker's (0.0 difference); re-encode keeps size, mean abs error 1.78 [file].
-Composite `_g` (half-res, BC1/BC3): G = gloss, B = metal, R = third input (0 skin/cloth, ~30 hair) [file, Gin round 8].
+Composite `_g` (half-res, BC1/BC3): R = light through the back (0 skin/cloth, ~30 hair), G = smoothness (gloss), B = metal; table below.
 RGBA8 track textures are read as BGRA [game, Penny Jungle].
 
 ## Skinned model (`*_lodN_stripped.igz`)  [Skin Maker ctrskin.model + ctrsdk/skinmaker/kit.build_lod] — [file+game]
@@ -77,7 +79,7 @@ RGBA8 track textures are read as BGRA [game, Penny Jungle].
 - Skin Maker's chunking (in build_lod) sorts triangles by bone rank and cuts at 25 bones: cuts land inside connected islands (each cut
   vertex is written twice: 202 duplicates ≈ 12 KB on a 9k-vertex LOD0) and, when draws or palette slots run out, bones are MERGED
   into parents without an error (report key `fusiones`) [file, Rudeus]. Always assert `fusiones == 0`.
-  `ctrsdk/skinmaker/drawpack.build_lod_islands` replaces the chunker: islands kept whole, caller-defined triangle groups never share a
+  `drawpack.build_lod_islands` replaces the chunker: islands kept whole, caller-defined triangle groups never share a
   draw, best-fit packing over the draw/slot budget, raises instead of merging. Its output was byte-identical to the verified
   project build on all 5 Small Norm LODs [file]; in-game rendering of the changed draw order is not confirmed [exp].
 
@@ -87,6 +89,12 @@ Havok packfile with every clip of the driver. `Bone_Root` static scale/translati
 `hka_scale.patch(data, k, pivot)` multiplies the static scale and moves the translation about a pivot in rider space so hands/feet
 stay put (Gin: x1.10, pivot (42, 8), exact to 1e-4, seen racing) [game, Gin E7]. One hka per driver: scaling it changes every outfit
 of that driver [game, Goku/Gojo V2].
+
+**All clips at once** (own-proportion characters): `hka_spline.repack(hka, {clip: {bone: (t, q, s)}}, tolerance=True)` puts knots where a curve needs them and leaves unchanged
+channels alone (offline-verified: Komodo Joe rewritten within 0.1 degree, evenly spaced knots 15; Tawna within 5.3, evenly spaced 177). Without `tolerance` it uses
+evenly spaced knots, as in the characters seen in game. Both keep the file size and share the room of all
+data arrays; busy clips get denser knots. Its output equals, byte for byte, the file KUROBOSHI ships. VOLTRIX used the same encoder: its file loads and poses the character on the select screen [game].
+Check with `hka_spline.compare` and `rigcheck.flips`. A file larger than native is not seen in game [exp].
 
 ## Voice samples (FSB5 in IGZ)  [ctrsdk/audio.py] — [file+game]
 
@@ -100,8 +108,7 @@ A replacement sample must not make its language group bigger in total than nativ
 ## Voice bank (`CHAR_Driv_<Key>_bank_Lv.igz`)  [ctrsdk/audio.bank_events] — [file+game]
 
 CSound objects (named via ONAM): +96 -> list object (count @+12, data @+32) of u64 pointers to CSubSound objects (the slots: one is
-picked at random when the event fires). CSound +132 = float cooldown in seconds [assume: meaning inferred from values —
-BeenHit 3, Positive 3, items 10, Boosting/BigAir 30, PassingRacer 40]. Repointing a slot to another subsound is how one recording
+picked at random when the event fires). CSound +132 = `_cooldown`, seconds (BeenHit 3, Positive 3, items 10, Boosting/BigAir 30, PassingRacer 40). Repointing a slot to another subsound is how one recording
 serves several events. Event list: `registry/audio_events.json`.
 
 ## Mod zip ("OCTR Mod Package 2", Skin Maker format)  [ctrsdk/modzip.py] — [file+game]
@@ -116,11 +123,11 @@ duplicate targets and (with a game) what an install would do.
 
 5 bytes: 3 x 12-bit smallest components, bits 36-37 = index of the largest, **bit 38 = its sign**. Splines blend control points component by
 component, so the sign matters although q and -q are the same rotation. Native clips set the bit on 13-27% of control points (Nash, Small Norm, Liz)
-and have no antipodal neighbours; without it 273-1196 appear. `hka_spline` before 1.5.0 dropped the sign, and its `adaptive_fit` could explode
+and have (almost) no antipodal neighbours: five native driver files hold one or two; without it 273-1196 appear. `hka_spline` before 1.5.0 dropped the sign, and its `adaptive_fit` could explode
 (control points of 1e9). Clips built with it: check with `ctrchar anim signs <file>` and rebuild if they misbehave. The installed Small Norm clip
 (Rudeus, own encoder) was checked: no exploded curves, 0 antipodal pairs in 96,735.
 
-## What the body shader does with each texture channel [file: GCN code of Standard.GBuffer and TiledLight; not watched in game]
+## What the body shader does with each texture channel [code: GCN of Standard.GBuffer and TiledLight; not watched in game]
 
 `ctrchar render channels <materials locator> <material>` prints this for any `Standard` material.
 
@@ -131,8 +138,14 @@ and have no antipodal neighbours; without it 273-1196 appear. `hka_spline` befor
 | composite | G | smoothness: high = sharp reflections |
 | composite | B | metal |
 | emissive | R only | glow strength, and only if the material has an emissive map enabled; G, B, A are never read |
+| normal | RG | surface direction; the shader rebuilds Z |
 
 The glow colour is the base colour: the pixel is mixed toward the colour map, so **black areas cannot glow** and a coloured emissive map does not tint.
+**Make a material glow that has no glow map** [file; the switch itself glows in game]: `material.set_emissive(data, material, texture)` points the
+material's emissive slot at a texture the same file already lists and sets `hasEmissiveMap`. A host file named ColorMap needs an sRGB-converted picture.
+Turn off `iridescentEnabled`, `parallaxMapping` and `useVertAlphaAsHeight` when the native look must not shine through.
+Reflections use mip `6*(1-G)`, screen-space ones only when G > 0.2 (51 of 255); metal mixes the mirror colour from .05 to albedo².
+
 Glass and water use the forward `Standard.Vfx` pass: opacity = texture alpha x vertex alpha x `ig_color_value` alpha x tint alpha, no shadow.
 Material flags +0x20: bits 0-3 sort key, 4-5 draw type (0 opaque, 1 alpha test, 2 transparent, 3 post), 6-7 time source.
 

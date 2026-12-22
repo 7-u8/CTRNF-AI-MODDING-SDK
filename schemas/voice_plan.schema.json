@@ -24,6 +24,14 @@
     "type": "string"
    }
   },
+  "line_rates": {
+   "type": "boolean",
+   "description": "raise each line's sample rate on its own while its language group still fits"
+  },
+  "clean_voice": {
+   "type": "boolean",
+   "description": "remove the slot's inherited voice pitch (baby drivers); without it such a slot plays every line high and fast"
+  },
   "silence_host": {
    "type": "string"
   },

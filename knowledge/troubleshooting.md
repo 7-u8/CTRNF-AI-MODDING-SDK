@@ -3,12 +3,12 @@
 | Symptom | Likely cause | Check | Fix | Source |
 |---|---|---|---|---|
 | install says CONFLICT | entry holds another mod's or an older build's bytes | `ctr.py status --name`, `backups`, `identify` (leftover .bin) | restore the other install first, or rebuild with `--pristine <name>` | SDK design, Gin v2 trap |
-| whole character invisible, kart normal, no crash | a material file lists one dependency path twice in `TDEP` (two textures pointed at the same file) | compare the pair paths, ignoring case | write each path once; the Rust `ctr-igz` rebuild does it | group g2 [game], loader code [file] |
+| whole character invisible, kart normal, no crash | a material file lists one dependency path twice in `TDEP` (two textures pointed at the same file) | `ctr.py mod-validate` lists it | write each path once; to add a glow use `material.set_emissive`, which adds no path | group g2 [game], loader code [file] |
 | a mod vanished after another was undone | a truncating `.bin` undo cut the pak | `status` shows "original" | reinstall the later zips; stop using .bin undos | Goku/Gin notes [game] |
 | launcher Mod Library mod does not apply | entries not pristine (original_sha256 mismatch) | `mod-validate` with the game | restore entries / build against current game | Gojo V1 [game] |
 | install refused "game is running" | host process alive | task manager: sacredfire/shadps4 | close the game | SDK |
 | character too small in the kart | fit on bind pose only / driving clip scale .80-.85 | seated top height vs a native driver | mesh scale on same skeleton or `sm.py hka-scale` (all outfits) | Gin E7, Goku r2 [game] |
-| hands float off the wheel | source arms in T/A pose | arm angle vs 57 deg (`sm.py donor`) | `bl_repose_arms.py` then refit | Gojo V1, Yuji [game] |
+| hands float off the wheel | source arms in T/A pose | arm angle against the donor's own (`sm.py donor`: 0 to 75 deg) | `bl_repose_arms.py` then refit | Gojo V1, Yuji [game] |
 | boots inside the front wheels | ankles outside donor joints | foot points vs `Bone_L_Foot` | align legs onto donor joints | Gin r12 [exp] |
 | spikes / torn cloth while driving | weights on wrong bones (donor transfer on wide cloth) | stretch in the driving idle | source's own weights renamed; caps; hood/skirt shares | Gojo V1, Gin, Yuji [game] |
 | face missing | build step deleted face points / face object not imported | point count before/after | keep face; check object list | Gin v2 [game] |
@@ -24,7 +24,19 @@
 | recolour outfits show the new model | Alt_0N share the mesh | `ctr.py lookup` | expected; texture them too or choose another outfit | Goku [game] |
 | other outfits of the driver grew | hka was scaled | — | use mesh scale instead | Goku r2 [game] |
 | "only four voices" | silent slots on Boosting/BigAir burn cooldowns | `ctr.py voice-bank` | no silent slots on frequent events | Goku v3 [game] |
-| same line twice in a row | follow-up events share a line | `voice-plan` issues | disjoint lines | Goku v2 [game] |
+| arm or leg turns over for one frame | elbow/knee direction changed sign, or a twist wrapped | `rigcheck.flips` on the local rotations | `ownrig.arc`, `continue_turn`, `limit_step` | KUROBOSHI [file] |
+| character passes all checks but looks wrong | offline checks measure files, not taste or lighting | screenshot from the player | own proportions, own clips (`lessons/own_proportions.md`) | Kirito [game] |
+| a part of a new character does not show although its material is right | it lies inside or behind another part, its glow map is black, or its alpha is under the clip limit | render the part alone; `ctrchar render check` | move it out by a few units, give it its own opaque draw | VOLTRIX eye: seen missing [game], the cure is not confirmed [exp] |
+| skin list still shows the old driver's pictures | every skin has its own list picture besides the race portrait and minimap icon | `ctrchar audio ui <KEY>` names each file | replace all of them (skill `ctr-names-and-icons`) | VOLTRIX [game] |
+| limbs slide or shrink in one clip only | the clip has no track for a bone the mod moves, so the bone keeps its rest pose | compare `annot` of the clip with your bone list | carry the part on a bone that every clip tracks | KUROBOSHI [file] |
+| extras (scarf, hair, floating parts) stay behind in corners | the steering layer replaces spine, neck, head and arms only | `rigcheck.follow_violations`, `partial_conflicts` | hang them below the head or chest, or write their tracks into the turn clips too | Rudeus [file] |
+| character stiff although all clips were rewritten | few bones move, loops share one rhythm, no weight shift | `ctrchar anim quality <made> <native>`: natives move about 90 bones per clip | offset head, spine and hands in time, move the face, give each clip one idea | measured [file]; not a proven cause |
+| voice high and fast on a baby driver | the slot's bank uses the `_BABY` buses and an event pitch | `voice-build` warns | `"clean_voice": true` in the plan | engine project [code] |
+| glass or a glow part flickers against another transparent part | both are transparent: they are sorted by box centre only | `ctrchar render state` | make one opaque, or give the inner one a lower sort key | [code]; in game open |
+| changed model shows on the podium but not in the race, or the reverse | race packages hold LOD_1 to LOD_4, cutscene packages LOD_0 | `ctrchar geom budget <KEY>` | build every LOD | [file] |
+| character disappears near the screen edge or in one clip | the stored box is smaller than the pose | bounds in `ctrchar geom model` | make the model and draw boxes hold every pose | [code] |
+| portrait or icon upside down | interface pictures are stored bottom row first | — | `texture.py --ui`; `sm.py texture-replace` flips them itself | group g1 [game] |
+| same line twice in a row | events heard close together share a line | `voice-plan` issues | disjoint lines | Goku v2 [game] |
 | voices cut short / low rate | language group budget | build log rate | shorten lines; fewer lines | Goku [game] |
 | build stops "models are bigger than the originals" | LOD byte budget | `sm.py donor` bytes | decimate more (`bl_export_rest --decimate`), fewer draws | SDK |
 | build stops "weights name bones the donor lacks" | map uses bones not in this outfit | `sm.py donor` skeleton | fix the map | SDK |

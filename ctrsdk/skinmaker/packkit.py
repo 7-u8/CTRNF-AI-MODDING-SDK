@@ -23,8 +23,20 @@ def native_albedo(lin):
     return -np.log(1 - np.clip(np.asarray(lin, float) * SHOW, 0, .93)) / EXPO
 
 
-def to_srgb8(img):
-    """painted sRGB art (uint8) -> uint8 colour map pre-compensated with native_albedo; the safe way to call it on an image"""
+def screen(img, light=7.65):
+    """uint8 colour map -> what the lighting shader shows for a rough non-metal surface: y = 1.0275 s / (s + 1), s = light * texel^2 (read in TiledLight,
+    offline-verified). light = exposure * lamps / .22: 7.65 fits the grey capture, 10-14 the skin one; it changes with track and angle"""
+    s = light * (np.asarray(img)[..., :3].astype(float) / 255) ** 2
+    return (np.clip(1.0275 * s / (s + 1), 0, 1) * 255 + .5).astype(np.uint8)
+
+
+def to_srgb8(img, light=None):
+    """painted sRGB art (uint8) -> uint8 colour map pre-compensated with native_albedo; the safe way to call it on an image.
+    light: use the inverse of the shader's own curve (`screen`) instead. The old fit agrees in the middle but shows darks too bright (20 -> 31, the shader
+    gives 12), so dark art comes out near black with it. Not compared in the running game yet"""
+    if light:
+        y = np.clip(np.asarray(img)[..., :3] / 255 / 1.0275, 0, .93)
+        return (np.clip(np.sqrt(y / (1 - y) / light), 0, 1) * 255 + .5).astype(np.uint8)
     lin = native_albedo((np.asarray(img)[..., :3].astype(float) / 255) ** 2.2)
     return (np.clip(lin, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)
 
@@ -64,6 +76,8 @@ def lods(locs, models, ref, hosts, meshes, log=print, ib=None):
     """meshes: one mesh per LOD path (sorted). Checks the bytes against the originals (LOD0 alone, race LODs together)."""
     repl, out_b, src_b = {}, [], []
     for (path, L), mesh in zip(sorted(locs.items()), meshes):
+        have = {d['material'] for d in models[path].draws}; miss = {hosts} - have if isinstance(hosts, str) else set(hosts) - have
+        if miss: raise SystemExit('%s has no material %s; it has: %s' % (path.split('/')[-1], ', '.join(sorted(miss)), ', '.join(sorted(have))))
         src = L[0].read(); data, rep = kit.build_lod(src, mesh, hosts, ref.bones, PROTECT)
         if ib:
             have = {b['name'] for b in models[path].bones if b['inverse_bind'] is not None}

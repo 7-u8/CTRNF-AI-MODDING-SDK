@@ -4,7 +4,7 @@ Rotates each upper-arm pose bone about its shoulder so the shoulder->hand line d
 in the frontal plane, applies the pose as the new rest pose and exports a .glb.
   blender -b --factory-startup -P tools/blender/bl_repose_arms.py -- <in.glb|fbx|blend> <out.glb> <angle_deg>
         --left <UpperArmBone> --right <UpperArmBone> --left-hand <HandBone> --right-hand <HandBone>
-Use tools/bonemap.py for the names and the donor's angle from `py tools/sm.py donor <driver>` ("arm_angle_below_horizontal_deg", Tawna/Isabella/Ami 57)."""
+Use tools/bonemap.py for the names and the donor's angle from `py tools/sm.py donor <driver>` ("arm_angle_below_horizontal_deg", 0 to 75 depending on the driver; Tawna/Isabella/Ami 57)."""
 import math
 import sys
 from pathlib import Path

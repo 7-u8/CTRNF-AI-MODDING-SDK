@@ -8,6 +8,9 @@ Every command READS the game and WRITES only a new mod zip (install it with tool
   py tools/sm.py voice-build <driver> <plan.json> <wav dir> <out.zip> [--prefix name]
   py tools/sm.py texture-info <driver>                       colour/normal/composite textures of the driver (size, format, copies)
   py tools/sm.py texture-replace <driver> <texture path> <image.png> <out.zip>   repaint one texture (every copy, nested paks too; resized to the game size)
+  py tools/sm.py tune <driver> [name=value ... --out out.zip]   kart size, pedal distance, foot fit, idle timing of one driver (ctrsdk/tune.py); no values = show
+  py tools/sm.py pack <driver> <out.zip> "<entry path>[#n]=<file>" ...   files made by any other tool (ctrchar, Blender scripts) -> one mod zip, every copy
+                                                             of each entry; without =<file> it lists the copies. #n = one group of equal copies
 Options: --json (always JSON), --pristine <install name,...> read entries as they were before those SDK installs.
 """
 import argparse
@@ -132,8 +135,71 @@ def cmd_texture_replace(a):
     ix = index(a)
     ix.open_nested(r'^archives/driver%s' % a.driver.lower())
     repl = {}
-    packkit.put_texture(ix, repl, a.path, np.asarray(Image.open(a.image).convert('RGBA')), log=lambda *x: print(*x, file=sys.stderr))
+    img = np.asarray(Image.open(a.image).convert('RGBA'))
+    if 'guistandard' in a.path.lower():            # UI pictures are stored bottom row first
+        img = img[::-1].copy()
+    packkit.put_texture(ix, repl, a.path, img, log=lambda *x: print(*x, file=sys.stderr))
     package(ix, repl, a.out, a.driver, '%s texture' % a.driver, 'texture replacement: ' + a.path.split('!')[-1])
+    print(json.dumps(dict(out=a.out, copies=len(repl)), indent=1))
+
+
+def cmd_tune(a):
+    from ctrsdk import tune
+    ix = index(a)
+    drv = a.driver.lower()
+    ix.open_nested(r'^archives/driver%s\.pak$' % drv)
+    L = ix.find('characters/drivers/driver%s_characterdata.igz' % drv)
+    if not L:
+        raise SystemExit('no CharacterData for ' + drv)
+    if not a.set:
+        return print(json.dumps([dict(copy=i, **tune.read(l.read())) for i, l in enumerate(L)], indent=1))
+    if not a.out:
+        raise SystemExit('give --out <mod.zip>')
+    vals = {k: float(v) for k, v in (x.split('=', 1) for x in a.set)}
+    package(ix, {l: tune.write(l.read(), **vals) for l in L}, a.out, drv, '%s tuning' % drv, 'driver tuning: ' + ' '.join(a.set))
+    print(json.dumps(dict(out=a.out, copies=len(L), **vals), indent=1))
+
+
+def pack_targets(ix, specs):
+    """'<entry path>[#n]=<file>' -> {location: bytes}. Copies of one path can hold different bytes (.hka, combat files): then each needs its own file"""
+    from ctrsdk.igz import repeated_deps
+    repl = {}
+    for spec in specs:
+        path, file = spec.rsplit('=', 1)
+        path, _, n = path.partition('#')
+        groups = {}
+        for l in ix.find(path):
+            groups.setdefault(l.read(), []).append(l)
+        if not groups:
+            raise SystemExit('no entry named ' + path)
+        if len(groups) > 1 and not n:
+            raise SystemExit('%s has %d different versions: list them with `sm.py pack <driver> <out.zip> "%s"`, edit each from its own bytes and pass "%s#0=..." "%s#1=..."' % (path, len(groups), path, path, path))
+        if n and not (n.isdigit() and int(n) < len(groups)):
+            raise SystemExit('%s: no version #%s (have 0..%d)' % (path, n, len(groups) - 1))
+        old, copies = list(groups.items())[int(n or 0)]
+        new = Path(file).read_bytes()
+        if new[:4] != old[:4]:
+            raise SystemExit('%s is not the same kind of file as %s' % (file, path))
+        if repeated_deps(new):
+            raise SystemExit('%s lists a dependency twice: the character would be invisible' % file)
+        repl.update(dict.fromkeys(copies, new))
+    return repl
+
+
+def cmd_pack(a):
+    ix = index(a)
+    ix.open_nested(r'^archives/driver%s(_|\.pak$)' % re.escape(a.driver.lower()))
+    show = [s for s in a.files if '=' not in s]
+    if show:
+        rep = {}
+        for path in show:
+            groups = {}
+            for l in ix.find(path):
+                groups.setdefault(l.read(), []).append(l.describe())
+            rep[path] = [dict(version='#%d' % i, bytes=len(b), copies=c) for i, (b, c) in enumerate(groups.items())]
+        return print(json.dumps(rep, indent=1))
+    repl = pack_targets(ix, a.files)
+    package(ix, repl, a.out, a.driver, a.name or '%s files' % a.driver, 'replaced: ' + ', '.join(s.split('=')[0].split('/')[-1] for s in a.files))
     print(json.dumps(dict(out=a.out, copies=len(repl)), indent=1))
 
 
@@ -150,12 +216,17 @@ def main():
     s = sp.add_parser('voice-build'); [s.add_argument(x) for x in ('driver', 'plan', 'wavs', 'out')]; s.add_argument('--prefix', default='mod'); s.set_defaults(f=cmd_voice_build)
     s = sp.add_parser('texture-info'); s.add_argument('driver'); s.set_defaults(f=cmd_texture_info)
     s = sp.add_parser('texture-replace'); [s.add_argument(x) for x in ('driver', 'path', 'image', 'out')]; s.set_defaults(f=cmd_texture_replace)
+    s = sp.add_parser('pack'); s.add_argument('driver'); s.add_argument('out'); s.add_argument('files', nargs='+'); s.add_argument('--name'); s.set_defaults(f=cmd_pack)
+    s = sp.add_parser('tune'); s.add_argument('driver'); s.add_argument('set', nargs='*'); s.add_argument('--out'); s.set_defaults(f=cmd_tune)
     for sub in sp.choices.values():          # global options are accepted after the command too
         sub.add_argument('--json', action='store_true', default=argparse.SUPPRESS)
         sub.add_argument('--game', default=argparse.SUPPRESS)
         sub.add_argument('--pristine', default=argparse.SUPPRESS)
     a = ap.parse_args()
-    a.f(a)
+    try:
+        a.f(a)
+    except (OSError, ValueError) as e:
+        raise SystemExit('%s: %s' % (e.__class__.__name__, e))
 
 
 if __name__ == '__main__':

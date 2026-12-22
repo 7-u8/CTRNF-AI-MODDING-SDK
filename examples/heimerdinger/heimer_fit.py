@@ -8,7 +8,7 @@ motion is keyframed in every driving clip (the game has no runtime cloth/hair ph
 build(prefix) -> dict(P N UV T M W part) in game units (x forward, y left, z up)."""
 import json, os, re, sys
 import numpy as np
-SDK = os.environ.get('CTRSDK_ROOT', r'C:\Users\PC\Documents\CTRNF-AI-MODDING-SDK')
+SDK = os.environ.get('CTRSDK_ROOT') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 sys.path.insert(0, SDK); sys.path.insert(0, SDK + r'\tools')
 from ctrsdk.skinmaker import kit
 from ctrsdk.skinmaker.kit import Seg, ss

@@ -1,11 +1,18 @@
 ---
 name: ctr-character-master
-description: Entry point for building a full CTR:NF character (model + optional voices) with the Heimerdinger V3.0.1 method. Orchestrates the other ctr-* skills and tools/charlab.py. Load this first; load a stage skill only when you reach that stage.
+description: Entry point for building a full CTR:NF character (model + optional voices). Orchestrates the other ctr-* skills and tools/charlab.py. Load this first; load a stage skill only when you reach that stage.
 ---
 
 # ctr-character-master
 
 **Use when:** the user supplies a character model (and maybe voice recordings) and wants it in the game. Never launch the game: the user tests.
+
+## Choose the method first
+- **Own proportions (default):** native bones as carriers, every clip rewritten. Follow `workflows/own_character.md` (pitfalls: `knowledge/lessons/own_proportions.md`) and use `ctrsdk/skinmaker/ownrig.py`,
+  `hka_spline.repack`, `rigcheck.py`, `drawpack.py`, `material.set_emissive`. Seen in game with VOLTRIX on the select screen; races not reported. Steps: body in its own bind -> LODs -> motion of every
+  clip -> repack -> decode check -> textures, voices, icons -> zip. `templates/author_clips.py` writes the clips; there is no one-command pipeline for the rest.
+- **Fit onto the donor (fallback, the stages below):** quicker, keeps the donor's clips, works when the character already has the donor's build
+  (Heimerdinger over Baby Crash, seen in game). Kirito over Komodo Joe, a model bent onto a very different donor, was rejected in game.
 
 ## Token rules (read once, obey always)
 - Do not re-read the SDK. Run `py tools/charlab.py status` (one JSON), then load ONLY the skill for the current stage.
@@ -14,7 +21,7 @@ description: Entry point for building a full CTR:NF character (model + optional 
 - Heimerdinger V3.0.1 is protected: never rebuild over it, reinstall it or edit `examples/heimerdinger` in place; copy it to a new project.
 - Read images only as the 1 contact sheet per round (`compose_review.py`), not every render. Report numbers, not prose.
 
-## Stages (checkpoint after each; resume from the last one)
+## Stages of the fit method (checkpoint after each; resume from the last one)
 | # | Stage | Do | Load skill |
 |---|---|---|---|
 | 0 | Setup | `charlab.py status`; patched SDK must say `sdk_codex_patch: true`; `tools/ctr.py doctor` | ctr-environment-setup |

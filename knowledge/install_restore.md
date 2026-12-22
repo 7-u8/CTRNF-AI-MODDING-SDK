@@ -18,10 +18,17 @@ in the file); if the original data is gone (pak truncated by an old undo) the or
 Entries that hold a THIRD state are refused (restore the later mod first). `status --name` says original / ours / OTHER per entry.
 `backups` lists installs; `conflicts` lists entries claimed by two installs (restore them newest first).
 
+An update that was cut off (power loss, full disk) can be repeated or restored: the manifest also remembers the hash of the version being replaced (`previous_sha256`) [file: tested].
+
+**Added paks win.** `update3.pak`, `update4.pak`, ... (mods or experiments; the game does not ship them) load over `update.pak` and `update2.pak`. `install --dry-run` lists files of your mod that such a
+pak hides under `hidden_by` (same path only). Build tools ignore these paks as a source [file: tested; load order: executable].
+
 Two installs touching different entries restore in any order (test `test_two_installs_restore_in_any_order`).
 
 ## Rules
 
+- **"No backup record" does not mean native.** On one machine 31 files (two whole drivers) had been replaced by a mod that left no manifest, and every tool read them as native. Check a donor's files
+  against another copy of the game, or against the oldest saved table of contents (`<pak>.inplace-*.bin`) if an older tool left one: the old bytes are still in the pak after an append-only install [file].
 - **Build from pristine entries.** A zip's original_sha256 = the bytes present when it was built. If you build while a previous
   version is installed, the new zip records YOUR old bytes as "original" (Gin v2 trap). Use `--pristine <install name>` in sm.py /
   the build template (reads the originals from the SDK backups), or restore first.

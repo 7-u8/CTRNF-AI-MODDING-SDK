@@ -1,10 +1,11 @@
-"""Game textures (IGZ igImage2, BC1/BC3/BC4/BC5 in the PS4 tiled layout, all mips) with the SDK's own codec (no Skin Maker).
+"""Game textures (IGZ igImage2, BC1/BC3/BC5/RGBA8 in the PS4 tiled layout, all mips) with the SDK's own codec (no Skin Maker).
   py tools/texture.py info <texture.igz>
   py tools/texture.py decode <texture.igz> <out.png> [--kind NormalMap]
   py tools/texture.py encode <texture.igz> <in.png> <out.igz> [--kind ...]       same size and format, every mip rebuilt
   py tools/texture.py stats <in.png>                       brightness / saturation vs native character colour maps
+Portraits and icons (textures/guistandard...) are stored bottom row first: add --ui to decode and encode so pictures are upright.
 Rules (confirmed): never change a texture's size (payload must match byte for byte); BC1 has no alpha; normal maps are BC5
-(red+green only); composite _g maps: G = gloss, B = metal, R = third input (0 skin/cloth, ~30 hair). Character colour maps
+(red+green only); composite _g maps: R = light through the back (0 skin/cloth, ~30 hair), G = smoothness (gloss), B = metal. Character colour maps
 rarely exceed ~200 luminance (Tawna hair median 151, Ami skin 113): unlit source art at 220+ looks washed out in game.
 Extract a texture first: py tools/ctr.py pak-extract <pak> <regex> <dir> [--nested <inner pak>]"""
 import argparse
@@ -39,6 +40,7 @@ def main():
     ap.add_argument('cmd', choices=['info', 'decode', 'encode', 'stats'])
     ap.add_argument('args', nargs='+')
     ap.add_argument('--kind', default='')
+    ap.add_argument('--ui', action='store_true', help='picture stored bottom row first (portraits, icons)')
     a = ap.parse_args()
     if a.cmd == 'stats':
         print(json.dumps(stats(Image.open(a.args[0])), indent=1))
@@ -50,6 +52,7 @@ def main():
         print(json.dumps(h, indent=1))
     elif a.cmd == 'decode':
         img, _ = T.decode(raw, kind)
+        img = img.transpose(Image.Transpose.FLIP_TOP_BOTTOM) if a.ui else img
         img.save(a.args[1])
         print(json.dumps(dict(out=a.args[1], **h, **stats(img)), indent=1))
     elif a.cmd == 'encode':
@@ -58,6 +61,7 @@ def main():
         img = Image.open(a.args[1])
         if img.size != (h['w'], h['h']):
             raise SystemExit('image is %dx%d, the texture is %dx%d: resize it yourself (never change the game texture size)' % (*img.size, h['w'], h['h']))
+        img = img.transpose(Image.Transpose.FLIP_TOP_BOTTOM) if a.ui else img
         new = T.replace_payload(raw, T.encode(img, h))
         assert len(new) == len(raw)
         Path(a.args[2]).write_bytes(new)

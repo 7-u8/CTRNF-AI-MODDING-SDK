@@ -23,7 +23,7 @@ Never write a pak while the host runs (`pak.is_game_running()` checks the proces
   Exception seen [file, Rudeus/Small Norm]: the driver .hka exists loose in update2.pak (2,221,056 B, native size) AND nested in
   update.pak's `archives/Driver<KEY>.pak` (2,340,656 B, different bytes — an older build of the file, not a copy). A rebuilt .hka is
   made for one of them; that mod replaced only the update2 copy (the one equal to the previous version, asserted exactly one).
-  Search order read from the executable [file, not watched in game]: override archives (`update*.pak`) sit at the end of the archive list,
+  Search order read from the executable, and seen in game for one texture and one .hka (group g1): override archives (`update*.pak`) sit at the end of the archive list,
   which is searched from the end, so a loose update2 entry beats update.pak and every nested driver pak.
 - Third-party mods often ship `update3.pak` (loose entries + registrations). The SDK installs into update/update2 entries in place
   (see `install_restore.md`) and never needs update3 for characters.
@@ -35,11 +35,11 @@ Never write a pak while the host runs (`pak.is_game_running()` checks the proces
 | nested driver paks | `archives/Driver<KEY>.pak`, `archives/Driver<KEY>_Outfit_<X>_skins.pak`, `_materials.pak`, `_Cutscene_skins.pak`, `_audio.pak` |
 | models (4-5 LODs) | `.../<stem>_lod0_stripped.igz` .. `_lod4_stripped.igz` — default outfit stem = the key (e.g. `tawna_lod0_stripped`), outfits `gpN_skin_<key3>_p1`, `<key>_skin_motorsport` |
 | recolours | `Alt_01..03`: SAME mesh as the default outfit, own colour textures + material instance [file+game, Liz/Goku] |
-| textures | `textures/colormap,textures@!actors!...!<name>_c`tga,111.igz` (BC1/BC3), `normalmap ... _n` (BC5), `composite3halfres ... {_b,_g,_m}` (gloss/metal/third) |
+| textures | `textures/colormap,textures@!actors!...!<name>_c`tga,111.igz` (BC1/BC3), `normalmap ... _n` (BC5), `composite3halfres ... {_b,_g,_m}` (translucency, smoothness, metal) |
 | materials | `materialinstances/.../<name>_materials.igz` (igGraphicsMaterial per draw material: Body, Clothes, Outfit, HairBase, HairCards, Eyes, EyesIris, Fur_lodN, ...) |
 | skeleton + animation | `anims/Drivers/Driver<KEY>.hka` (Havok; one per driver, shared by ALL its outfits) [file+game] |
 | voice bank | `sounds/banks/Characters/CHAR_Driv_<Key>_bank_Lv.igz` (CSound events -> subsound pointers) [file+game] |
-| voice samples | `sound_samples/.../vo/<language>/.../vo_<key>_race_<event>_NN,....igz` (FSB5 PCM16 inside IGZ), 4-8 language groups [file] |
+| voice samples | `sound_samples/.../vo/<language>/.../vo_<key>_race_<event>_NN,....igz` (FSB5, native MPEG, inside IGZ), 4-8 language groups [file] |
 | icons | `octane_ui_custo_ico_char_racer_NN` (select grid), `octane_ui_hud_racerportrait_<key>`, `octane_ui_minimaps_portrait_<key>` [file+game] |
 | podium/cutscene | `_Cutscene_skins.pak` models; podium voice samples by name (`podium`) [file] |
 
@@ -54,7 +54,8 @@ skeleton, bind joints, arm angle and per-clip Bone_Root scale.
 - Face: ~55 skinned facial bones; NAMES DIFFER per driver (`Bone_C_jaw` on Megumi vs `Bone_jaw` on Tawna). Far LODs (3,4) of some
   drivers (Isabella) have no facial bones at all [file, Gojo V2].
 - Game axes: x forward, y left, z up; units ~cm (driver ~190 tall incl. head/hair; Tawna head joint 170.4 above foot 8.5).
-- Bind pose arms: 57 deg below horizontal (Tawna, Isabella); source models in T/A-pose must be reposed or hands miss the wheel [game, Gojo V1/Yuji].
+- Bind pose arms: **every driver has its own angle**, 0 (Cortex, Krunk, N. Trance: a T-pose) to 75 degrees below horizontal (Spyro), median 35 [file, 60 drivers: `arm_angle_deg` in
+  `registry/character_atlas.json`]. Tawna, Isabella, Ami, Liz and Megumi stand at 57. Bring the source's arms to the angle of YOUR donor or the hands miss the wheel [game, Gojo V1/Yuji].
 - The driver mounts on the kart's `Bone_Rider`. Driving clips scale the whole body (Bone_Root static scale): Ami .80, Megumi .85,
   Tawna .85, Cortex .9, Crash/Coco 1.0; podium clips 1.0 [file, Gin round 10]. Driving clips scale the SKIN .80 but joint offsets
   .55-.65, so bind-pose fits look squashed in the kart [file+game, Gojo V2 round 5].
@@ -84,12 +85,24 @@ The launcher's Mod Library mods refuse to apply when the target entry is not the
 - A driver package in `update4.pak` replaces the same package of `update2.pak` (seen: one materials package).
 - The driver select screen shows the driver's `_storeDisplayName`; the skin list shows the skin's own name and own icon file.
 - In a race, a skin that has its own portrait in its skin or material package shows that one, else the character's (seen on Ami's three skins).
+- Order for the race pictures, read from the code [file]: skin package, then material packages in list order, then the character. The minimap, the linear minimap, the leaders list and the race ranking all use the *minimap icon*.
+- To rename a character change `_storeDisplayName`: no reader of `_displayName` was found [file].
 - Interface pictures are stored **bottom row first**: flip an icon or portrait vertically before writing it, or it shows upside down.
 
-## Runtime structure [file, CTRNF-CHARACTER-ENGINE; none of it watched in the running game]
+## Runtime structure [code and file, CTRNF-CHARACTER-ENGINE; only the pool number (`in pool87`) was seen in the game log]
 
 - **Field names:** the executable holds names, offsets and types of 8,975 classes. `ctrchar runtime schema <Class>` prints one,
   `ctrchar runtime obj <locator> <Class>` decodes objects with them. Look here before guessing an offset.
+- **All 68 drivers measured:** `registry/character_atlas.json`. Free memory on the heaviest skin runs from 1.6 MB (Koala Kong) over 12.2 MB (median) to 26.8 MB of the 26 MiB pool: check the slot you use, not another one.
+  889 of 914 native models reach 25 bones in one draw and none exceeds it. No driver animation has float tracks: faces move by bones only. `CActorData._scale` is 0.8 on every driver; the size on screen comes from the
+  clips' Bone_Root scale (0.185 to 1.2). Event pitch other than 0 exists only on Baby Cortex (+600 cents), Baby N. Tropy (+800), Baby Coco and Coco.
+- **What differs between characters in CharacterData:** only portraits, kart fit flags, TNT bolt, sound bank, LOD list, podium theme and one Crash flag. Ground, turning, camera, health and time values are one template
+  in all 68 files, so no native file shows what changing them does. The driving class is in the roster row (`_difficultyClass`), not in CharacterData.
+- **`_isCrashBandicoot`** (`ctrchar runtime tune <file> <out> CDriverAnimComponentData._isCrashBandicoot=1`): should make the kart lean about 29 degrees in jumps instead of 14. Native on Crash only; not seen on another driver.
+- **Podium music:** `COutfitData._overridePodiumThematic` of the outfit, else `_driverThematic` of the character.
+- **Names in the code** (Penta Penguin, King Chicken, N. Tropy, Iron Checkpoint Crate) carry only unlock, opponent and challenge rules: no special loading or animation was found.
+- **One native skin is incomplete:** Coco's Babysitter names three packages that do not exist. Do not use it as a donor.
+- **What a skin loads:** `ctrchar runtime deps <KEY> [skin]` lists every file, its winning copy and what is missing; `runtime lifecycle` and `runtime components <KEY>` show the chain and the parts.
 - **Roster:** `characterlisting.igz` lists the drivers, `looseData/systemData.igz` holds drivers, skins and outfit package names; CharacterData is found
   by name. `update3.pak`, `update4.pak`, ... are mounted while the files exist. A new key needs both tables plus about 200 renamed files
   (`ctrchar runtime plan-character NEW --from DONOR`); nobody has tried one in game.

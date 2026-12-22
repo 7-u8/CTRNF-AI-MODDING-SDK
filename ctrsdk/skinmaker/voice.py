@@ -2,11 +2,15 @@
 
 Method (confirmed): each line is stored ONCE per language in a 'host' sample of the driver (one existing race sample per line);
 every bank event slot is repointed to a host's subsound; every other race sample holds a few ms of silence (sizes must not grow:
-total bytes per language group <= native). Sample rate is the highest of 48/32/24/22.05/16/11.025 kHz that fits every group.
+total bytes per language group <= native; a group = one language inside one nested pak, or in the whole archive when the samples lie
+directly in it, as Komodo Joe's do). Sample rate is the highest of 48/32/24/22.05/16/11.025 kHz that fits every group; with
+"line_rates": true in the plan each line is then raised on its own while its group still fits (up to 32 kHz).
 Plan rules learned in game: no silent slots on frequent events (a silent pick still burns the cooldown: "only four voices"),
-follow-up events (ItemUse->Positive, Boosting->PassingRacer, BigAir->Boosting) share no line, more distinct lines on Boosting/BigAir.
+events heard close together (Boosting/PassingRacer, BigAir/Boosting) share no line, more distinct lines on Boosting/BigAir.
 Plan JSON: {"events": {"BeenHit": ["002","004"], ...}, "hosts": {"002": "BeenHit_02", ...} (optional), "silence_host": "Boosting_01" (optional),
             "podium": {"<regex of podium sample>": "<clip id>"} (optional),
+            "line_rates": true (optional),
+            "clean_voice": true (optional: drop the slot's own voice pitch, see `clean`),
             "native_sample_events": ["Podium_Victory"] (optional, with direct sample replacements)}
 Event keys are families (VO1_PLR_BigAir_VO -> BigAir) or exact event names. A plan list shorter than the slots is cycled.
 """
@@ -73,6 +77,33 @@ def bank(data, plan, hosts, drv_cap, log, native_sample_events=()):
     return e.finish(), report
 
 
+def clean(data):
+    """-> (bank, cents before). Baby drivers speak through *_BABY mixer buses (+330 cents player, +730 rivals) and some banks add a pitch per event
+    (Baby Cortex +600, Baby N. Tropy +800), so a new voice in such a slot plays high and fast. Puts every event on the same bus without _BABY and
+    sets its pitch to neutral; only this driver's bank changes. Offline-verified, not heard in game yet"""
+    e = v.Edit(data)
+    most = 0
+    for o in e.z.objects:
+        if o['type'] == 'CSound':
+            a = o['offset']; bus = e.z.fixups['TSTR'][e.read(a + 0x78)]; p = e.read(a + 0x3f, '<B')
+            most = max(most, abs((p - 127) * 10 + (0 if not bus.endswith('_BABY') else 730 if 'NPC' in bus else 330)))
+            e.write(a + 0x3f, '<B', 127); e.write(a + 0x78, '<Q', e.string(bus.removesuffix('_BABY')))
+    return e.finish(), most
+
+
+def line_rates(cap, lines, pcm, start, steps, samples):
+    """{line: (rate, FSB5 index, bytes)} for one language group of `samples` samples: all lines at `start`, then each raised while the group fits"""
+    out = {c: (*start, resample(pcm[c], start[0])) for c in set(lines)}
+    size = 2700 * samples + 480 * (samples - len(lines)) + sum(len(out[c][2]) for c in lines)
+    for r, i in steps:
+        for c in sorted(out):
+            if out[c][0] < r:
+                a = resample(pcm[c], r); grow = (len(a) - len(out[c][2])) * lines.count(c)
+                if size + grow <= cap:
+                    out[c] = (r, i, a); size += grow
+    return out
+
+
 def replacements(ix, drv, plan_json, wav_dir, prefix='mod', log=print):
     """ix: ctrskin GameIndex. -> {Location: bytes}"""
     from pathlib import Path
@@ -106,6 +137,11 @@ def replacements(ix, drv, plan_json, wav_dir, prefix='mod', log=print):
         d = l.read()
         if d not in done:
             done[d] = bank(d, plan, hosts, drv_cap, log, native_sample_events)[0]
+            cleaned, cents = clean(done[d])
+            if cents and plan_json.get('clean_voice'):
+                done[d] = cleaned
+            elif cents:
+                log('  WARNING: this slot plays voices up to %d cents higher; add "clean_voice": true to the plan' % cents)
         repl[l] = done[d]
     host_of = {('vo_%s_race_%s' % (drv_cap, h)).lower(): c for c, h in hosts.items()}
     bank_id = 'char_driv_%s_bank_lv' % drv_l
@@ -117,7 +153,7 @@ def replacements(ix, drv, plan_json, wav_dir, prefix='mod', log=print):
         if not mm or mm.group(3) != bank_id:
             continue
         for l in L:
-            groups.setdefault((l.top, l.entry.path, mm.group(1)), []).append((l, l.read(), host_of.get(mm.group(2))))
+            groups.setdefault((l.top, l.entry.path if l.entry.path.lower().endswith('.pak') else '', mm.group(1)), []).append((l, l.read(), host_of.get(mm.group(2))))
     if not groups:
         raise SystemExit('no race voice samples found for ' + drv)
     for group, samples in groups.items():
@@ -135,20 +171,24 @@ def replacements(ix, drv, plan_json, wav_dir, prefix='mod', log=print):
         cap = sum(len(d) for _, d, _ in worst[1]); need = sum(2700 + len(enc.get(c or S, enc[S])) for _, _, c in worst[1])
         raise SystemExit('lines do not fit even at 11 kHz: shorten them (%s: %d bytes free, %d needed, ~%.1f s too long at %d Hz)'
                          % (worst[0][1], cap, need, (need - cap) / (2.0 * rate), rate))
-    cache, n = {}, 0
+    steps = sorted((r, i) for r, i in v.RATES if rate <= r <= 32000) if plan_json.get('line_rates') else []
+    cache, n, used = {}, 0, {}
     for k, lst in groups.items():
         tot = 0
+        lines = line_rates(sum(len(d) for _, d, _ in lst), [c for _, _, c in lst if c and c != S], pcm, (rate, idx), steps, len(lst))
+        used[k[2]] = sorted({r for r, _, _ in lines.values()})
         for l, d, c in lst:
-            q = (hash(d), c)
+            real = c and c != S
+            r_, i_, a_ = lines[c] if real else (0, 9, enc[S])
+            q = (hash(d), c, r_)
             if q not in cache:
-                real = c and c != S
-                cache[q] = v.replace_sample(d, ('%s_%s' % (prefix, c)) if real else 'silence', enc[c] if real else enc[S], idx if real else 9)
+                cache[q] = v.replace_sample(d, ('%s_%s' % (prefix, c)) if real else 'silence', a_, i_)
             repl[l] = cache[q]
             tot += len(cache[q])
             n += 1
         if tot > sum(len(d) for _, d, _ in lst):
             raise SystemExit('language group %s grew: %d > %d' % (k, tot, sum(len(d) for _, d, _ in lst)))
-    log('  voices: %d lines at %d Hz written into %d samples (%d language groups)' % (len(clips), rate, n, len(groups)))
+    log('  voices: %d lines at %s Hz written into %d samples (%d language groups)' % (len(clips), used if steps else rate, n, len(groups)))
     podium_pcm = {c: pcm48(Path(wav_dir) / (c + '.wav')) for c in set(podium.values())}
     for rx, c in podium.items():
         matches = ix.search(rx)

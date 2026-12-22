@@ -1,11 +1,12 @@
 """Voice audio of CTR NF 1.21: FSB5 samples inside sound_samples/*.igz and the per-driver voice bank
 sounds/banks/characters/char_driv_<driver>_bank_lv.igz (CSound events -> lists of subsound pointers).
 
-Confirmed (USA 1.21, read back from installed mods): samples are FSB5 with codec PCM16 (2) mono; the frequency index in
+USA 1.21: samples are FSB5; native lines are codec 11 (MPEG), replacements are written as codec 2 (PCM16 mono), which the game plays.
+The frequency index in
 the sample header: 9=48000 7=32000 6=24000 5=22050 4=16000 3=11025 (8=44100, 2=11025 seen in tables);
 frames = header u64 >> 34. CSound object: +96 -> list object (count +12, data +32) of u64 subsound pointers;
-CSound +132 = cooldown in seconds (BigAir/Boosting 30, PassingRacer 40, items 10, Positive 3) — measured from banks,
-meaning inferred from values, not from code.
+CSound +132 = `_cooldown` in seconds (the executable's own field name; BigAir/Boosting 30, PassingRacer 40, items 10, Positive 3).
+It starts only when a voice really starts and is kept per sound.
 """
 import hashlib
 import re
@@ -100,10 +101,11 @@ def event_family(name):
 
 
 # --------------------------------------------------------------------------- distribution analysis
-FREQUENT = ('Boosting', 'BigAir', 'ItemUse', 'ItemDrop', 'PassingRacer', 'Positive')
-FOLLOWS = {'ItemUse': 'Positive', 'ItemDrop': 'Positive', 'Boosting': 'PassingRacer', 'BigAir': 'Boosting'}
-COOLDOWN = dict(Boosting=30, BigAir=30, PassingRacer=40, ItemUse=10, ItemDrop=10, Positive=3, Negative=3, BeenHit=3, SpinningOut=0)
-MOMENTS = dict(Boosting=6, BigAir=15, PassingRacer=25, ItemUse=22, ItemDrop=40, Positive=35, Negative=60, BeenHit=45, SpinningOut=70)
+FREQUENT = ('Boosting', 'BigAir', 'ItemUse', 'ItemDrop', 'PassingRacer')
+UNPLAYED = ('Positive', 'Negative')          # in every bank, but no script of the game starts them
+FOLLOWS = {'Boosting': 'PassingRacer', 'BigAir': 'Boosting'}
+COOLDOWN = dict(Boosting=30, BigAir=30, PassingRacer=40, ItemUse=10, ItemDrop=10, BeenHit=3, SpinningOut=0)
+MOMENTS = dict(Boosting=6, BigAir=15, PassingRacer=25, ItemUse=22, ItemDrop=40, BeenHit=45, SpinningOut=70)
 
 
 def analyse_plan(events, silence='silence'):
@@ -124,7 +126,10 @@ def analyse_plan(events, silence='silence'):
         if a in events and b in events:
             sh = (set(events[a]) & set(events[b])) - {silence}
             if sh:
-                issues.append(dict(kind='shared_with_follow_up', event=a, follow_up=b, clips=sorted(sh), detail='the follow-up event often fires right after: the same line twice'))
+                issues.append(dict(kind='shared_with_follow_up', event=a, follow_up=b, clips=sorted(sh), detail='these events often come close together: the same line twice'))
+    never = {c for e in UNPLAYED for c in events.get(e, [])} - {c for e, l in events.items() if e not in UNPLAYED for c in l} - {silence}
+    if never:
+        issues.append(dict(kind='line_never_heard', clips=sorted(never), detail='only on Positive/Negative, which no script plays: use it on another event too'))
     return dict(issues=issues, clip_use=dict(clips.most_common()), distinct_clips=len(clips))
 
 

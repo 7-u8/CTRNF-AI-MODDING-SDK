@@ -8,12 +8,16 @@ Build USA 1.21 (EU same format). Tools: `ctr.py voice-bank | voice-export | voic
 2. One slot is picked at random; its subsound points at a sample file (FSB5, one per line, per language; native = MPEG,
    replacements = PCM16). Native banks already reuse one recording for several events (same md5), and the event count differs
    per driver (Liz 41, Ami 45 in the update2 copy) [file].
-3. The event then waits its cooldown (CSound +132, seconds): BeenHit/Positive/Negative 3, ItemUse/ItemDrop 10, Boosting/BigAir 30,
-   PassingRacer 40 [file values; meaning assume].
+3. The event then waits its cooldown (CSound `_cooldown`, seconds, per sound, started only when a voice starts): BeenHit/Positive/Negative 3, ItemUse/ItemDrop 10, Boosting/BigAir 30,
+   PassingRacer 40 [file].
 4. **A silent slot still uses the cooldown.** In a leading race almost only Boosting + BigAir fire; with 2 spoken + silent slots each
    the player hears "only four voices" (Goku v2) [game].
-5. Some events fire right after another (follow-ups): ItemUse/ItemDrop -> Positive, Boosting -> PassingRacer, BigAir -> Boosting. A line
-   shared by both plays twice in a row [game, Goku v2].
+5. Boosting/PassingRacer and BigAir/Boosting often come close together; a line shared by both is heard twice in a row [game, Goku v2].
+6. Script rules [file: `common_Driver_Vo_component.igz`, `ctrchar audio voice <KEY>`]: your racer uses the PLR events, others NPC. While a line is
+   speaking, Boosting, PassingRacer, Win/Lose, ItemUse and ItemDrop are dropped. Boosting needs a boost amount above 200; BigAir starts 0.3 s after the
+   trick jump; PassingRacer is off in Time Trial, Relic Race and Crystal Challenge. **No script plays Positive, Negative or the NPC Win/Lose lines**:
+   fill them, but never put a line only there. (Earlier versions of this file called Positive a follow-up of ItemUse; no caller was found.)
+7. Slot order is `_playFeature`: Spyro uses random without repeat.
 
 ## Replacement method that worked (Goku Black voices v3 on Liz, Gojo V1 32 kHz) [game]
 
@@ -23,12 +27,15 @@ Build USA 1.21 (EU same format). Tools: `ctr.py voice-bank | voice-export | voic
   each of 44 samples per language (11 kHz, cut to 46%) and crashed when trimming — not used [no].
 - Replace every bank copy (update2 top level, the outfit audio pak, update.pak's Driver<KEY>.pak) — they differ (41 vs 39 events).
 - Podium lines are separate samples (`podium` in the name): `plan.podium` writes a clip into them.
+- A language group is one language inside one nested pak; for drivers whose samples lie directly in their pak (Komodo Joe) it is the whole pak [file].
+- `"line_rates": true` in the plan raises each line on its own while its group still fits: short lines reach 24-32 kHz instead of all sharing 16 [file, KUROBOSHI].
+- Only `NoLoc` samples and the current language are loaded [file], so the per-group rule is stricter than memory needs; keep it.
 - USA has 4 voice language groups at 16 kHz for some drivers (Gojo USA) — the group count differs per driver/region; the build reports it.
 
 ## Plan rules (`ctr.py voice-plan plan.json` checks them) [game-derived]
 
-- No silent slots on frequent events (Boosting, BigAir, ItemUse, ItemDrop, PassingRacer, Positive).
-- Follow-up pairs share no line.
+- No silent slots on frequent events (Boosting, BigAir, ItemUse, ItemDrop, PassingRacer).
+- Events heard close together share no line.
 - More distinct lines on Boosting/BigAir (they dominate when leading): Goku v3 = 5 + 5 disjoint lines.
 - No event with all slots on one line; no duplicates inside an event unless there are fewer lines than slots.
 - Use `simulate_race` numbers to COMPARE plans (Goku: same-as-previous 14.0% -> 7.4%); it is a model, not the game.
@@ -50,6 +57,29 @@ Win, Lose, ItemUse, ItemDrop, Boosting, BigAir, Selected (character select), Pod
 
 - A tool that captures the game's own audio output to verify lines was rejected by the owner [no].
 - Gintoki voice "redistribution" has no record anywhere [unsupported].
+
+## Mixer: what happens between a sample and the speaker [file: engine project, findings p5.a3.*; nothing here heard in game yet]
+
+- **Where a property lives.** Sample: recording, rate, its loudness. Voice event (CSound in the driver's bank): volume, pitch, bus name, distances, cooldown,
+  slot order. Mixer bus (`sounds/VolumeGroups.igz`, 49 groups, shared by the whole game): gain, pitch, effects. Global: two compressors on the master bus.
+  **There is no "character" level**: a driver sounds special only through its own bank and samples, so an edit there cannot touch another sound.
+- **Volume** = `_volume` x bus gains. **Pitch** = 2^((byte - 127) x 10 / 1200) for the event `_pitch` and again for the bus; 127 = unchanged, 12 steps = 120 cents.
+- **Voice buses:** `VO_NO_VERB` (dry), `VO_VERB_PLR` (level reverb), `VO_VERB_NPC` (rivals: high-pass 300 Hz, gain 180/255 = thin and quieter), `VO_ECHO` (180 ms echo),
+  and `*_BABY` copies that raise the pitch: +330 cents, rivals +730.
+- **Inherited pitch.** Baby slots play every voice high and fast: Baby Cortex +930 cents for the player (rivals +1330), Baby N. Tropy +1130, Baby Crash and Baby Coco +330.
+  Plan key `"clean_voice": true` moves the bank to the same buses without `_BABY` and resets `_pitch`; `voice-build` warns when a slot needs it.
+  Coco lowers one line by 300 cents. All other drivers are neutral.
+- **Effects a mod can add from data:** dry, reverb, echo, pitch per line. No usable bus has distortion or flange, so robot, radio or glitch sounds must be in the recording.
+  A line's `_dspOverrideSet` does not change the voice: it filters other buses (vehicles, music) while the line plays.
+- **Ducking:** only Win and Lose lines lower other sounds (amount 0.30).
+- **Distance (rivals):** full volume up to `_min3d`, then ((max - d) / (max - min))^2, silent beyond `_max3d`; typical 3000 / 8000 gives 0.64 at 4000, 0.16 at 6000.
+  Quieter behind the listener (down to 0.35). No muffling with distance, no Doppler on voices.
+- **Loudness:** 649 native English race lines: median -19 LUFS (most -20.5 to -18), sample peaks around -5 dBFS. Aim replacements at -19 +-1 LUFS, peak at most -2 dBFS,
+  the same for every event family. `voice_prep.py` defaults to about 6 dB more (it sounded right in Goku/Gojo [game]); `--rms 0.11` matches native (median 0.107 over 83 lines).
+- **Select voice:** a skin's own `_selectedVoName` replaces the driver's.
+- Not known: how the sound-group limit reaches FMOD, whether highlight or confirm starts the select line, victory/podium timing.
+
+Tools: `ctrchar audio mixer`, `audio chain <KEY> <event>` (everything between one line and the output), `audio set <bank> <out> <event|all> field=value`.
 
 CSound fields have names in the executable: `_volume` 0x68, `_fadeIn` 0x70, `_fadeOut` 0x74, `_cooldown` 0x84, `_priority` 0x3e, `_pitch` 0x3f; full list
 `ctrchar runtime schema CSound` [file]. Race lines are played by event name from `vsc/common/common_Driver_Vo_component.igz` [file].

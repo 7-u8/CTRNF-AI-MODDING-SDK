@@ -60,6 +60,16 @@ class Pak:
     """Open a pak from a path (memory-mapped, read only) or from bytes (a nested pak)."""
 
     def __init__(self, source, name=None):
+        try:
+            self._open(source, name)
+        except (struct.error, IndexError, OverflowError) as e:
+            self.close()
+            raise PakError('%s: damaged archive table (%s)' % (self.name, e)) from e
+        except PakError:
+            self.close()
+            raise
+
+    def _open(self, source, name):
         if isinstance(source, (bytes, bytearray, memoryview)):
             self.path, self._f, self.buf = None, None, bytes(source)
             self.name = name or '<nested>'
@@ -123,6 +133,12 @@ class Pak:
         return hits[0]
 
     def extract(self, e):
+        try:
+            return self._extract(e)
+        except (struct.error, IndexError, OverflowError, zlib.error, lzma.LZMAError) as x:
+            raise PakError('%s: damaged entry %s (%s)' % (self.name, e.path, x)) from x
+
+    def _extract(self, e):
         b = self.buf
         off, size, comp = e.offset, e.size, e.compression
         if comp == STORED:
@@ -175,11 +191,15 @@ class Pak:
 
 
 def is_game_running():
-    """True when the emulator host appears to be running (Windows tasklist). Never write paks while it runs."""
+    """True when the emulator host appears to be running (Windows tasklist). Never write paks while it runs. If the list cannot be read on
+    Windows this raises: "unknown" must not pass as "closed"."""
+    import os
     import subprocess
     try:
-        t = subprocess.run(['tasklist'], capture_output=True, text=True, errors='replace', timeout=20).stdout.lower()
-    except Exception:
+        t = subprocess.run(['tasklist'], capture_output=True, text=True, errors='replace', timeout=20, check=True).stdout.lower()
+    except (OSError, subprocess.SubprocessError) as e:
+        if os.name == 'nt':
+            raise PakError('cannot tell whether the game is running (%s): try again' % e) from e
         return False
     return any(n in t for n in ('sacredfire', 'shadps4'))
 

@@ -7,7 +7,7 @@ Tested on Windows 11 with Python 3.12. Paths below are examples; use your own.
 | Dependency | Needed for | Where to get it | Licence |
 |---|---|---|---|
 | Python 3.10+ | everything | python.org (tick "Add python.exe to PATH") | PSF |
-| numpy, scipy, pillow | everything / voices / images | `py -m pip install -r setup/requirements.txt` | BSD / BSD / HPND |
+| numpy, scipy, pillow, pytest | everything / voices / images / tests | `py -m pip install -r setup/requirements.txt` | BSD / BSD / HPND / MIT |
 | Your own CTR NF dump (PS4, **v01.21**, USA CUSA13795 or EU CUSA14876) | game files | your own console/copy — never shared by this SDK | proprietary |
 | A PC host that runs it (shadPS4-based, e.g. the OCTR launcher / "Competitive Hub") | playing and checking | its official distribution | its own |
 | CTR NF Skin Maker 1.23.x | WRITING models, textures, icons, voice banks (`tools/sm.py`, `templates/`, `fit_character.py`) | its official distribution (not bundled) | GPL-2.0 |
@@ -26,7 +26,7 @@ py tools/ctr.py --json doctor
 py tools/ctr.py --json discover                      # or give the folder yourself below
 py tools/ctr.py --json init --game "<game folder>" --skinmaker "<Skin Maker folder holding ctrskin>" --blender "<blender.exe>" --ffmpeg "<ffmpeg.exe>"
 py tools/ctr.py --json identify                      # expect title id, 01.21, changelist 1279921
-py -m unittest discover -s tests                     # 15 offline tests, no game needed
+py -m pytest -q tests                                  # offline tests, no game needed (unittest skips two of the files)
 ```
 `init` writes `config/local.json` (never share it). Environment variables override it: `CTRSDK_GAME`, `CTRSDK_BACKUPS`,
 `CTRSDK_WORK`, `CTRSDK_SKINMAKER`, `CTRSDK_BLENDER`, `CTRSDK_FFMPEG`.

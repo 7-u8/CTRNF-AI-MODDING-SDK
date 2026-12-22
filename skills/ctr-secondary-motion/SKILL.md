@@ -10,8 +10,9 @@ description: Hair, ears, moustache, coat and equipment motion - what the game ac
 ## Facts (do not re-research)
 - Shipped method: give hair/ear/moustache/coat vertices a SHARE of the donor's secondary bones (`Bone_Hair*`, `Bone_L/R_Ear(B)`, `Bone_Snout`, mouth corners, thighs/pelvis for coat); the rest rides on `Bone_Head`. The donor clips already animate those bones.
 - Tunables (env vars read by `heimer_fit.py`): `HAIR_K .42`, `EAR_K .29`, `MUST_K .45`, `COAT_K .35` (V3.0.1). V2 used .55/.45 and moved ear tips ~55% more.
-- Runtime cloth/jiggle for outfits is **unverified**; the charlab path has no HKA writer, and its spring-damper output is Blender-only.
-- Alternative when the mod rebuilds the driver's whole .hka (Rudeus over Small Norm, project-side writer; [file], not seen in game): independent strands ARE possible. Map each hair chain onto spare driver bones and bake a per-strand simulation into every clip. Bone choice rules and the simulation recipe are in `knowledge/character_rules.md` §5b; check the bones with `ctrsdk/skinmaker/rigcheck.py` first (pelvis-parented spare bones detach from the head under the turn partial layer).
+- No driver uses runtime cloth, springs, ragdoll or IK: all secondary motion is baked into clips [file]. The charlab path keeps the donor clips and its spring-damper
+  output is Blender-only; to ship your own motion write it with `hka_spline.repack` (or `templates/author_clips.py`; the file loads in game: VOLTRIX, select screen).
+- Alternative when the mod rebuilds the driver's whole .hka (Rudeus over Small Norm, [file], not seen in game): independent strands ARE possible. Map each hair chain onto spare driver bones and bake a per-strand simulation into every clip. Bone choice rules and the simulation recipe are in `knowledge/character_rules.md` §5b; check the bones with `ctrsdk/skinmaker/rigcheck.py` first (pelvis-parented spare bones detach from the head under the turn partial layer).
 
 ## Procedure
 1. Measure first: `lab measure` gives `p95_head_relative_travel` for hair/ear/lid/mouth per clip and `max_fraction_edges_stretching_2x`.

@@ -1,4 +1,4 @@
-"""Set one igShaderConstantValueBool of one igGraphicsMaterial in a material-instance .igz (only those 8 bytes change).
+"""Read and edit one igGraphicsMaterial in a material-instance .igz in place: bool constants (8 bytes) and the texture its emissive slot shows.
 [SDK] Origin: Gin build (build_gin_mod.material_bool), reused by Goku. Status: confirmed it writes the value; whether a flag
 changes the look in game is per case (iridescence off on Ami's/Liz's Outfit: no visible washout change was proven).
 Live memory toggles of these values do NOT change the render (the GPU reads a packed block built at load): test by file + restart."""
@@ -11,89 +11,109 @@ use_skinmaker()
 from ctrskin.igzfile import Igz  # noqa: E402
 
 
-def material_bool(data, material, constant, value):
-    z = Igz(data)
-    objs = sorted(o['offset'] for o in z.objects)
-    types = {o['offset']: o['type'] for o in z.objects}
-    names = {o['offset']: o.get('name') for o in z.objects}
-    ro = set(z.fixups.get('ROFS', []))
-    rs = set(z.fixups.get('RSTT', []))
-    TS = z.fixups['TSTR']
+class _Materials:
+    """objects of the file and the pointers between them"""
 
-    def end(o):
-        k = bisect.bisect_right(objs, o)
-        if k < len(objs) and (objs[k] >> 27) == (o >> 27):
-            return objs[k]
-        return (o & ~0x7ffffff) + z.chunks[(o >> 27) + 1][1]
+    def __init__(self, data):
+        self.data = data; self.z = Igz(data)
+        self.objs = sorted(o['offset'] for o in self.z.objects)
+        self.types = {o['offset']: o['type'] for o in self.z.objects}
+        self.names = {o['offset']: o.get('name') for o in self.z.objects}
+        self.ro, self.rs, self.rh = (set(self.z.fixups.get(k, [])) for k in ('ROFS', 'RSTT', 'RHND'))
+        self.strings = self.z.fixups['TSTR']
+        self.handles = [e for e in self.z.fixups.get('EXNM', []) if e[1] & 0x80000000]
 
-    def owner(v):
-        k = bisect.bisect_right(objs, v) - 1
-        return objs[k] if k >= 0 else None
-    rd = lambda p: struct.unpack_from('<Q', data, z.absolute(p))[0]
-    out = bytearray(data)
-    hits = 0
-    for o in objs:
-        if types[o] != 'igGraphicsMaterial' or names.get(o) != material:
-            continue
+    def end(self, o):
+        k = bisect.bisect_right(self.objs, o)
+        if k < len(self.objs) and (self.objs[k] >> 27) == (o >> 27):
+            return self.objs[k]
+        return (o & ~0x7ffffff) + self.z.chunks[(o >> 27) + 1][1]
+
+    def owner(self, v):
+        k = bisect.bisect_right(self.objs, v) - 1
+        return self.objs[k] if k >= 0 else None
+
+    def rd(self, p):
+        return struct.unpack_from('<Q', self.data, self.z.absolute(p))[0]
+
+    def materials(self, name=None):
+        return [o for o in self.objs if self.types[o] == 'igGraphicsMaterial' and name in (None, self.names.get(o))]
+
+    def reach(self, o):
+        """every object the material uses, other materials excluded"""
         seen, stack = set(), [o]
         while stack:
             x = stack.pop()
             if x in seen:
                 continue
             seen.add(x)
-            for a in range(x, end(x), 8):
-                if a in ro:
-                    t = owner(rd(a) & 0xffffffff)
-                    if t is not None and t not in seen and (t == x or types[t] != 'igGraphicsMaterial'):
+            yield x
+            for a in range(x, self.end(x), 8):
+                if a in self.ro:
+                    t = self.owner(self.rd(a) & 0xffffffff)
+                    if t is not None and t not in seen and self.types[t] != 'igGraphicsMaterial':
                         stack.append(t)
-            if types[x] == 'igShaderConstantValueBool':
-                c = owner(rd(x + 16) & 0xffffffff)
-                nm = next((TS[rd(b) & 0xffffff] for b in range(c, end(c), 8) if b in rs), None)
-                if nm == constant:
-                    struct.pack_into('<Q', out, z.absolute(x + 24), value)
-                    hits += 1
+
+    def bools(self, o):
+        """(constant name, offset of its value)"""
+        for x in self.reach(o):
+            if self.types[x] == 'igShaderConstantValueBool':
+                c = self.owner(self.rd(x + 16) & 0xffffffff)
+                yield next((self.strings[self.rd(b) & 0xffffff] for b in range(c, self.end(c), 8) if b in self.rs), None), x + 24
+
+    def images(self, o):
+        """(texture object, texture file name)"""
+        for x in self.reach(o):
+            for a in range(x, self.end(x), 8):
+                v = self.rd(a) if a in self.rh else 0
+                if v & 0x80000000 and (v & 0x7fffffff) < len(self.handles):
+                    n = self.handles[v & 0x7fffffff]
+                    if self.strings[n[0] & 0x7fffffff] == 'image':
+                        yield x, self.strings[n[1] & 0x7fffffff]
+
+
+def material_bool(data, material, constant, value):
+    m = _Materials(data); out = bytearray(data)
+    hits = [a for o in m.materials(material) for n, a in m.bools(o) if n == constant]
     if not hits:
         raise ValueError('no %s on material %s' % (constant, material))
+    for a in hits:
+        struct.pack_into('<Q', out, m.z.absolute(a), value)
     return bytes(out)
 
 
 def list_bools(data):
     """[(material, constant, value)] of every bool constant reachable from each igGraphicsMaterial (read only)"""
-    z = Igz(data)
-    objs = sorted(o['offset'] for o in z.objects)
-    types = {o['offset']: o['type'] for o in z.objects}
-    names = {o['offset']: o.get('name') for o in z.objects}
-    ro = set(z.fixups.get('ROFS', []))
-    rs = set(z.fixups.get('RSTT', []))
-    TS = z.fixups['TSTR']
+    m = _Materials(data)
+    return [(m.names.get(o), n, m.rd(a)) for o in m.materials() for n, a in m.bools(o)]
 
-    def end(o):
-        k = bisect.bisect_right(objs, o)
-        if k < len(objs) and (objs[k] >> 27) == (o >> 27):
-            return objs[k]
-        return (o & ~0x7ffffff) + z.chunks[(o >> 27) + 1][1]
 
-    def owner(v):
-        k = bisect.bisect_right(objs, v) - 1
-        return objs[k] if k >= 0 else None
-    rd = lambda p: struct.unpack_from('<Q', data, z.absolute(p))[0]
-    out = []
-    for o in objs:
-        if types[o] != 'igGraphicsMaterial':
-            continue
-        seen, stack = set(), [o]
-        while stack:
-            x = stack.pop()
-            if x in seen:
-                continue
-            seen.add(x)
-            for a in range(x, end(x), 8):
-                if a in ro:
-                    t = owner(rd(a) & 0xffffffff)
-                    if t is not None and t not in seen and (t == x or types[t] != 'igGraphicsMaterial'):
-                        stack.append(t)
-            if types[x] == 'igShaderConstantValueBool':
-                c = owner(rd(x + 16) & 0xffffffff)
-                nm = next((TS[rd(b) & 0xffffff] for b in range(c, end(c), 8) if b in rs), None)
-                out.append((names.get(o), nm, rd(x + 24)))
-    return out
+def texture_slots(data, material):
+    """texture file names one material uses (read only)"""
+    m = _Materials(data)
+    return [n for o in m.materials(material) for _, n in m.images(o)]
+
+
+def set_emissive(data, material, texture):
+    """make `material` glow: point its emissive slot (native default: ColorMapHalfRes...default_e) at a texture this file already uses elsewhere
+    and switch hasEmissiveMap on. No bytes are added, and nothing is added to TDEP, so the file cannot stop loading over a repeated path.
+    texture: part of the file name; it must be one the visible materials do not need. Its red channel is then the glow strength, the glow
+    colour is the material's colour map. A file whose name starts with ColorMap is read as sRGB: convert the picture (packkit.to_srgb8);
+    NormalMap files take the raw values. Status: decoded offline on Komodo Joe; the same switch glows in game (VOLTRIX, engine lab g2)."""
+    m = _Materials(data); o, = m.materials(material); out = bytearray(data)
+    slot = {x for x, n in m.images(o) if n.startswith('ColorMapHalfRes')}
+    new = {x for p in m.materials() for x, n in m.images(p) if texture.lower() in n.lower()}
+    if len(slot) != 1 or len(new) != 1:
+        raise ValueError('%s: %d emissive slots, %d textures named %s (one of each needed)' % (material, len(slot), len(new), texture))
+    if new & {x for x, _ in m.images(o)}:
+        raise ValueError('%s already uses %s for something else' % (material, texture))
+    old = slot.pop()
+    at = [a for x in m.reach(o) for a in range(x, m.end(x), 8) if a in m.ro and m.rd(a) == old]
+    shared = [m.names.get(p) for p in m.materials() if p != o and at and any(x <= at[0] < m.end(x) for x in m.reach(p))]
+    if len(at) != 1 or shared:
+        raise ValueError('%s: emissive pointer found %d times, shared with %s' % (material, len(at), shared))
+    struct.pack_into('<Q', out, m.z.absolute(at[0]), new.pop())
+    flag = next((n for n, _ in m.bools(o) if n and n.endswith('hasEmissiveMap')), None)
+    if flag is None:
+        raise ValueError('%s has no hasEmissiveMap constant' % material)
+    return material_bool(bytes(out), material, flag, 1)

@@ -16,7 +16,8 @@ description: Read first for any Crash Team Racing Nitro-Fueled (CTR NF) modding 
 2. Classify the request: full character | single skin/outfit | texture/recolour only | voices only | install/restore | track | debugging.
 3. Open the matching skill below; read knowledge/character_rules.md before any model work.
 4. Hard rules: never write paks while the game runs; build from pristine entries; never use truncating .bin undo files; keep the SDK backups; ship no game files/third-party assets; no entitlement bypass; use existing character slots and existing skin slots only, never add a character or skin entry.
-5. Report every result with its evidence level: offline (file) vs seen in game.
+5. New character: workflows/own_character.md. Which skill and tool for which task: the table in skills/README.md.
+6. Report every result with its evidence level (knowledge/README.md): offline is never "works in game".
 
 ## Output and validation
 A plan naming the skills to use and the donor driver/outfit.

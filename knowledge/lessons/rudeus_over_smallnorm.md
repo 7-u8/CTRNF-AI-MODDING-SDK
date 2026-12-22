@@ -64,8 +64,7 @@ was written.**
 ## Process
 - Multi-agent split worked when each agent wrote only its own folder and a master re-ran every claimed check (two agent claims were
   wrong: "0.1.7 had the same ponytail gap" and a stale ALL_OK) — re-verify agent numbers before integrating.
-- Two SDK copies exist on the user's machine (`Documents/CTRNF-AI-MODDING-SDK` and `Downloads/Heimerdinger/CTRNF-AI-MODDING-SDK`);
-  ASTRA's scripts import the Heimerdinger copy. Load a new SDK module by path when testing it inside such a project.
+- Load a new SDK module by path when testing it inside a project that imports another SDK copy.
 
 ## Licence (model-specific, not SDK)
 The MMD port's readme forbids redistribution and taking parts; packages built from it are for the owner only. An installer for the
