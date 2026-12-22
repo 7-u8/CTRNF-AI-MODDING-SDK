@@ -1,0 +1,8 @@
+{
+ "game_dir": "<folder holding archives/update.pak, e.g. ...\\CUSA13795-1.21>",
+ "backups_dir": null,
+ "work_dir": null,
+ "skinmaker_dir": "<folder holding the ctrskin package of CTR NF Skin Maker 1.23.x>",
+ "blender": "<path to blender.exe>",
+ "ffmpeg": "<path to ffmpeg.exe or null if on PATH>"
+}

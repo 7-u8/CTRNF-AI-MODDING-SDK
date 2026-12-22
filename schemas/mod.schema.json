@@ -1,0 +1,91 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "OCTR Mod Package 2 mod.json (Skin Maker format, read/written by ctrsdk.modzip)",
+ "type": "object",
+ "required": [
+  "schemaVersion",
+  "id",
+  "name",
+  "operations"
+ ],
+ "properties": {
+  "schemaVersion": {
+   "const": 2
+  },
+  "id": {
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "version": {
+   "type": "string"
+  },
+  "author": {
+   "type": "string"
+  },
+  "description": {
+   "type": "string"
+  },
+  "requiresCapabilities": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "files": {
+   "type": "array"
+  },
+  "compatibility": {
+   "type": "object",
+   "properties": {
+    "eboot_sha256": {
+     "type": "string"
+    }
+   }
+  },
+  "operations": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "kind",
+     "archive",
+     "asset",
+     "payload",
+     "original_sha256",
+     "patched_sha256"
+    ],
+    "properties": {
+     "kind": {
+      "const": "archive_asset"
+     },
+     "archive": {
+      "type": "string",
+      "description": "top-level pak name, e.g. update2.pak"
+     },
+     "asset": {
+      "type": "string",
+      "description": "entry path inside that pak (a nested pak is replaced as a whole entry)"
+     },
+     "index": {
+      "type": "integer"
+     },
+     "payload": {
+      "type": "string",
+      "description": "zip member with the new bytes"
+     },
+     "original_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "game bytes at build time: build from pristine"
+     },
+     "patched_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    }
+   }
+  }
+ }
+}

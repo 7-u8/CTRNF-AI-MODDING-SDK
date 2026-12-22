@@ -1,0 +1,50 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "<backups>/<install name>/manifest.json (ctrsdk.install)",
+ "type": "object",
+ "required": [
+  "entries"
+ ],
+ "properties": {
+  "name": {
+   "type": "string"
+  },
+  "mod": {
+   "type": "string"
+  },
+  "created": {
+   "type": "string"
+  },
+  "updated": {
+   "type": "string"
+  },
+  "entries": {
+   "type": "object",
+   "description": "key '<archive>|<asset>'",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "original_sha256",
+     "original_file",
+     "original_descriptor"
+    ],
+    "properties": {
+     "original_sha256": {
+      "type": "string"
+     },
+     "ours_sha256": {
+      "type": "string"
+     },
+     "original_file": {
+      "type": "string",
+      "description": "<sha prefix>.bin in the same folder"
+     },
+     "original_descriptor": {
+      "type": "string",
+      "description": "hex of the 16-byte pak descriptor before the install"
+     }
+    }
+   }
+  }
+ }
+}

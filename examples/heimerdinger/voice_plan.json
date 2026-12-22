@@ -1,0 +1,31 @@
+{
+  "events": {
+    "BeenHit": ["h05", "h06", "h07", "h08", "h09"],
+    "BeenHit_Burned": ["h05", "h09"],
+    "BeenHit_Crushed": ["h08", "h09"],
+    "BeenHit_Eaten": ["h09"],
+    "BeenHit_Electrified": ["h05", "h06"],
+    "BeenHit_Light": ["h05", "h06", "h08"],
+    "BeenHit_Ntropied": ["h07", "h06"],
+    "BigAir": ["h11", "h02", "h03"],
+    "Boosting": ["h04", "h10", "h17"],
+    "ItemDrop": ["h15", "h04", "h17"],
+    "ItemUse": ["h15", "h11", "h02"],
+    "Negative": ["h01", "h07", "h13"],
+    "PassingRacer": ["h12", "h13", "h03"],
+    "Positive": ["h10", "h12", "h03"],
+    "Win": ["h17", "h10"],
+    "Lose": ["h07", "h13"],
+    "ShieldedHit": ["h01", "h06"],
+    "SpinningOut": ["h09", "h05", "h08"],
+    "Selected": ["h14"],
+    "Podium_Lose": ["h07"],
+    "Podium_Victory": ["h10"]
+  },
+  "native_sample_events": ["Podium_Lose", "Podium_Victory"],
+  "podium": {
+    "/vo_babycrash_crashtv_01,char_driv_babycrash_bank_lv,": "h07",
+    "/vo_babycrash_podiumwin_01,char_driv_babycrash_bank_lv,": "h10",
+    "/babycrash_podium_victory,char_driv_babycrash_podium_bank,": "h17"
+  }
+}

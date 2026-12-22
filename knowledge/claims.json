@@ -1,0 +1,672 @@
+{
+ "legend": {
+  "game": "seen working in the running game",
+  "file": "confirmed offline by reading/writing files",
+  "exp": "experimental",
+  "assume": "inference",
+  "no": "does not work"
+ },
+ "builds": {
+  "USA": "CUSA13795 01.21 changelist 1279921",
+  "EU": "CUSA14876 01.21 changelist 1279921"
+ },
+ "claims": [
+  {
+   "id": "pak-format",
+   "topic": "archives",
+   "claim": "IGA v13 header/hash/descriptor/chunk layout as in formats.md",
+   "status": "file",
+   "source": "ctrsdk.pak vs Skin Maker reader, 160 entries 0 mismatches",
+   "build": "USA+EU",
+   "see": "formats.md"
+  },
+  {
+   "id": "pak-inplace",
+   "topic": "install",
+   "claim": "append + repoint one entry + move the names table keeps every other entry readable",
+   "status": "game",
+   "source": "Goku/Gojo V2 installs; SDK tests",
+   "build": "USA",
+   "see": "install_restore.md"
+  },
+  {
+   "id": "pak-truncate",
+   "topic": "install",
+   "claim": "whole-header .bin undo files truncate the pak and drop later installs",
+   "status": "game",
+   "source": "Gin/Goku notes",
+   "build": "USA+EU",
+   "see": "install_restore.md"
+  },
+  {
+   "id": "layering",
+   "topic": "archives",
+   "claim": "loose update2.pak entries are searched before update.pak and before nested driver paks (last mounted first); still replace every copy",
+   "status": "file",
+   "source": "Liz bank 41 vs 39 events; CTRNF-CHARACTER-ENGINE disassembly 0x14ebf50/0x14e6790",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "pristine",
+   "topic": "build",
+   "claim": "a zip's original_sha256 is the game's bytes at build time: build from pristine",
+   "status": "game",
+   "source": "Gin v2",
+   "build": "EU+USA",
+   "see": "install_restore.md"
+  },
+  {
+   "id": "recolours-share-mesh",
+   "topic": "outfits",
+   "claim": "Alt_01..03 recolours use the default outfit mesh",
+   "status": "game",
+   "source": "Goku on Liz",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "hka-per-driver",
+   "topic": "animation",
+   "claim": "one hka per driver for all outfits; scaling it changes every outfit",
+   "status": "game",
+   "source": "Goku/V2 round 2, Gin E7",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "hka-root-scale",
+   "topic": "size",
+   "claim": "Bone_Root static scale per clip sets whole-body size; x1.10 with a pivot keeps hands/feet",
+   "status": "game",
+   "source": "Gin E7",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "clip-scale",
+   "topic": "size",
+   "claim": "driving clips scale Ami .80, Megumi/Tawna .85, Cortex .9, Crash/Coco 1.0; podium 1.0",
+   "status": "file",
+   "source": "Gin round 10; sm.py donor",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "skin-vs-joint-scale",
+   "topic": "seating",
+   "claim": "driving clips scale the skin .80 but joint offsets .55-.65: bind fits look squashed",
+   "status": "file",
+   "source": "Gojo V2 round 5",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "seated-solve-bad",
+   "topic": "seating",
+   "claim": "solving the bind pose from a seated pose puts the head far from its bone (rejected)",
+   "status": "no",
+   "source": "Gojo V2 round 6",
+   "build": "USA",
+   "see": "failed_approaches.md"
+  },
+  {
+   "id": "arm-57",
+   "topic": "pose",
+   "claim": "bind pose arms are 57 deg below horizontal; repose sources or hands miss the wheel",
+   "status": "game",
+   "source": "Gojo V1, Yuji; sm.py donor tawna",
+   "build": "EU+USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "no-ring-finger",
+   "topic": "fingers",
+   "claim": "CTR fingers are Thumb/Index/Middle/Pinky (+B,+C); 24 finger bones skinned",
+   "status": "file",
+   "source": "donor analysis Tawna",
+   "build": "USA",
+   "see": "registry/ctr_driver_bones.json"
+  },
+  {
+   "id": "face-bones",
+   "topic": "face",
+   "claim": "~55 facial bones skinned natively; names differ by driver; far LODs may have none",
+   "status": "file",
+   "source": "donor analysis; Gojo V2",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "face-rig-nnls",
+   "topic": "face",
+   "claim": "NNLS face rig against donor clips with eyelid curtain gives a moving face",
+   "status": "game",
+   "source": "Goku/V2",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "blink-far-lids",
+   "topic": "face",
+   "claim": "no blink when donor lid bones are ~15 cm from the eyes",
+   "status": "no",
+   "source": "Yuji",
+   "build": "EU",
+   "see": "lessons/yuji_over_ami.md"
+  },
+  {
+   "id": "face-rim-fit",
+   "topic": "geometry",
+   "claim": "fit separate face/neck parts on their shared rim, not by scale",
+   "status": "file",
+   "source": "Gin round 9 (vs owner's reference)",
+   "build": "USA",
+   "see": "lessons/gintoki_over_ami.md"
+  },
+  {
+   "id": "albedo-curve",
+   "topic": "materials",
+   "claim": "the game shows albedo a as about 1-exp(-2.7a); invert it for unlit art",
+   "status": "game",
+   "source": "Goku round 3",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "native-albedo-200",
+   "topic": "materials",
+   "claim": "native colour maps stay under ~200 luminance",
+   "status": "file",
+   "source": "Gin round 8",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "gloss",
+   "topic": "materials",
+   "claim": "gloss 10-26 for skin/hair/cloth; 60+ gives blotches/plastic",
+   "status": "game",
+   "source": "Yuji v2, Goku round 4",
+   "build": "EU+USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "composite-channels",
+   "topic": "materials",
+   "claim": "_g composite: G gloss, B metal, R third input",
+   "status": "file",
+   "source": "Gin round 8",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "material-bool",
+   "topic": "materials",
+   "claim": "igShaderConstantValueBool value at +24, name pointer at +16; file edit takes effect after restart",
+   "status": "game",
+   "source": "Gin round 3, Goku (iridescence off)",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "live-material-no",
+   "topic": "debug",
+   "claim": "live memory edits of material values do not change rendering",
+   "status": "file",
+   "source": "Gin round 5",
+   "build": "USA",
+   "see": "runtime_and_debugging.md"
+  },
+  {
+   "id": "lod-budget",
+   "topic": "models",
+   "claim": "LOD0 bytes <= native and race LODs together <= native",
+   "status": "game",
+   "source": "packkit; Koala",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "multi-material",
+   "topic": "models",
+   "claim": "several host materials per LOD work via the patched build_lod",
+   "status": "game",
+   "source": "Gojo V2 (Clothes + Boots)",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "fsb5",
+   "topic": "audio",
+   "claim": "voice samples are FSB5 v1, one per file; native = MPEG (codec 11), replacements PCM16 mono (play in game); rate index table in formats.md",
+   "status": "file",
+   "source": "ctrsdk.audio; SDK audit on Ami (native MPEG); installed Goku samples (PCM16)",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "bank-slots",
+   "topic": "audio",
+   "claim": "CSound +96 -> list of subsound pointers; repointing slots works",
+   "status": "game",
+   "source": "Gojo V1, Goku",
+   "build": "EU+USA",
+   "see": "audio.md"
+  },
+  {
+   "id": "cooldown",
+   "topic": "audio",
+   "claim": "CSound +132 (0x84) float is _cooldown (the executable's own field name); values fit seconds",
+   "status": "file",
+   "source": "CTRNF-CHARACTER-ENGINE schema",
+   "build": "USA",
+   "see": "audio.md"
+  },
+  {
+   "id": "silent-slot",
+   "topic": "audio",
+   "claim": "a silent slot burns the cooldown ('only four voices')",
+   "status": "game",
+   "source": "Goku v2/v3",
+   "build": "USA",
+   "see": "audio.md"
+  },
+  {
+   "id": "host-samples",
+   "topic": "audio",
+   "claim": "one host sample per line per language + repointed slots fits the size budget",
+   "status": "game",
+   "source": "Gojo V1 32 kHz, Goku",
+   "build": "EU+USA",
+   "see": "audio.md"
+  },
+  {
+   "id": "red-panda-retarget",
+   "topic": "textures",
+   "claim": "same-driver outfit with a shared body UV can take another outfit's fur by texture retarget",
+   "status": "game",
+   "source": "Red Panda Viking",
+   "build": "EU",
+   "see": "lessons/other_projects.md"
+  },
+  {
+   "id": "koala-no-body",
+   "topic": "outfits",
+   "claim": "Koala Kong has no body under his clothes",
+   "status": "file",
+   "source": "Koala dress",
+   "build": "EU+USA",
+   "see": "lessons/other_projects.md"
+  },
+  {
+   "id": "texture-size",
+   "topic": "textures",
+   "claim": "replacement texture payload must keep size, format and mips",
+   "status": "game",
+   "source": "crate/kart/character textures",
+   "build": "EU+USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "generic-fit",
+   "topic": "models",
+   "claim": "tools/fit_character.py + templates/build_character.py build a valid zip (Tawna test, dry-run clean)",
+   "status": "exp",
+   "source": "SDK audit 2026-12-03",
+   "build": "USA",
+   "see": "workflows/full_character.md"
+  },
+  {
+   "id": "voice-build-sdk",
+   "topic": "audio",
+   "claim": "sm.py voice-build writes 41/39-event banks and 352 samples in 8 groups for Liz; zip valid",
+   "status": "file",
+   "source": "SDK audit (synthetic tones)",
+   "build": "USA",
+   "see": "skills/ctr-voice-replacement/SKILL.md"
+  },
+  {
+   "id": "hka-scale-sdk",
+   "topic": "size",
+   "claim": "sm.py hka-scale tawna 1.08 builds a valid zip, dry-run clean",
+   "status": "file",
+   "source": "SDK audit",
+   "build": "USA",
+   "see": "skills/ctr-scale-and-seating/SKILL.md"
+  },
+  {
+   "id": "tracks",
+   "topic": "tracks",
+   "claim": "custom tracks load when built on a working custom-track pak; stock clones hung",
+   "status": "game",
+   "source": "Penny/Riyadh/Haven",
+   "build": "EU+USA",
+   "see": "custom_tracks.md"
+  },
+  {
+   "id": "bank-size-varies",
+   "topic": "audio",
+   "claim": "voice bank event count differs per driver (Liz 41, Ami 45)",
+   "status": "file",
+   "source": "SDK audit",
+   "build": "USA",
+   "see": "audio.md"
+  },
+  {
+   "id": "lod-draw-palette-cap",
+   "topic": "models",
+   "claim": "a rebuilt LOD keeps its native draw count and palette size; <=25 bones per draw (Small Norm LOD0 7/113, LOD1 10/185, LOD2 7/113, LOD3 5/71, LOD4 5/72)",
+   "status": "file",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "buildlod-silent-merge",
+   "topic": "models",
+   "claim": "Skin Maker build_lod splits islands at 25-bone cuts (duplicate vertices) and merges bones silently when draws/slots run out (fusiones)",
+   "status": "file",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "drawpack-islands",
+   "topic": "models",
+   "claim": "island-aware packing (ctrsdk/skinmaker/drawpack.py) writes 0 duplicates and 0 merges; byte-identical to the verified project build on 5 LODs",
+   "status": "file",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "drawpack-ingame",
+   "topic": "models",
+   "claim": "models packed by drawpack render correctly in game (changed draw order, lashes/irises in own draws)",
+   "status": "exp",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "far-lod-bone-subset",
+   "topic": "models",
+   "claim": "far LODs skin only part of the skeleton (Small Norm LOD3/4: 64-65 of 158 bones)",
+   "status": "file",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "face-budget-one-island",
+   "topic": "face",
+   "claim": "a one-island face skin limits a mod face rig to head + 24 bones per LOD0 draw",
+   "status": "file",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "face_channels.md"
+  },
+  {
+   "id": "face-translation-bake",
+   "topic": "face",
+   "claim": "PMX morphs baked onto 24 translation-only bones: per-channel error 7-29%, visually close in renders",
+   "status": "file",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "face_channels.md"
+  },
+  {
+   "id": "face-mirror-fit",
+   "topic": "face",
+   "claim": "mirror-symmetric face fit removes left/right imbalance (blink 9.7/11.7% -> 9.4/9.3%)",
+   "status": "file",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "face_channels.md"
+  },
+  {
+   "id": "face-rotation-bones",
+   "topic": "face",
+   "claim": "rotation-capable face bones lower numeric error but not visible defects",
+   "status": "file",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "face_channels.md"
+  },
+  {
+   "id": "hka-face-tolerance",
+   "topic": "anims",
+   "claim": "default spline tolerance flattens 0.1-0.3 u face motion 30-50%; tolerance x0.1 for face/eyes, x0.3 for hair keeps errors <=0.009 u / 0.06 deg",
+   "status": "file",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "face_channels.md"
+  },
+  {
+   "id": "turn-partial-keep",
+   "topic": "anims",
+   "claim": "turn_partial keeps spine/neck/head/arm tracks only; pelvis-parented bones do not follow the head (gap to 14 u)",
+   "status": "file",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "cross-ancestry-hka",
+   "topic": "anims",
+   "claim": "a simulated bone above face-channel bones makes their tracks inherit the swing; .hka outgrew its free space",
+   "status": "file",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "lessons/rudeus_over_smallnorm.md"
+  },
+  {
+   "id": "baked-hair-sim",
+   "topic": "anims",
+   "claim": "per-strand hair simulation baked into a rebuilt .hka decodes within 0.31 u / 0.38 deg, seamless loops, 0 kart contacts",
+   "status": "file",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "baked-hair-sim-ingame",
+   "topic": "anims",
+   "claim": "baked hair simulation and face acting play in game",
+   "status": "exp",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "hka-two-copies",
+   "topic": "archives",
+   "claim": "Small Norm .hka: loose update2 copy 2,221,056 B and an older different copy nested in update.pak DriverSmallNorm.pak 2,340,656 B",
+   "status": "file",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "hka-loaded-copy",
+   "topic": "archives",
+   "claim": "the archive search order makes the loose update2 .hka win over the nested update.pak copy; not observed in the running game",
+   "status": "file",
+   "source": "CTRNF-CHARACTER-ENGINE disassembly 0x14ebf50/0x14e6790",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "pmx-physics-locked",
+   "topic": "intake",
+   "claim": "some PMX ports ship rigid-body joints with all limits/springs 0: artist physics unusable",
+   "status": "file",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "failed_approaches.md"
+  },
+  {
+   "id": "thin-cape-collision",
+   "topic": "anims",
+   "claim": "nearest-surface sign tests fail on thin double-layer capes; a one-sided back height profile works",
+   "status": "file",
+   "source": "Rudeus over Small Norm v0.1.8 (lessons/rudeus_over_smallnorm.md)",
+   "build": "USA",
+   "see": "character_rules.md"
+  },
+  {
+   "id": "quat40-sign",
+   "topic": "animation",
+   "claim": "THREECOMP40 bit 38 is the sign of the largest component; native clips use it and never store antipodal neighbouring control points",
+   "status": "file",
+   "source": "CTRNF-CHARACTER-ENGINE",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "quat40-sdk-bug",
+   "topic": "animation",
+   "claim": "hka_spline.enc_quat40 before 1.5.0 dropped that sign, creating antipodal neighbours; the visible effect in game is not known",
+   "status": "file",
+   "source": "CTRNF-CHARACTER-ENGINE",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "adaptive-knots-bug",
+   "topic": "animation",
+   "claim": "adaptive_fit before 1.5.0 could return exploded control points (scale error 1.29e7 on a real clip); fixed by halving the worst knot span",
+   "status": "file",
+   "source": "CTRNF-CHARACTER-ENGINE",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "exe-schema",
+   "topic": "runtime",
+   "claim": "the executable registers 8975 classes with field names, offsets and types; every pointer slot of 723 character files falls on a declared field",
+   "status": "file",
+   "source": "CTRNF-CHARACTER-ENGINE",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "combat-events",
+   "topic": "vfx",
+   "claim": "clip events (sounds, effects) live in Driver<KEY>_combat.igz as timelines per clip; effects attach through CBoltPoint -> bone name",
+   "status": "file",
+   "source": "CTRNF-CHARACTER-ENGINE",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "no-driver-physics",
+   "topic": "animation",
+   "claim": "driver Havok files hold no ragdoll, cloth, spring, IK or look-at; face and secondary motion are baked tracks",
+   "status": "file",
+   "source": "CTRNF-CHARACTER-ENGINE",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "no-character-lights",
+   "topic": "materials",
+   "claim": "no light resource is attached to characters; the only light class is a point-light operator inside VFX",
+   "status": "file",
+   "source": "CTRNF-CHARACTER-ENGINE",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "driver-names-lng",
+   "topic": "ui",
+   "claim": "driver names are text in systemData_{en,fr,mx,pt}.lng (IGZ); any length can be written",
+   "status": "file",
+   "source": "CTRNF-CHARACTER-ENGINE",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "hero-pools",
+   "topic": "runtime",
+   "claim": "memoryconfiguration.igz gives each of 8 heroes heroData 26 MB; driver and outfit packages of a racer load into it (disassembly)",
+   "status": "file",
+   "source": "CTRNF-CHARACTER-ENGINE",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "lab-overall-pass",
+   "topic": "models",
+   "claim": "eight ASTRO Character Lab experiments over Nash (own mesh in 5 LODs, 42,736-triangle LOD0, edited composite/emissive maps, Glass/Water bindings, two rewritten clips, moved VFX bolt) load and passed the owner's initial test",
+   "status": "game",
+   "source": "ASTRO Character Lab, owner 2026-12-21",
+   "build": "USA",
+   "see": "lessons/astro_character_lab.md"
+  },
+  {
+   "id": "lab-visuals-open",
+   "topic": "materials",
+   "claim": "what the lab variants look like (metal/gloss channels, glow, transparency, LOD distances, laser origin) was not recorded",
+   "status": "assume",
+   "source": "ASTRO Character Lab, owner 2026-12-21",
+   "build": "USA",
+   "see": "lessons/astro_character_lab.md"
+  },
+  {
+   "id": "hero-pool-budget",
+   "topic": "memory",
+   "claim": "native driver + worst outfit fills up to 25,642,640 of 27,262,976 bytes (KKG); computed for 67 drivers, four recounted independently",
+   "status": "file",
+   "source": "CTRNF-CHARACTER-ENGINE phase 4, 2026-12-22 (offline; not seen in game)",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "race-lods",
+   "topic": "geometry",
+   "claim": "race skin packages hold LOD_1..4, cutscene skin packages LOD_0 (one exception: Tawna Motorsport)",
+   "status": "file",
+   "source": "CTRNF-CHARACTER-ENGINE phase 4, 2026-12-22 (offline; not seen in game)",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "bone-match-by-name",
+   "topic": "rig",
+   "claim": "model and rig bones are matched by exact case-sensitive name; max 25 bones per draw, 256 per rig",
+   "status": "file",
+   "source": "CTRNF-CHARACTER-ENGINE phase 4, 2026-12-22 (offline; not seen in game)",
+   "build": "USA",
+   "see": "architecture.md"
+  },
+  {
+   "id": "texture-channels",
+   "topic": "materials",
+   "claim": "composite R translucency, G smoothness, B metal; emissive red only, mixed toward the colour map",
+   "status": "file",
+   "source": "CTRNF-CHARACTER-ENGINE phase 4, 2026-12-22 (offline; not seen in game)",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "tdep-unique",
+   "topic": "igz",
+   "claim": "a dependency path listed twice in TDEP keeps the file loading for ever; its materials never appear",
+   "status": "file",
+   "source": "loader code 0x154d280; the invisible drivers themselves were seen in game, 2026-12-22",
+   "build": "USA",
+   "see": "formats.md"
+  },
+  {
+   "id": "metal-glow-seen",
+   "topic": "materials",
+   "claim": "composite blue = metal; emissive glows in the colour map colour",
+   "status": "game",
+   "source": "group g2 screenshots, 2026-12-22",
+   "build": "USA",
+   "see": "formats.md"
+  }
+ ]
+}

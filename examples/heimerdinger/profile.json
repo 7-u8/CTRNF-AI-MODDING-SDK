@@ -1,0 +1,12 @@
+{
+  "name": "heimerdinger",
+  "output": "heimerdinger_v3.0.1",
+  "donor": "babycrash",
+  "install_name": "heimer_babycrash",
+  "entry": "build_heimer.py",
+  "params": {"HAIR_K": "0.42", "EAR_K": "0.29"},
+  "args": ["--vertex-budgets", "0,0,0,5800,3500", "--version", "3.0.1"],
+  "baseline": "heimerdinger_v301",
+  "_inputs_needed": ["rest.npz", "rest.json", "donor_babycrash.npz", "heimer_tex.png", "heimer_icon.png", "voices/hNN.wav (48 kHz mono PCM16)"],
+  "_paths": "game / skinmaker / backups come from config/sdk.json (ctr.py init) or add \"game\", \"skinmaker\", \"backups\" keys here"
+}

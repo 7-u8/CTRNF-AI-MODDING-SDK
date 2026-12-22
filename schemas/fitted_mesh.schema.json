@@ -1,0 +1,6 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "fitted mesh .npz (tools/fit_character.py save/load)",
+ "type": "object",
+ "description": "numpy npz arrays: P (n,3) game units x fwd y left z up; N (n,3); UV (n,2) top-down v; T (m,3) int; M (m) host material index; MAT (m) source material index; WI (n,4) int16 indices into BONES; WX (n,4) float weights; BONES (k) CTR bone names"
+}

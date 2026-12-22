@@ -1,0 +1,253 @@
+{
+ "source": "driver voice bank of Liz, update2.pak copy (41 events), USA 1.21 changelist 1279921; slot counts and cooldowns are not changed by a repointing mod",
+ "status": "confirmed (read from files); meaning of cooldown inferred from values",
+ "note": "the event count differs per driver (Liz 41, Ami 45 in the update2 copy); the older update.pak copy of Liz has 39: always analyse the newest copy (ctr.py voice-bank picks update2 first). This list is Liz; run ctr.py voice-bank <key> for another driver.",
+ "events": [
+  {
+   "event": "VO1_PLR_BeenHit",
+   "family": "BeenHit",
+   "slots": 3,
+   "cooldown_s": 3.0
+  },
+  {
+   "event": "VO1_PLR_BeenHit_Burned",
+   "family": "BeenHit_Burned",
+   "slots": 2,
+   "cooldown_s": 3.0
+  },
+  {
+   "event": "VO1_PLR_BeenHit_Crushed",
+   "family": "BeenHit_Crushed",
+   "slots": 2,
+   "cooldown_s": 3.0
+  },
+  {
+   "event": "VO1_PLR_BeenHit_Eaten",
+   "family": "BeenHit_Eaten",
+   "slots": 1,
+   "cooldown_s": 3.0
+  },
+  {
+   "event": "VO1_PLR_BeenHit_Electrified",
+   "family": "BeenHit_Electrified",
+   "slots": 2,
+   "cooldown_s": 3.0
+  },
+  {
+   "event": "VO1_PLR_BeenHit_Light",
+   "family": "BeenHit_Light",
+   "slots": 2,
+   "cooldown_s": 3.0
+  },
+  {
+   "event": "VO1_PLR_BeenHit_Ntropied",
+   "family": "BeenHit_Ntropied",
+   "slots": 2,
+   "cooldown_s": 3.0
+  },
+  {
+   "event": "VO2_PLR_BigAir",
+   "family": "BigAir",
+   "slots": 5,
+   "cooldown_s": 30.0
+  },
+  {
+   "event": "VO2_PLR_Boosting",
+   "family": "Boosting",
+   "slots": 5,
+   "cooldown_s": 30.0
+  },
+  {
+   "event": "VO2_PLR_ItemDrop",
+   "family": "ItemDrop",
+   "slots": 6,
+   "cooldown_s": 10.0
+  },
+  {
+   "event": "VO2_PLR_ItemUse",
+   "family": "ItemUse",
+   "slots": 6,
+   "cooldown_s": 10.0
+  },
+  {
+   "event": "VO2_PLR_Negative",
+   "family": "Negative",
+   "slots": 3,
+   "cooldown_s": 3.0
+  },
+  {
+   "event": "VO2_PLR_PassingRacer",
+   "family": "PassingRacer",
+   "slots": 3,
+   "cooldown_s": 40.0
+  },
+  {
+   "event": "VO2_PLR_Positive",
+   "family": "Positive",
+   "slots": 3,
+   "cooldown_s": 3.0
+  },
+  {
+   "event": "VO1_PLR_Win",
+   "family": "Win",
+   "slots": 2,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "VO1_PLR_Lose",
+   "family": "Lose",
+   "slots": 2,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "VO1_PLR_ShieldedHit",
+   "family": "ShieldedHit",
+   "slots": 2,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "VO1_PLR_SpinningOut",
+   "family": "SpinningOut",
+   "slots": 3,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "VO1_NPC_BeenHit",
+   "family": "BeenHit",
+   "slots": 3,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "VO1_NPC_BeenHit_Burned",
+   "family": "BeenHit_Burned",
+   "slots": 2,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "VO1_NPC_BeenHit_Crushed",
+   "family": "BeenHit_Crushed",
+   "slots": 2,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "VO1_NPC_BeenHit_Eaten",
+   "family": "BeenHit_Eaten",
+   "slots": 1,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "VO1_NPC_BeenHit_Electrified",
+   "family": "BeenHit_Electrified",
+   "slots": 2,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "VO1_NPC_BeenHit_Light",
+   "family": "BeenHit_Light",
+   "slots": 2,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "VO1_NPC_BeenHit_Ntropied",
+   "family": "BeenHit_Ntropied",
+   "slots": 2,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "VO2_NPC_BigAir",
+   "family": "BigAir",
+   "slots": 5,
+   "cooldown_s": 30.0
+  },
+  {
+   "event": "VO2_NPC_Boosting",
+   "family": "Boosting",
+   "slots": 5,
+   "cooldown_s": 30.0
+  },
+  {
+   "event": "VO2_NPC_ItemDrop",
+   "family": "ItemDrop",
+   "slots": 6,
+   "cooldown_s": 10.0
+  },
+  {
+   "event": "VO2_NPC_ItemUse",
+   "family": "ItemUse",
+   "slots": 6,
+   "cooldown_s": 10.0
+  },
+  {
+   "event": "VO2_NPC_Negative",
+   "family": "Negative",
+   "slots": 3,
+   "cooldown_s": 3.0
+  },
+  {
+   "event": "VO2_NPC_PassingRacer",
+   "family": "PassingRacer",
+   "slots": 3,
+   "cooldown_s": 40.0
+  },
+  {
+   "event": "VO2_NPC_Positive",
+   "family": "Positive",
+   "slots": 3,
+   "cooldown_s": 3.0
+  },
+  {
+   "event": "VO2_NPC_Win",
+   "family": "Win",
+   "slots": 2,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "VO2_NPC_Lose",
+   "family": "Lose",
+   "slots": 2,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "VO1_NPC_ShieldedHit",
+   "family": "ShieldedHit",
+   "slots": 2,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "VO1_NPC_SpinningOut",
+   "family": "SpinningOut",
+   "slots": 3,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "PLR_Selected_VO",
+   "family": "Selected",
+   "slots": 3,
+   "cooldown_s": 3.0
+  },
+  {
+   "event": "NPC_Podium_Lose_VO",
+   "family": "Podium_Lose",
+   "slots": 1,
+   "cooldown_s": 10.0
+  },
+  {
+   "event": "PLR_Podium_Victory_01_VO",
+   "family": "Podium_Victory",
+   "slots": 1,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "PLR_Podium_Victory_02_VO",
+   "family": "Podium_Victory",
+   "slots": 1,
+   "cooldown_s": 0.0
+  },
+  {
+   "event": "PLR_Podium_Victory_03_VO",
+   "family": "Podium_Victory",
+   "slots": 1,
+   "cooldown_s": 0.0
+  }
+ ]
+}

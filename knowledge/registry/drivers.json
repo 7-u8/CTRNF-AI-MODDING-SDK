@@ -1,0 +1,326 @@
+{
+ "source": "ctr.py drivers on USA 1.21 (keys = archives/Driver<KEY>*.pak and Driver<KEY> file names in update/update2)",
+ "status": "keys confirmed from files; display names: confirmed for ami, isabella, liz, megumi, tawna, kkg, bal, polar (worked on); the rest are the obvious reading of the key (assumption) - check with ctr.py lookup <key> and the icons",
+ "drivers": {
+  "ab": {
+   "files": 1,
+   "name": null
+  },
+  "ami": {
+   "files": 17,
+   "name": "Ami"
+  },
+  "babycoco": {
+   "files": 10,
+   "name": "Baby Coco"
+  },
+  "babycrash": {
+   "files": 10,
+   "name": "Baby Crash"
+  },
+  "babyt": {
+   "files": 10,
+   "name": "Baby T"
+  },
+  "bal": {
+   "files": 16,
+   "name": "Lab Assistant (GP9)"
+  },
+  "bcx": {
+   "files": 7,
+   "name": null
+  },
+  "bignorm": {
+   "files": 10,
+   "name": "Big Norm"
+  },
+  "bte": {
+   "files": 10,
+   "name": null
+  },
+  "bty": {
+   "files": 7,
+   "name": null
+  },
+  "cck": {
+   "files": 8,
+   "name": null
+  },
+  "chicken": {
+   "files": 1,
+   "name": null
+  },
+  "coco": {
+   "files": 32,
+   "name": "Coco"
+  },
+  "cortex": {
+   "files": 24,
+   "name": "Cortex"
+  },
+  "crash": {
+   "files": 28,
+   "name": "Crash"
+  },
+  "crunch": {
+   "files": 13,
+   "name": "Crunch"
+  },
+  "dingodile": {
+   "files": 21,
+   "name": "Dingodile"
+  },
+  "drntrance": {
+   "files": 3,
+   "name": null
+  },
+  "emperorvelo": {
+   "files": 1,
+   "name": null
+  },
+  "fakecrash": {
+   "files": 22,
+   "name": "Fake Crash"
+  },
+  "fay": {
+   "files": 10,
+   "name": "Fay"
+  },
+  "fb": {
+   "files": 1,
+   "name": null
+  },
+  "fc": {
+   "files": 1,
+   "name": null
+  },
+  "fm": {
+   "files": 1,
+   "name": null
+  },
+  "geary": {
+   "files": 11,
+   "name": "Geary"
+  },
+  "ggc": {
+   "files": 3,
+   "name": null
+  },
+  "gnastygnorc": {
+   "files": 4,
+   "name": null
+  },
+  "hereiam": {
+   "files": 1,
+   "name": null
+  },
+  "hunter": {
+   "files": 7,
+   "name": "Hunter"
+  },
+  "isabella": {
+   "files": 17,
+   "name": "Isabella"
+  },
+  "jm": {
+   "files": 1,
+   "name": null
+  },
+  "joe": {
+   "files": 10,
+   "name": "Komodo Joe (newer key)"
+  },
+  "kcn": {
+   "files": 10,
+   "name": null
+  },
+  "kkg": {
+   "files": 16,
+   "name": "Koala Kong (current files; \"koalakong\" = older files)"
+  },
+  "kme": {
+   "files": 7,
+   "name": null
+  },
+  "koalakong": {
+   "files": 2,
+   "name": null
+  },
+  "komodojoe": {
+   "files": 6,
+   "name": "Komodo Joe (older files)"
+  },
+  "krunk": {
+   "files": 10,
+   "name": "Krunk"
+  },
+  "lab": {
+   "files": 4,
+   "name": null
+  },
+  "liz": {
+   "files": 17,
+   "name": "Liz"
+  },
+  "megamix": {
+   "files": 1,
+   "name": null
+  },
+  "megumi": {
+   "files": 17,
+   "name": "Megumi"
+  },
+  "mmx": {
+   "files": 13,
+   "name": null
+  },
+  "mr": {
+   "files": 1,
+   "name": null
+  },
+  "nash": {
+   "files": 13,
+   "name": "Nash"
+  },
+  "nbo": {
+   "files": 9,
+   "name": null
+  },
+  "nbrio": {
+   "files": 2,
+   "name": null
+  },
+  "ncx": {
+   "files": 16,
+   "name": null
+  },
+  "ngin": {
+   "files": 16,
+   "name": "N. Gin"
+  },
+  "nina": {
+   "files": 1,
+   "name": null
+  },
+  "ninacortex": {
+   "files": 1,
+   "name": null
+  },
+  "nitrosoxide": {
+   "files": 8,
+   "name": "Nitros Oxide"
+  },
+  "ntrance": {
+   "files": 14,
+   "name": "N. Trance"
+  },
+  "ntropy": {
+   "files": 3,
+   "name": null
+  },
+  "papupapu": {
+   "files": 6,
+   "name": "Papu Papu"
+  },
+  "penta": {
+   "files": 1,
+   "name": null
+  },
+  "pentapenguin": {
+   "files": 12,
+   "name": "Penta Penguin"
+  },
+  "pinstripe": {
+   "files": 6,
+   "name": "Pinstripe"
+  },
+  "polar": {
+   "files": 16,
+   "name": "Polar"
+  },
+  "pom": {
+   "files": 7,
+   "name": null
+  },
+  "pura": {
+   "files": 17,
+   "name": "Pura"
+  },
+  "rc": {
+   "files": 1,
+   "name": null
+  },
+  "realvelo": {
+   "files": 10,
+   "name": "Real Velo"
+  },
+  "rillaroo": {
+   "files": 1,
+   "name": null
+  },
+  "ripperroo": {
+   "files": 10,
+   "name": "Ripper Roo"
+  },
+  "rra": {
+   "files": 7,
+   "name": null
+  },
+  "rrr": {
+   "files": 7,
+   "name": null
+  },
+  "sm": {
+   "files": 1,
+   "name": null
+  },
+  "smallnorm": {
+   "files": 10,
+   "name": "Small Norm"
+  },
+  "spyro": {
+   "files": 14,
+   "name": "Spyro"
+  },
+  "stw": {
+   "files": 8,
+   "name": null
+  },
+  "tawna": {
+   "files": 23,
+   "name": "Tawna"
+  },
+  "tiger": {
+   "files": 1,
+   "name": null
+  },
+  "tinytiger": {
+   "files": 21,
+   "name": "Tiny Tiger"
+  },
+  "va": {
+   "files": 1,
+   "name": null
+  },
+  "vch": {
+   "files": 7,
+   "name": null
+  },
+  "wp": {
+   "files": 1,
+   "name": null
+  },
+  "yya": {
+   "files": 7,
+   "name": null
+  },
+  "zam": {
+   "files": 6,
+   "name": null
+  },
+  "zem": {
+   "files": 6,
+   "name": null
+  }
+ }
+}

@@ -1,0 +1,30 @@
+# CTRNF AI MODDING SDK — instructions for Claude Code
+
+You are helping a user mod **Crash Team Racing Nitro-Fueled v1.21** (PS4 dump run on a PC host): new characters, skins,
+textures, voices. This folder is the toolkit and the knowledge. You have no other history: trust `knowledge/`, not memory.
+
+## Start of every session
+1. `py tools/ctr.py --json doctor` — if `game_dir` is missing, run the `ctr-environment-setup` skill (ask the user for the game folder).
+2. For a full character read ONLY `skills/ctr-character-master/SKILL.md` (it loads the rest on demand; method in `knowledge/codex_methodology.md`; `py tools/charlab.py status`). Otherwise read `skills/ctr-core-knowledge/SKILL.md`, then the skill(s) for the request (`skills/README.md` lists them).
+3. For model work read `knowledge/character_rules.md` and the closest `knowledge/lessons/*.md` before building.
+
+## Hard rules
+- Never write paks while the game runs; ask the user to close it. Never kill or restart their game yourself.
+- Install only with `py tools/ctr.py install <zip> --name <name>` (named backups, verified). Never run old `*.bin` undo files: they truncate paks.
+- Build from pristine entries (`--pristine <install name>` or restore first): a zip records the bytes present at build time as "original".
+- Read-only on anything that is not your own work folder or an SDK install. Do not modify other mods; `install` refuses conflicts — tell the user.
+- Run Blender only in the background with `--factory-startup` on files you own; never reset the user's open scene.
+- Do not download models, voices or tools without the user's OK; use only assets the user has rights to.
+- No entitlement/ownership bypasses (e.g. "unlock all"), no game files or third-party assets in anything you publish.
+- Write Python files with the editor tool, not shell heredocs (backslashes in Windows paths get eaten).
+- Commands: always `--json`; run long steps (donor analysis ~1 min, hka scale ~4 min, Blender) in the background.
+
+## Reporting
+State for each result whether it was checked **offline** (files, validation, renders) or **seen in game**. A valid zip is not a
+working mod. After an install, ask the user to look at: select screen, a race (seat, hands, size vs kart, turns), podium, voices,
+other outfits of that driver.
+
+## Map
+`tools/ctr.py` (game, paks, voices, install) · `tools/sm.py` (Skin Maker-backed builds) · `tools/fit_character.py` ·
+`templates/build_character.py` · `tools/blender/*` · `tools/glb_inspect.py`, `bonemap.py`, `texture.py`, `voice_prep.py` ·
+`tools/charlab.py` + `tools/charlab/native/` (character pipeline front end, native lab) · `examples/heimerdinger/` (approved reference source; copy, never edit) · `knowledge/` · `workflows/` · `skills/` · `schemas/` · `examples/`.

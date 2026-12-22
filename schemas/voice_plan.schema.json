@@ -1,0 +1,46 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "voice plan for sm.py voice-build / ctr.py voice-plan",
+ "type": "object",
+ "required": [
+  "events"
+ ],
+ "properties": {
+  "events": {
+   "type": "object",
+   "description": "event family (BigAir) or exact event name -> list of clip ids (WAV names) or 'silence'; shorter lists are cycled over the slots",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "minItems": 1
+   }
+  },
+  "hosts": {
+   "type": "object",
+   "description": "optional clip id -> race sample suffix (e.g. BeenHit_02) that stores it; default: assigned in bank order",
+   "additionalProperties": {
+    "type": "string"
+   }
+  },
+  "silence_host": {
+   "type": "string"
+  },
+  "native_sample_events": {
+   "type": "array",
+   "description": "events that keep the original bank pointers and replace the pointed-to samples through podium",
+   "items": {
+    "type": "string"
+   },
+   "uniqueItems": true
+  },
+  "podium": {
+   "type": "object",
+   "description": "regex of a podium sample path -> clip id",
+   "additionalProperties": {
+    "type": "string"
+   }
+  }
+ }
+}

@@ -1,0 +1,475 @@
+{
+ "units": "Native model units. Distances use sampled mesh vertices, not collision surfaces.",
+ "kart": {
+  "race_chassis_dims_xyz": [
+   165.84,
+   81.69,
+   68.27
+  ],
+  "inferred_race_wheel_ground_z": 0.1715
+ },
+ "characters": {
+  "babycrash": {
+   "bind_dims_xyz_excluding_booster": [
+    71.6,
+    63.81,
+    92.29
+   ],
+   "seated_dims_xyz_excluding_booster": [
+    53.26,
+    52.12,
+    79.74
+   ],
+   "seated_top_above_race_wheel_ground": 107.35,
+   "head_dims_xyz": [
+    53.26,
+    52.12,
+    56.47
+   ],
+   "shoulder_region_dims_xyz": [
+    20.7,
+    24.11,
+    7.8
+   ],
+   "eye_mesh_median_z": 67.74,
+   "wheel_max_z": 71.77,
+   "anatomy_clearance_vertex_proxies": {
+    "lower_body_to_seat": {
+     "min": 0.197,
+     "p10": 1.558,
+     "median": 5.543,
+     "within_3_share": 0.193
+    },
+    "head_to_kart": {
+     "min": 4.429,
+     "p10": 11.025,
+     "median": 23.974,
+     "within_3_share": 0.0
+    },
+    "head_to_steering_wheel": {
+     "min": 1.986,
+     "p10": 11.751,
+     "median": 29.453,
+     "within_3_share": 0.002
+    },
+    "L_hand_to_wheel": {
+     "min": 0.117,
+     "p10": 0.693,
+     "median": 1.319,
+     "within_3_share": 0.915
+    },
+    "L_foot_to_same_side_pedal": {
+     "min": 25.002,
+     "p10": 29.061,
+     "median": 31.666,
+     "within_3_share": 0.0
+    },
+    "R_hand_to_wheel": {
+     "min": 0.226,
+     "p10": 0.617,
+     "median": 1.323,
+     "within_3_share": 0.897
+    },
+    "R_foot_to_same_side_pedal": {
+     "min": 23.804,
+     "p10": 27.851,
+     "median": 30.818,
+     "within_3_share": 0.0
+    }
+   },
+   "landing_p95_head_relative_travel": {
+    "hair": 24.32,
+    "ear": 34.08,
+    "lid": 9.93,
+    "mouth_or_moustache": 7.12,
+    "finger": 41.65
+   },
+   "landing_edges_stretching_2x": 0.019
+  },
+  "babycoco": {
+   "bind_dims_xyz_excluding_booster": [
+    59.28,
+    62.12,
+    105.09
+   ],
+   "seated_dims_xyz_excluding_booster": [
+    60.97,
+    50.65,
+    73.03
+   ],
+   "seated_top_above_race_wheel_ground": 101.8,
+   "head_dims_xyz": [
+    56.07,
+    50.65,
+    46.35
+   ],
+   "shoulder_region_dims_xyz": [
+    16.95,
+    24.47,
+    7.98
+   ],
+   "eye_mesh_median_z": 75.74,
+   "wheel_max_z": 71.77,
+   "anatomy_clearance_vertex_proxies": {
+    "lower_body_to_seat": {
+     "min": 0.472,
+     "p10": 2.772,
+     "median": 8.216,
+     "within_3_share": 0.114
+    },
+    "head_to_kart": {
+     "min": 5.859,
+     "p10": 15.738,
+     "median": 25.653,
+     "within_3_share": 0.0
+    },
+    "head_to_steering_wheel": {
+     "min": 7.996,
+     "p10": 15.143,
+     "median": 26.596,
+     "within_3_share": 0.0
+    },
+    "L_hand_to_wheel": {
+     "min": 0.142,
+     "p10": 0.52,
+     "median": 1.088,
+     "within_3_share": 1.0
+    },
+    "L_foot_to_same_side_pedal": {
+     "min": 26.647,
+     "p10": 29.317,
+     "median": 33.112,
+     "within_3_share": 0.0
+    },
+    "R_hand_to_wheel": {
+     "min": 0.07,
+     "p10": 0.645,
+     "median": 1.155,
+     "within_3_share": 0.983
+    },
+    "R_foot_to_same_side_pedal": {
+     "min": 24.498,
+     "p10": 27.246,
+     "median": 32.039,
+     "within_3_share": 0.0
+    }
+   },
+   "landing_p95_head_relative_travel": {
+    "hair": 27.1,
+    "ear": 25.35,
+    "lid": 7.64,
+    "mouth_or_moustache": 6.93,
+    "finger": 36.28
+   },
+   "landing_edges_stretching_2x": 0.0056
+  },
+  "polar": {
+   "bind_dims_xyz_excluding_booster": [
+    114.71,
+    102.28,
+    60.07
+   ],
+   "seated_dims_xyz_excluding_booster": [
+    70.28,
+    73.21,
+    100.87
+   ],
+   "seated_top_above_race_wheel_ground": 124.59,
+   "head_dims_xyz": [
+    40.39,
+    39.4,
+    43.77
+   ],
+   "shoulder_region_dims_xyz": [
+    34.86,
+    27.61,
+    7.52
+   ],
+   "eye_mesh_median_z": 109.29,
+   "wheel_max_z": 71.77,
+   "anatomy_clearance_vertex_proxies": {
+    "lower_body_to_seat": {
+     "min": 0.447,
+     "p10": 27.236,
+     "median": 43.763,
+     "within_3_share": 0.014
+    },
+    "head_to_kart": {
+     "min": 25.643,
+     "p10": 32.271,
+     "median": 37.341,
+     "within_3_share": 0.0
+    },
+    "head_to_steering_wheel": {
+     "min": 13.386,
+     "p10": 19.045,
+     "median": 24.962,
+     "within_3_share": 0.0
+    },
+    "L_hand_to_wheel": null,
+    "L_foot_to_same_side_pedal": {
+     "min": 22.679,
+     "p10": 24.816,
+     "median": 30.792,
+     "within_3_share": 0.0
+    },
+    "R_hand_to_wheel": null,
+    "R_foot_to_same_side_pedal": {
+     "min": 22.272,
+     "p10": 24.474,
+     "median": 30.731,
+     "within_3_share": 0.0
+    }
+   },
+   "landing_p95_head_relative_travel": {
+    "ear": 8.46,
+    "lid": 1.35,
+    "mouth_or_moustache": 4.89
+   },
+   "landing_edges_stretching_2x": 0.0254
+  },
+  "pura": {
+   "bind_dims_xyz_excluding_booster": [
+    247.94,
+    149.87,
+    92.53
+   ],
+   "seated_dims_xyz_excluding_booster": [
+    45.33,
+    54.45,
+    73.27
+   ],
+   "seated_top_above_race_wheel_ground": 101.76,
+   "head_dims_xyz": [
+    37.3,
+    52.51,
+    36.99
+   ],
+   "shoulder_region_dims_xyz": [
+    37.13,
+    37.89,
+    7.94
+   ],
+   "eye_mesh_median_z": 83.08,
+   "wheel_max_z": 71.77,
+   "anatomy_clearance_vertex_proxies": {
+    "lower_body_to_seat": {
+     "min": 1.202,
+     "p10": 13.704,
+     "median": 23.658,
+     "within_3_share": 0.004
+    },
+    "head_to_kart": {
+     "min": 17.215,
+     "p10": 23.884,
+     "median": 28.895,
+     "within_3_share": 0.0
+    },
+    "head_to_steering_wheel": {
+     "min": 10.366,
+     "p10": 15.826,
+     "median": 21.82,
+     "within_3_share": 0.0
+    },
+    "L_hand_to_wheel": null,
+    "L_foot_to_same_side_pedal": {
+     "min": 30.346,
+     "p10": 32.379,
+     "median": 35.636,
+     "within_3_share": 0.0
+    },
+    "R_hand_to_wheel": null,
+    "R_foot_to_same_side_pedal": {
+     "min": 29.941,
+     "p10": 32.414,
+     "median": 35.879,
+     "within_3_share": 0.0
+    }
+   },
+   "landing_p95_head_relative_travel": {
+    "ear": 11.72,
+    "lid": 6.77,
+    "mouth_or_moustache": 6.74
+   },
+   "landing_edges_stretching_2x": 0.0044
+  },
+  "v2": {
+   "bind_dims_xyz_excluding_booster": [
+    59.56,
+    85.16,
+    95.26
+   ],
+   "seated_dims_xyz_excluding_booster": [
+    60.35,
+    78.86,
+    82.27
+   ],
+   "seated_top_above_race_wheel_ground": 105.11,
+   "head_dims_xyz": [
+    55.34,
+    78.86,
+    54.92
+   ],
+   "shoulder_region_dims_xyz": [
+    15.88,
+    24.97,
+    7.97
+   ],
+   "eye_mesh_median_z": 66.93,
+   "wheel_max_z": 71.77,
+   "anatomy_clearance_vertex_proxies": {
+    "lower_body_to_seat": {
+     "min": 0.089,
+     "p10": 0.866,
+     "median": 2.41,
+     "within_3_share": 0.631
+    },
+    "head_to_kart": {
+     "min": 0.337,
+     "p10": 8.199,
+     "median": 24.283,
+     "within_3_share": 0.03
+    },
+    "head_to_steering_wheel": {
+     "min": 4.323,
+     "p10": 13.25,
+     "median": 33.132,
+     "within_3_share": 0.0
+    },
+    "ear_to_kart": {
+     "min": 20.067,
+     "p10": 23.467,
+     "median": 29.224,
+     "within_3_share": 0.0
+    },
+    "hair_to_kart": {
+     "min": 0.517,
+     "p10": 7.796,
+     "median": 24.741,
+     "within_3_share": 0.031
+    },
+    "L_hand_to_wheel": {
+     "min": 0.267,
+     "p10": 0.674,
+     "median": 1.33,
+     "within_3_share": 0.979
+    },
+    "L_foot_to_same_side_pedal": {
+     "min": 26.59,
+     "p10": 27.761,
+     "median": 32.171,
+     "within_3_share": 0.0
+    },
+    "R_hand_to_wheel": {
+     "min": 0.253,
+     "p10": 0.68,
+     "median": 1.341,
+     "within_3_share": 0.983
+    },
+    "R_foot_to_same_side_pedal": {
+     "min": 25.73,
+     "p10": 26.724,
+     "median": 30.877,
+     "within_3_share": 0.0
+    }
+   },
+   "landing_p95_head_relative_travel": {
+    "hair": 12.06,
+    "ear": 24.21,
+    "lid": 9.54,
+    "mouth_or_moustache": 3.07,
+    "finger": 41.45
+   },
+   "landing_edges_stretching_2x": 0.0082
+  },
+  "v3": {
+   "bind_dims_xyz_excluding_booster": [
+    59.56,
+    85.16,
+    95.26
+   ],
+   "seated_dims_xyz_excluding_booster": [
+    60.67,
+    78.05,
+    82.32
+   ],
+   "seated_top_above_race_wheel_ground": 105.16,
+   "head_dims_xyz": [
+    55.67,
+    78.05,
+    54.97
+   ],
+   "shoulder_region_dims_xyz": [
+    15.88,
+    24.97,
+    7.97
+   ],
+   "eye_mesh_median_z": 66.93,
+   "wheel_max_z": 71.77,
+   "anatomy_clearance_vertex_proxies": {
+    "lower_body_to_seat": {
+     "min": 0.089,
+     "p10": 0.866,
+     "median": 2.41,
+     "within_3_share": 0.631
+    },
+    "head_to_kart": {
+     "min": 0.326,
+     "p10": 8.31,
+     "median": 24.232,
+     "within_3_share": 0.031
+    },
+    "head_to_steering_wheel": {
+     "min": 4.323,
+     "p10": 13.25,
+     "median": 33.092,
+     "within_3_share": 0.0
+    },
+    "ear_to_kart": {
+     "min": 20.498,
+     "p10": 23.623,
+     "median": 29.629,
+     "within_3_share": 0.0
+    },
+    "hair_to_kart": {
+     "min": 0.544,
+     "p10": 8.102,
+     "median": 24.075,
+     "within_3_share": 0.025
+    },
+    "L_hand_to_wheel": {
+     "min": 0.267,
+     "p10": 0.674,
+     "median": 1.33,
+     "within_3_share": 0.979
+    },
+    "L_foot_to_same_side_pedal": {
+     "min": 26.59,
+     "p10": 27.761,
+     "median": 32.171,
+     "within_3_share": 0.0
+    },
+    "R_hand_to_wheel": {
+     "min": 0.253,
+     "p10": 0.68,
+     "median": 1.341,
+     "within_3_share": 0.983
+    },
+    "R_foot_to_same_side_pedal": {
+     "min": 25.73,
+     "p10": 26.724,
+     "median": 30.877,
+     "within_3_share": 0.0
+    }
+   },
+   "landing_p95_head_relative_travel": {
+    "hair": 9.29,
+    "ear": 15.57,
+    "lid": 9.54,
+    "mouth_or_moustache": 3.07,
+    "finger": 41.45
+   },
+   "landing_edges_stretching_2x": 0.0078
+  }
+ }
+}

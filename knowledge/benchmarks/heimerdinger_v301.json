@@ -1,0 +1,208 @@
+{
+ "status": "APPROVED in-game by the user; protected benchmark. Do not rebuild/reinstall it; compare against it.",
+ "package_sha256": "3b83cfb4f0344c671d443aada48b72b92e13ba9ed44231803a428eabe53dd0e4",
+ "version": "3.0.1",
+ "recipe": {
+  "entry": "examples/heimerdinger/build_heimer.py",
+  "env": {
+   "HAIR_K": "0.42",
+   "EAR_K": "0.29"
+  },
+  "args": [
+   "--vertex-budgets",
+   "0,0,0,5800,3500",
+   "--version",
+   "3.0.1"
+  ],
+  "sdk": "needs the Codex SDK patch (kit.affine_skin_normals)"
+ },
+ "payloads": {
+  "archives/DriverBabyCrash_Alt_03.pak": "f562162fdb8493d359bef9a975d81274895760e5752a36501b5b7063d66589d5",
+  "archives/DriverBabyCrash_Alt_02.pak": "4340a6d37c0193e4b381649c599235da03b97fca57c52eb94f61305037787202",
+  "textures/GuiStandard_diffuse,textures@!ui!Octane!Customization!Icons!octane_ui_custo_ico_char_racer_34`tga,101.igz": "bd5190b6b0a503e976a1a2bcdbe4524c16999d78cda9b776ace7d07fec4d33c9",
+  "archives/DriverBabyCrash_Outfit_Default_Skins_Cutscene.pak": "4c7a2fbfcef6d033b9c3ea27afa2e46a40089fa213b5eabaf0c2598cb135c2e3",
+  "archives/DriverBabyCrash_Alt_01.pak": "1cdedacd5f081275155561ccf93a5f20f1624141708ab96359e27adb8cc4de5c",
+  "archives/DriverBabyCrash_Outfit_Default_materials.pak": "0f8b5b429dff1c9a743bdcfe7fbef5c5d4eeac4129091358196f951e66e90c91",
+  "archives/DriverBabyCrash.pak": "818d6d75cadb02fdc7c299d9981d1c5729001ec6ac34a9d6c7653a94bac6402c",
+  "archives/DriverBabyCrash_Outfit_Default_Skins.pak": "2e40423211609d9976d9602716f62aef642a23e84f98f5f2b1071be616cae914"
+ },
+ "original_payloads": {
+  "archives/DriverBabyCrash_Alt_03.pak": "f4726986147bb065ac640f9bcbc2ae53fd5a0a5b1060aba88f2e2965aced3d56",
+  "archives/DriverBabyCrash_Alt_02.pak": "cd9e44492b2d90903e192cd7af7c24ec325ecd26c7ad94f71c72d45b9cfb3968",
+  "textures/GuiStandard_diffuse,textures@!ui!Octane!Customization!Icons!octane_ui_custo_ico_char_racer_34`tga,101.igz": "9fc82bbfcb79002ed621b2abb9e9c2542ab9720101a363f3d712e99fdaeed3f4",
+  "archives/DriverBabyCrash_Outfit_Default_Skins_Cutscene.pak": "255f3ac298e4eb5aba5df05d0f05618a905719a377a55842f5f7abad94b335a2",
+  "archives/DriverBabyCrash_Alt_01.pak": "f913502d76730f5d4c06201eecd39b1fc99b0fe6208910f178c22888a96d389a",
+  "archives/DriverBabyCrash_Outfit_Default_materials.pak": "0f60f266cae63d734157eda58cd189c9f92045c6c93476487d2bb4a8b3c31daf",
+  "archives/DriverBabyCrash.pak": "0e38dcfbfca1063f47fb02e92f8d73187887a529e97cd5db160b03de62645bfd",
+  "archives/DriverBabyCrash_Outfit_Default_Skins.pak": "a226d73709d0e03ae1bc682045cd221a5a8358b14c33672ac4912aa6cd70e684"
+ },
+ "metrics_v3_vs_native": {
+  "babycrash": {
+   "bind_dims_xyz_excluding_booster": [
+    71.6,
+    63.81,
+    92.29
+   ],
+   "seated_dims_xyz_excluding_booster": [
+    53.26,
+    52.12,
+    79.74
+   ],
+   "seated_top_above_race_wheel_ground": 107.35,
+   "head_dims_xyz": [
+    53.26,
+    52.12,
+    56.47
+   ],
+   "shoulder_region_dims_xyz": [
+    20.7,
+    24.11,
+    7.8
+   ],
+   "eye_mesh_median_z": 67.74,
+   "wheel_max_z": 71.77,
+   "anatomy_clearance_vertex_proxies": {
+    "lower_body_to_seat": {
+     "min": 0.197,
+     "p10": 1.558,
+     "median": 5.543,
+     "within_3_share": 0.193
+    },
+    "head_to_kart": {
+     "min": 4.429,
+     "p10": 11.025,
+     "median": 23.974,
+     "within_3_share": 0.0
+    },
+    "head_to_steering_wheel": {
+     "min": 1.986,
+     "p10": 11.751,
+     "median": 29.453,
+     "within_3_share": 0.002
+    },
+    "L_hand_to_wheel": {
+     "min": 0.117,
+     "p10": 0.693,
+     "median": 1.319,
+     "within_3_share": 0.915
+    },
+    "L_foot_to_same_side_pedal": {
+     "min": 25.002,
+     "p10": 29.061,
+     "median": 31.666,
+     "within_3_share": 0.0
+    },
+    "R_hand_to_wheel": {
+     "min": 0.226,
+     "p10": 0.617,
+     "median": 1.323,
+     "within_3_share": 0.897
+    },
+    "R_foot_to_same_side_pedal": {
+     "min": 23.804,
+     "p10": 27.851,
+     "median": 30.818,
+     "within_3_share": 0.0
+    }
+   },
+   "landing_p95_head_relative_travel": {
+    "hair": 24.32,
+    "ear": 34.08,
+    "lid": 9.93,
+    "mouth_or_moustache": 7.12,
+    "finger": 41.65
+   },
+   "landing_edges_stretching_2x": 0.019
+  },
+  "v3": {
+   "bind_dims_xyz_excluding_booster": [
+    59.56,
+    85.16,
+    95.26
+   ],
+   "seated_dims_xyz_excluding_booster": [
+    60.67,
+    78.05,
+    82.32
+   ],
+   "seated_top_above_race_wheel_ground": 105.16,
+   "head_dims_xyz": [
+    55.67,
+    78.05,
+    54.97
+   ],
+   "shoulder_region_dims_xyz": [
+    15.88,
+    24.97,
+    7.97
+   ],
+   "eye_mesh_median_z": 66.93,
+   "wheel_max_z": 71.77,
+   "anatomy_clearance_vertex_proxies": {
+    "lower_body_to_seat": {
+     "min": 0.089,
+     "p10": 0.866,
+     "median": 2.41,
+     "within_3_share": 0.631
+    },
+    "head_to_kart": {
+     "min": 0.326,
+     "p10": 8.31,
+     "median": 24.232,
+     "within_3_share": 0.031
+    },
+    "head_to_steering_wheel": {
+     "min": 4.323,
+     "p10": 13.25,
+     "median": 33.092,
+     "within_3_share": 0.0
+    },
+    "ear_to_kart": {
+     "min": 20.498,
+     "p10": 23.623,
+     "median": 29.629,
+     "within_3_share": 0.0
+    },
+    "hair_to_kart": {
+     "min": 0.544,
+     "p10": 8.102,
+     "median": 24.075,
+     "within_3_share": 0.025
+    },
+    "L_hand_to_wheel": {
+     "min": 0.267,
+     "p10": 0.674,
+     "median": 1.33,
+     "within_3_share": 0.979
+    },
+    "L_foot_to_same_side_pedal": {
+     "min": 26.59,
+     "p10": 27.761,
+     "median": 32.171,
+     "within_3_share": 0.0
+    },
+    "R_hand_to_wheel": {
+     "min": 0.253,
+     "p10": 0.68,
+     "median": 1.341,
+     "within_3_share": 0.983
+    },
+    "R_foot_to_same_side_pedal": {
+     "min": 25.73,
+     "p10": 26.724,
+     "median": 30.877,
+     "within_3_share": 0.0
+    }
+   },
+   "landing_p95_head_relative_travel": {
+    "hair": 9.29,
+    "ear": 15.57,
+    "lid": 9.54,
+    "mouth_or_moustache": 3.07,
+    "finger": 41.45
+   },
+   "landing_edges_stretching_2x": 0.0078
+  }
+ },
+ "reproduced": "tools/charlab.py build work/charlab/heimerdinger_repro: all 8 payload hashes identical (2026-12-03)"
+}
