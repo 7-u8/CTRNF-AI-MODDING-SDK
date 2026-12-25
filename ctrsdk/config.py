@@ -1,5 +1,5 @@
 """SDK configuration: config/local.json (written by `ctr.py init`, never shipped) overridden by environment variables.
-Keys: game_dir, backups_dir, work_dir, skinmaker_dir, blender, ffmpeg."""
+Keys: game_dir, backups_dir, work_dir, skinmaker_dir, blender, ffmpeg, ctrchar (the engine project's tool, optional)."""
 import json
 import os
 import shutil
@@ -8,12 +8,12 @@ from pathlib import Path
 SDK_ROOT = Path(__file__).resolve().parent.parent
 LOCAL = SDK_ROOT / 'config' / 'local.json'
 ENV = dict(game_dir='CTRSDK_GAME', backups_dir='CTRSDK_BACKUPS', work_dir='CTRSDK_WORK', skinmaker_dir='CTRSDK_SKINMAKER',
-           blender='CTRSDK_BLENDER', ffmpeg='CTRSDK_FFMPEG')
+           blender='CTRSDK_BLENDER', ffmpeg='CTRSDK_FFMPEG', ctrchar='CTRSDK_CTRCHAR')
 
 
 def load():
     cfg = dict(game_dir=None, backups_dir=str(SDK_ROOT / 'work' / 'backups'), work_dir=str(SDK_ROOT / 'work'),
-               skinmaker_dir=None, blender=shutil.which('blender'), ffmpeg=shutil.which('ffmpeg'))
+               skinmaker_dir=None, blender=shutil.which('blender'), ffmpeg=shutil.which('ffmpeg'), ctrchar=shutil.which('ctrchar'))
     if LOCAL.exists():
         cfg.update({k: v for k, v in json.loads(LOCAL.read_text(encoding='utf-8')).items() if v})
     for k, e in ENV.items():
@@ -60,7 +60,23 @@ def use_skinmaker(cfg=None):
     if str(kit) not in sys.path:
         sys.path.insert(0, str(kit))
     _native_paks_only()
+    _engine_pose_rule()
     return p
+
+
+def _engine_pose_rule():
+    """Skin Maker multiplies matrices, so its poses shrink every driver whose clips scale Bone_Root (most of them); the engine does not (ctrsdk/hkmath.py)"""
+    from ctrskin import gamepreview as g
+    from ctrsdk import hkmath
+    if getattr(g.Anims, 'engine_rule', False):
+        return
+
+    def world(self, name=None, frame=0.0):
+        sk = self.sk; loc = {b: g._trs(*r[:3]) for b, r in zip(sk['bones'], sk['ref'])}
+        if name:
+            a = self.anim(name); loc.update({n: g._trs(*s) for n, s in zip(a['annot'], g.hkx.sample(a, frame)) if n in loc})
+        return dict(zip(sk['bones'], hkmath.worlds(loc.values(), sk['parents'])))
+    g.Anims.world, g.Anims.engine_rule = world, True
 
 
 def _native_paks_only():

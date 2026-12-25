@@ -15,6 +15,7 @@ import numpy as np
 
 SDK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SDK))
+from ctrsdk import hkmath  # noqa: E402
 from ctrsdk.vehicle import game as vg  # noqa: E402
 
 POSES = {'idle': ('race_driver_idle', 0.0), 'steer_right': ('race_driver_turn_partial', 0.0),
@@ -35,10 +36,7 @@ def layered_world(a, layers):
         for tn, trs in zip(an['annot'], hkx.sample(an, frame)):
             if tn in idx:
                 loc[idx[tn]] = _trs(*trs)
-    W = [None] * len(loc)
-    for i, p in enumerate(sk['parents']):
-        W[i] = (W[p] if p >= 0 else np.eye(4)) @ loc[i]
-    return dict(zip(sk['bones'], W))
+    return dict(zip(sk['bones'], hkmath.worlds(loc, sk['parents'])))
 
 
 def driver_mesh(ix, key):

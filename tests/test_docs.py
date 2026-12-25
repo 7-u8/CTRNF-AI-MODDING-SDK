@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = [ROOT / n for n in ('CLAUDE.md', 'AGENTS.md', 'README.md')] + [
-    p for d in ('skills', 'knowledge', 'workflows', 'setup', 'tools', 'examples') for p in sorted((ROOT / d).rglob('*.md'))]
+    p for d in ('skills', 'knowledge', 'workflows', 'setup', 'tools', 'examples', 'docs') for p in sorted((ROOT / d).rglob('*.md'))]
 TEXT = {p: p.read_text(encoding='utf-8') for p in DOCS}
 ALIAS = {'C': 'tools/ctr.py', 'S': 'tools/sm.py'}
 
@@ -52,7 +52,7 @@ def test_commands_and_flags_exist():
 def test_paths_and_anchors_exist():
     bad = []
     for p, t in TEXT.items():
-        for m in re.finditer(r'`((?:knowledge|skills|workflows|ctrsdk|tools|templates|schemas|setup|examples|tests|lessons|registry|reports|benchmarks)/[\w./-]*)(?:#([\w-]+))?', t):
+        for m in re.finditer(r'`((?:knowledge|skills|workflows|ctrsdk|tools|templates|schemas|setup|examples|tests|lessons|registry|reports|benchmarks|docs)/[\w./-]*)(?:#([\w-]+))?', t):
             rel, anchor = m.group(1).rstrip('.'), m.group(2)
             f = next((b / rel for b in (ROOT, ROOT / 'knowledge', p.parent) if (b / rel).exists()), None)
             if f is None and not rel.endswith('-'):
@@ -61,6 +61,14 @@ def test_paths_and_anchors_exist():
                 heads = [h.lower() for h in re.findall(r'(?m)^#+ +(.+)$', f.read_text(encoding='utf-8'))]
                 if not any(h.startswith(anchor.lower()) or re.sub(r'[^\w]+', '-', h).startswith(anchor.lower()) for h in heads):
                     bad.append(f'{name(p)}: {rel}#{anchor}')
+        # links and pictures a reader clicks or sees
+        heads = {re.sub(r'[^\w -]', '', h.lower()).replace(' ', '-') for h in re.findall(r'(?m)^#+ +(.+)$', t)}
+        for link in re.findall(r'\]\(([^)\s]+)\)|(?:src|href)="([^"]+)"', t):
+            to, _, anchor = (link[0] or link[1]).partition('#')
+            if '://' not in to and not (p.parent / to).exists() or (not to and anchor not in heads):
+                bad.append(f'{name(p)}: link {to}#{anchor}')
+    text = ''.join(TEXT.values())
+    bad += [f'picture not used: {f.name}' for f in (ROOT / 'docs/images').iterdir() if f.name not in text]
     assert not bad, bad
 
 
@@ -84,6 +92,7 @@ def test_engine_commands_exist():
         w = line.split()
         have |= {(w[1], s) for s in (w[2] if len(w) > 2 else '').split('|')}
     groups = {g for g, _ in have if g in ('geom', 'anim', 'render', 'audio', 'runtime', 'atlas')}
+    assert not [f'{name(p)}: {g}' for p, t in TEXT.items() for g in re.findall(r'`ctrchar ([a-z]+)', t) if g not in {h for h, _ in have}]
     seen, bad = 0, []
     for p, t in TEXT.items():
         for g, subs in re.findall(r'(?:ctrchar |`)(geom|anim|render|audio|runtime|atlas) ([a-z][\w|-]*)', t):
@@ -100,8 +109,42 @@ def test_claims_are_well_formed():
     ids = [c['id'] for c in claims]
     assert len(ids) == len(set(ids))
     for c in claims:
-        assert c['status'] in ('game', 'code', 'file', 'exp', 'assume', 'no'), c['id']
+        assert c['status'] in ('game', 'exec', 'code', 'file', 'exp', 'assume', 'no'), c['id']
         assert c['source'] and all((ROOT / 'knowledge' / s.split('#')[0]).exists() for s in [c['see']] if s), c['id']
+
+
+def test_engine_findings():
+    """The registry is searched by agents: every row usable, every id the documents name findable, no prediction for a test nobody played."""
+    rows = json.loads((ROOT / 'knowledge/registry/engine_findings.json').read_text(encoding='utf-8'))['findings']
+    ids = [r['id'] for r in rows]
+    assert len(ids) == len(set(ids)) > 400
+    for r in rows:
+        assert r['level'] in ('game', 'exec', 'code', 'file', 'exp', 'assume') and r['claim'] and (ROOT / 'knowledge' / r['see']).is_file(), r['id']
+        assert '.predict.' not in r['id'] and not re.search(r'[A-Z]:[\\\\/]Users', r['claim']), r['id']
+    claims = json.loads((ROOT / 'knowledge/claims.json').read_text(encoding='utf-8'))['claims']
+    level = {r['id']: r['level'] for r in rows}
+    rx = r'(?<![\w.])(?:(?:a[1-5]|m)\.[a-z][a-z\d]*\.[a-z\d]+|p[5-9]\.(?:a\d|m)\.[a-z\d]+(?:\.[a-z\d]+)?)(?:\.[a-z\d]+)?(?![\w*])'
+    named = [(c['id'], i) for c in claims for i in re.findall(rx, c['source'])] + [(name(p), i) for p, t in TEXT.items() for i in re.findall(rx, t)]
+    lost = [(w, i) for w, i in named if not any(j == i or j.startswith(i + '.') for j in ids)]
+    assert len(named) > 60 and not lost, lost
+    # a claim says "executed" only when a finding behind it was
+    weak = [c['id'] for c in claims if c['status'] == 'exec' and not any(level.get(i) == 'exec' for i in re.findall(rx, c['source']))]
+    assert not weak, weak
+    index = TEXT[ROOT / 'knowledge/engine.md'].split('## Where to look')[1]
+    prefixes = re.findall(r'`((?:a[1-5]|p[5-9]|m|runtime)\.[\w.]*)`', index)
+    assert not [x for x in prefixes if not any(i.startswith(x) for i in ids)]
+    assert not [i for i in ids if not any(i.startswith(x) for x in prefixes)], [i for i in ids if not any(i.startswith(x) for x in prefixes)]
+
+
+def test_readme_counts_are_right():
+    t = TEXT[ROOT / 'README.md']
+    reg = ROOT / 'knowledge/registry'
+    rows = lambda f, k: len(json.loads(f.read_text(encoding='utf-8'))[k])
+    assert f"{rows(ROOT / 'knowledge/claims.json', 'claims')} checked claims" in t
+    assert f"{rows(reg / 'engine_findings.json', 'findings')} engine findings with level, {rows(reg / 'engine_commands.json', 'commands')} engine commands" in t
+    assert f"{len(list((ROOT / 'knowledge/lessons').glob('*.md')))} write-ups" in t
+    assert f"## Skills ({len(list((ROOT / 'skills').glob('*/SKILL.md')))})" in t
+    assert t.split('Version ')[1].startswith((ROOT / 'VERSION').read_text().strip() + '.')
 
 
 def test_every_tool_and_skill_is_listed():

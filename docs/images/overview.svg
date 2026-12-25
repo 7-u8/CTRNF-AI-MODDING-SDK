@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" width="1000" height="520" role="img" aria-label="How the SDK fits together" font-family="Arial, Helvetica, sans-serif"><title>How the SDK fits together</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9fb0cc"/></marker></defs><rect width="1000" height="520" rx="16" fill="#0f1524"/>
+<text x="28" y="42" font-size="22" fill="#e8edf7" font-weight="700">How the SDK fits together</text>
+<text x="28" y="66" font-size="13.5" fill="#9fb0cc">Everything inside the blue frame is in this repository. The orange part is a separate project, optional and not published.</text>
+<rect x="30" y="96" width="200" height="74" rx="10" fill="#1b2438" stroke="#90be6d" stroke-width="1.6"/>
+<text x="130.0" y="129.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">You</text>
+<text x="130.0" y="149.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">a model, voices, an idea</text>
+<rect x="30" y="206" width="200" height="92" rx="10" fill="#1b2438" stroke="#90be6d" stroke-width="1.6"/>
+<text x="130.0" y="239.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">AI coding agent</text>
+<text x="130.0" y="259.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">reads CLAUDE.md or</text>
+<text x="130.0" y="277.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">AGENTS.md in this folder</text>
+<path d="M130 170 L130 206" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="262" y="88" width="480" height="330" rx="14" fill="none" stroke="#4cc9f0" stroke-width="1.4" opacity=".75"/>
+<text x="276" y="110" font-size="13" fill="#4cc9f0" font-weight="700">CTRNF AI Modding SDK</text>
+<rect x="282" y="126" width="210" height="80" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="387.0" y="162.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">38 skills, 3 workflows</text>
+<text x="387.0" y="182.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">steps, checks, recovery</text>
+<rect x="512" y="126" width="210" height="80" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="617.0" y="162.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Knowledge base</text>
+<text x="617.0" y="182.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">claims, 445 findings, lessons</text>
+<rect x="282" y="226" width="210" height="80" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="387.0" y="262.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Tools</text>
+<text x="387.0" y="282.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">ctr.py, sm.py, Blender scripts</text>
+<rect x="512" y="226" width="210" height="80" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="617.0" y="262.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">ctrsdk library</text>
+<text x="617.0" y="282.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">archives, models, clips, audio</text>
+<rect x="282" y="326" width="440" height="74" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="502.0" y="359.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">One mod zip</text>
+<text x="502.0" y="379.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">validated, conflict check, named backup, restore</text>
+<path d="M230 236 L282 166" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M492 166 L512 166" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M387 206 L387 226" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M492 266 L512 266" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M502 306 L502 326" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="774" y="126" width="196" height="180" rx="10" fill="#1b2438" stroke="#f8961e" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="872.0" y="176.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">ctrchar (Rust)</text>
+<text x="872.0" y="196.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">separate engine project</text>
+<text x="872.0" y="214.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">deep inspection, exact</text>
+<text x="872.0" y="232.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">clip encoder, atlas,</text>
+<text x="872.0" y="250.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">previews, ctr-sim</text>
+<text x="872.0" y="268.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">optional</text>
+<path d="M774 250 L722 250" fill="none" stroke="#f8961e" stroke-width="1.8" marker-end="url(#a)" stroke-dasharray="5 5"/>
+<rect x="282" y="440" width="440" height="58" rx="10" fill="#1b2438" stroke="#b388ff" stroke-width="1.6"/>
+<text x="502.0" y="465.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Your own copy of the game, v1.21</text>
+<text x="502.0" y="485.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">only written by ctr.py install and restore</text>
+<path d="M502 400 L502 440" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+</svg>

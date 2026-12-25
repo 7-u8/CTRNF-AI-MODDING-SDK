@@ -10,7 +10,7 @@ USA 1.21, 2026-12-21. (Later single-variable tests answered part of this: `engin
 | emissive | edited emissive map | glow, bloom, light on kart |
 | glass | meshes bound to native Glass and Water materials | transparency, sorting |
 | geometry | different mesh per LOD, loose rigid parts | which LOD shows when |
-| animation | one bone animated in two clips, both .hka copies rewritten | the motion; which copy loads |
+| animation | one bone animated in two clips, both .hka copies rewritten | the motion; which copy loads (answered later: a loose copy in an added update pak wins, `engine_groups.md`) |
 | stress | LOD0 of 42,736 triangles, 1,746,706 B (native 1,849,664 B) | frame time; going over native size |
 | vfx | podium laser's bolt point renamed to Bone_Spine2 in both combat copies | where the laser starts |
 

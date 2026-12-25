@@ -16,7 +16,7 @@ description: Find and configure the game folder, Skin Maker, Blender and ffmpeg 
 2. py tools/ctr.py --json doctor
 3. py tools/ctr.py --json discover   (searches common roots for archives/update.pak), or ask the user for the folder
 4. py tools/ctr.py --json identify --game <dir>   (title id, region, 01.21, changelist 1279921, leftovers of older mods)
-5. py tools/ctr.py --json init --game <dir> [--skinmaker <dir holding ctrskin>] [--blender <exe>] [--ffmpeg <exe>] [--backups <dir>]  -> config/local.json
+5. py tools/ctr.py --json init --game <dir> [--skinmaker <dir holding ctrskin>] [--blender <exe>] [--ffmpeg <exe>] [--backups <dir>] [--ctrchar <engine tool, optional>]  -> config/local.json
 6. py -m pytest -q tests   (offline tests, no game needed)
 
 ## Output and validation

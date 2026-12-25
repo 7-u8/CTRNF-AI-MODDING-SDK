@@ -57,14 +57,16 @@ skeleton, bind joints, arm angle and per-clip Bone_Root scale.
 - Bind pose arms: **every driver has its own angle**, 0 (Cortex, Krunk, N. Trance: a T-pose) to 75 degrees below horizontal (Spyro), median 35 [file, 60 drivers: `arm_angle_deg` in
   `registry/character_atlas.json`]. Tawna, Isabella, Ami, Liz and Megumi stand at 57. Bring the source's arms to the angle of YOUR donor or the hands miss the wheel [game, Gojo V1/Yuji].
 - The driver mounts on the kart's `Bone_Rider`. Driving clips scale the whole body (Bone_Root static scale): Ami .80, Megumi .85,
-  Tawna .85, Cortex .9, Crash/Coco 1.0; podium clips 1.0 [file, Gin round 10]. Driving clips scale the SKIN .80 but joint offsets
-  .55-.65, so bind-pose fits look squashed in the kart [file+game, Gojo V2 round 5].
+  Tawna .85, Cortex .9, Crash/Coco 1.0; podium clips 1.0 [file, Gin round 10]. Skin and joints
+  shrink by the SAME factor. An older note here ("joint offsets only .55-.65, so characters look squashed") came from previews that multiplied matrices:
+  the scale was applied twice. **A parent's scale does not stretch a child's offset**: position = parent position + parent rotation * offset, scales
+  multiply on their own [exec; file; matches one report from the game]. `ctrsdk/hkmath.py` holds the rule; never use a plain 4x4 product on clip bones.
 - Turn clips are partial layers over the idle (frame 0 = right, 180 = left) [file].
   Small Norm's `race_driver_turn_partial` keeps tracks for bones 2..32 except 6/27 (spine, neck, head, arms) and 112..131, and NOT for
   pelvis children or face/hair bones under the head [file, Rudeus]. Consequences: bones a mod animates must descend from the joint they
   should follow (head), with no kept bone in between; a chain parented to the pelvis does not turn with the head (root gap up to 14
-  units measured). Check with `ctrsdk/skinmaker/rigcheck.py`. The behavior graph has no look-at/IK on head or eye bones (only an
-  additive head-scale clip) [file, Small Norm].
+  units measured). Check with `ctrsdk/skinmaker/rigcheck.py`. The behaviour graph has no look-at/IK on head or eye bones (only an
+  additive head-scale clip) [file, all 68 drivers].
 
 ## Size budget [file+game]
 
@@ -108,19 +110,27 @@ The launcher's Mod Library mods refuse to apply when the target entry is not the
   (`ctrchar runtime plan-character NEW --from DONOR`); nobody has tried one in game.
   **Not used:** use existing character slots and existing skin slots only; never add a character or skin entry (user's rule, 2026-12-22).
 - **Memory:** a racer's driver package and outfit packages (skins, materials, audio) all load into one heroData pool of 26 MB (8 pools, one per racer).
-  Native drivers use up to 25.6 MB (KKG); Crash has 2.7 MB free. When it is full the file fails to load, no other pool is tried [disassembly].
+  Native drivers use up to 25.6 MB (KKG); Crash has 2.7 MB free. When it is full the file fails to load, no other pool is tried [code]. A file that did not load marks its package as failed; what the game shows then is unknown.
   `ctrchar runtime budget <KEY> [language] [--live]` computes it from the files (`--live` = with installed mods). It is an upper bound of file
   contents, not measured memory: keep room. The "not bigger than native" rules above stay until group g4 is answered.
+- **What racers share** [code]: models are loaded again for every package that asks; Havok files once per racer; voice scripts live in a pool of their own; **everything else is shared by path between all racers**. A shared file stays in the pool of the
+  racer who loaded it first. So one path can hold one version only: with two mods that change the same file, the first loaded wins for everybody. `ctrchar runtime grid 0=<KEY> 1=<KEY>` replays several racers.
+- **Changing the character** [code]: the old packages of a slot are released before the new ones load; a change of skin keeps the driver's package. A slot therefore never needs room for two.
+- **Load type** [code]: 0 asks for race skins (LOD_1 to 4), 1 for cutscene skins (LOD_0), same pool. Which menu screen uses which is open.
+- **Pools** [file]: per racer heroData 26 MB, heroRuntime 400 KB, kartData 18 MB, kartRuntime 256 KB. Unpacking uses 4 MB of buffers outside these pools [code]. Example: Crash alone fills 20,955,232 bytes (offline, English, first skin; computed).
+- **One frame** [code; the order was read, not watched]: kart -> clip times -> things attached to last frame's bones -> driver graph variables -> graphs, physics, bones -> attached things again, now on this frame's bones -> camera -> effects on bones -> sound -> drawing.
+  A driver is drawn without delay on the kart's bone, and a value the kart sets reaches the pose of the same frame. `ctrchar runtime frame` prints it; `engine.md` tells more.
 - **Which model shows where:** race skin packages hold LOD_1..LOD_4, the cutscene skin packages hold LOD_0 (138 of 139 / 136 of 140 packages; Tawna
   Motorsport's race package also has LOD_0). A mod that changes only LOD_0 does not show in a race. Race level 0 = the LOD_1 file: your own racer uses it
   with 1-2 local screens, the third entry with 3-4; other racers drop one level per 1000 units. Which one the select screen uses is open.
 - **Bones:** model and animation rig are matched by exact, case-sensitive bone name. A rig bone the model lacks is ignored. A bone only the model has
-  does not follow its parent: add it to the .hka and .hkx too. Limits in code: 25 bones per draw (shader array), 256 bones per rig (buffer without a check).
+  does not follow its parent: add it to the .hka and .hkx too. Limits in code: 25 bones per draw (shader array), 230 bones per driver rig (table filled without a check; the largest native rig has 225).
 - **Driver graph:** `ctrchar anim vars <driver .hka locator>` lists the nine variables and the events, who writes them and which clips they select.
 - **Voice logic:** `ctrchar audio voice <KEY>` lists event, condition, line, cooldown, chance. One shared script; boost line needs amount > 200; no script
   plays the Positive/Negative lines. Visual scripts: `ctrchar vsc <locator>`.
 - **Clip events:** `behavior_events/Drivers/Driver<KEY>_combat.igz` holds one timeline per clip; each event plays a sound or spawns an effect at a
-  `CBoltPoint`, which names a bone.
+  `CBoltPoint`, which names a bone. All 130 clips with a timeline are select, podium or cutscene clips; no driving clip has one.
 - **Havok files hold no** ragdoll, cloth, spring, IK or look-at. Face and hair motion are baked tracks. A partial layer masks by its clip's track list.
+- **Saves and online** carry the driver's name and the skin's index, no number of the driver [code].
 - **Lights:** none are attached to characters; the only light class is a point-light operator inside VFX.
 - **Names:** `systemData_{en,fr,mx,pt}.lng` (IGZ files); `ctrchar audio loc-set` writes text of any length.

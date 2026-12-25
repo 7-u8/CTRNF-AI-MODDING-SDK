@@ -14,7 +14,7 @@ voxel bone-heat weights; hosts Clothes (body+trousers) and Boots (head+hair+iris
 | 2 | dots on face/hair, pupils merge with brow, wrist through cuff | sub-pixel ribbons; eye placement | thin_parts -> crease colour, PUPIL_DOWN, lids +1.0/pupil +.3 | game (v4) |
 | 3 | washed / plastic look | albedo shown as 1-exp(-2.7a); gloss 14 vs native; colour ramp bled across mips; BC1 tints greys | native_albedo inverse, TILES 16, grey_blocks | game: screen colours = source |
 | 4 | V2 "too weak", Goku hair plastic | posed shoulders .61 / chest .74 of source; hair gloss 78 | one scale K=61, clavicle .4, elbow by IK; hair gloss 10, dark cloth 22 | game |
-| 5 | V2 squashed in kart | driving clips scale skin .80 but joints .55-.65 | seated inverse-LBS solve (v2_seat) | **rejected** by owner (round 6) |
+| 5 | V2 squashed in kart | believed then: skin .80, joints .55-.65; that was the preview's own error (scale applied twice), both are .80 | seated inverse-LBS solve (v2_seat) | **rejected** by owner (round 6) |
 | 6 | head on a long neck, stretched arms | seated solve put head ~38 above its bone | V2 on Gojo 1's bind joints + Gojo 1's own weights by nearest points, no displace | built, not seen racing |
 
 Voices: v2 found only 5 of 15 lines fed frequent events and ItemUse shared lines with Positive; v3: the 15 recordings are English,

@@ -14,6 +14,7 @@ import numpy as np
 
 SDK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SDK))
+from ctrsdk import hkmath  # noqa: E402
 from ctrsdk.vehicle import game as vg  # noqa: E402
 
 KEY_BONES = ['Bone_Root', 'Bone_MasterMove', 'Bone_MasterScale', 'Bone_BaseCenterAdjust', 'Bone_Base', 'Bone_Rider', 'Bone_FrontB',
@@ -62,10 +63,7 @@ def bake(raw, names, parents, G, fps=30):
             if name.endswith('_partial') and idle is not None:
                 put(local, idle, 0)
             put(local, clip, min(1., f / max(1, frames - 1)) * (clip['nframes'] - 1))
-            world = local.copy()
-            for i, p in enumerate(sk['parents']):
-                if p >= 0:
-                    world[i] = world[p] @ local[i]
+            world = hkmath.worlds(local, sk['parents'])
             for i, n in enumerate(names):
                 if n in idx:
                     vals[f, i] = world[idx[n]]

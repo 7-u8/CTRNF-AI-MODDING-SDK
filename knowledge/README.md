@@ -9,13 +9,14 @@ archive layout; every format fact below was seen on both unless marked.
 | Tag | Meaning |
 |---|---|
 | **[game]** = runtime-verified | seen in the running game (screenshot or the owner's report), and only for what was seen |
-| **[code]** = executable-verified | read in the executable's or a shader's code; says what the game does, not how it looks |
+| **[exec]** = direct execution comparison | the game's own function or shader was run beside our copy, on many inputs, with equal results; not a view of the running game |
+| **[code]** = executable-verified | read in the executable's or a shader's code, not run; says what the game does, not how it looks |
 | **[file]** = offline-verified | measured in the game files or re-run by a tool or test |
 | **[exp]** = experimental | built and checked offline, in-game result unknown or mixed |
 | **[assume]** = unresolved | an inference from values or names; not proven |
 | **[no]** | tried and does not work / not supported |
 
-The second names are the levels of the engine project. Older lines write [file] for facts read in the executable; `claims.json` separates them.
+The second names are the levels of the engine project, which writes executable-verified for both [exec] and [code]. Some older lines write [file] for facts read in the executable; where a line and `claims.json` differ, `claims.json` is right.
 A level never rises without new evidence: a valid file, a clean check or a good render stays offline.
 
 Every claim also names its **source** (which project produced it) and the **build** it was seen on.
@@ -26,6 +27,7 @@ Every claim also names its **source** (which project produced it) and the **buil
 | File | Read it when |
 |---|---|
 | `architecture.md` | first: how the game stores characters (archives, nested paks, LODs, materials, skins, banks, anims, icons) |
+| `engine.md` | how the game behaves: what the Rust engine rebuilt, how each part is proven, `ctr-sim`, mistakes found and their fixes, limits, open questions, topic -> finding index |
 | `formats.md` | you touch bytes: IGA pak, IGZ, FSB5, voice bank, hka scale, BC textures, skinned model draw calls, mod zip |
 | `character_rules.md` | you build a character/skin: skeleton, bind pose, weights, face, fingers, proportions, seating, materials, albedo, gloss |
 | `audio.md` | voices: bank events, cooldowns, host samples, distribution rules |
@@ -36,6 +38,7 @@ Every claim also names its **source** (which project produced it) and the **buil
 | `lessons/*.md` | per project post-mortems (Gintoki, Gojo V1/V2, Goku Black, Yuji, Red Panda, Koala dress, CJ, Baby Crash host, Vader, Rudeus, ASTRO Character Lab, VOLTRIX, KUROBOSHI, Kirito) |
 | `face_channels.md` | a face driven by the mod's own clips: morph channels, translation-bone bake (budget, seeds, symmetric fit), clip tolerances |
 | `lessons/own_proportions.md` | **before any new character**: the default method, what was seen of it in game (VOLTRIX), its pitfalls (KUROBOSHI) and the method that was rejected (Kirito) |
+| `lessons/khepra.md` | rules from an own-design character built end to end: dark colours, normal maps, steering layers, spline edges, glow and glass hosts (offline) |
 | `lessons/engine_groups.md` | what single-variable tests proved in the running game |
 | `lessons/rudeus_over_smallnorm.md` | hair physics baked into clips, LOD draw/palette budgets, island-aware packing, turn-partial and bone-ancestry pitfalls |
 | `lessons/astro_character_lab.md` | what eight test variants over Nash prove in game, and what they do not |
@@ -46,13 +49,16 @@ Every claim also names its **source** (which project produced it) and the **buil
 | `registry/character_atlas.json` | choosing a slot: size, arm angle, bones, face, clips, materials, voice and free memory of the 68 drivers that have a CharacterData file (`drivers.json` also lists 12 keys without one, e.g. koalakong, penta) |
 | `registry/audio_events.json` | the voice events of Liz's bank (41; other drivers differ, e.g. Ami 45) with slot counts and cooldowns |
 | `registry/ctr_driver_bones.json` | CTR skeleton: body, finger and face bone names, per-driver differences |
+| `registry/engine_findings.json` | every finding of the engine project, one per line: id, level, the SDK file for its topic, the claim. Search it before any reverse engineering |
 | `registry/engine_commands.json` | every command of the engine tool `ctrchar`, one line each |
 | `claims.json` | machine-readable claims |
 
 ## Search tips
 
 `grep -ri "<word>" knowledge/` works: every file is plain markdown/JSON. Useful words: `albedo`, `gloss`, `hka`, `cooldown`,
-`truncat`, `pristine`, `seat`, `finger`, `lid`, `ONAM`, `fnv1a`, `ordinal`, `recolour`, `Alt_0`.
+`truncat`, `squash`, `bolt`, `ducking`, `pristine`, `seat`, `finger`, `lid`, `ONAM`, `fnv1a`, `ordinal`, `recolour`, `Alt_0`.
+
+Exact fact about the engine: `grep -i "<word>" knowledge/registry/engine_findings.json | cut -c1-600` (one finding per line; the whole file is 200 KB, do not read it at once).
 
 ## What is NOT here (on purpose)
 

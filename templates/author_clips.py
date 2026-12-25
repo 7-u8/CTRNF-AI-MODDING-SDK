@@ -8,7 +8,7 @@ units (x forward, y left, z up). M comes in holding the native motion. skel give
 turn(M, f, bone, degrees xyz), which turns a bone and everything below it about its own joint in frame f.
 A character with its own proportions returns a completely new M (knowledge/lessons/own_proportions.md).
 Status: round trip checked offline by decoding. The method was seen in game with VOLTRIX (select screen).
-Time: about 2 minutes for a full driver. `level` in the report = the error bound that fitted, in degrees; the worst clip decides whether to quiet unused bones.
+Time: seconds with ctrchar configured (py tools/ctr.py init --ctrchar <exe>), about 2 minutes without. `level` in the report = the error bound that fitted, in degrees; the worst clip decides whether to quiet unused bones.
 """
 import argparse
 import importlib.util
@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from ctrsdk import hkmath  # noqa: E402
 from ctrsdk.skinmaker import hka_spline, ownrig, packkit, rigcheck  # noqa: E402
 from ctrskin import hkx  # noqa: E402
 from ctrskin.archives import GameIndex  # noqa: E402
@@ -57,10 +58,7 @@ def native_motion(anims, clip, skel, base=None):
         for n, s in zip(a['annot'], hkx.sample(a, f)):
             if n in skel.index:
                 L[skel.index[n]] = _trs(*s)
-        W = []
-        for l, p in zip(L, skel.parents):
-            W.append(W[p] @ l if p >= 0 else l)
-        out.append(W)
+        out.append(hkmath.worlds(L, skel.parents))
     return np.array(out) @ np.linalg.inv(skel.bind)
 
 
@@ -69,6 +67,7 @@ def main():
     ap.add_argument('driver'); ap.add_argument('out'); ap.add_argument('--clips', default='race_driver_'); ap.add_argument('--motion'); ap.add_argument('--pristine')
     ap.add_argument('--uniform', action='store_true', help='evenly spaced knots, the encoding of the characters already seen in game; coarser')
     a = ap.parse_args()
+    packkit.warn_installed(a.driver, a.pristine)
     if a.pristine:
         packkit.pristine(*a.pristine.split(','))
     ix = GameIndex(packkit.GAME, log=lambda *_: None); ix.open_nested(r'^archives/driver%s(_|\.pak$)' % re.escape(a.driver.lower()))
@@ -83,21 +82,28 @@ def main():
     if a.motion:
         spec = importlib.util.spec_from_file_location('motion', a.motion); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); move = mod.motion
     # additive clips hold changes, not poses, and a partial clip must keep its own list of bones: both need their own handling
-    clips, base = {}, None
+    clips, bases = {}, {}
+
+    def under(clip):
+        """locals of the clip a steering layer lies on, first frame: (native, yours)"""
+        k = 'race_driver_reverse_loop' if 'reverse' in clip and 'race_driver_reverse_loop' in anims.names else 'race_driver_idle'
+        if k not in bases:
+            N = native_motion(anims, k, skel); made = []
+            for m in (N, move(k, N.copy(), skel) if move else N):
+                w = m[0] @ skel.bind; made.append([w[i] if p < 0 else hkmath.local(w[p], w[i]) for i, p in enumerate(skel.parents)])
+            bases[k] = made
+        return bases[k]
+
     for clip in sorted(n for n in anims.names if re.search(a.clips, n) and 'additive' not in n):
-        if 'partial' in clip and base is None:
-            idle = anims.anim('race_driver_idle'); base = list(skel.rest)
-            for n, s in zip(idle['annot'], hkx.sample(idle, 0)):
-                if n in skel.index:
-                    base[skel.index[n]] = _trs(*s)
-        M = native_motion(anims, clip, skel, base if 'partial' in clip else None)
+        M = native_motion(anims, clip, skel, under(clip)[0] if 'partial' in clip else None)
         if move:
             M = move(clip, M, skel)
-        t, q, s = ownrig.carrier_locals(M, skel.bind, skel.parents)
-        have = set(anims.anim(clip)['annot']); clips[clip] = {b: (t[:, i], q[:, i], s[:, i]) for i, b in enumerate(skel.names) if b in have}
+        have = set(anims.anim(clip)['annot']); held = {i: under(clip)[1][i] for i, b in enumerate(skel.names) if b not in have} if 'partial' in clip else None
+        t, q, s = ownrig.carrier_locals(M, skel.bind, skel.parents, held=held); clips[clip] = {b: (t[:, i], q[:, i], s[:, i]) for i, b in enumerate(skel.names) if b in have}
     if not clips:
         raise SystemExit('no clip matches ' + a.clips)
-    new, steps = hka_spline.repack(raw, clips, first=('race_driver_idle',), workers=4, tolerance=not a.uniform)
+    enc = hka_spline.repack if a.uniform else hka_spline.encode
+    new, steps = enc(raw, clips, first=('race_driver_idle',), workers=4)
     report, made = {}, Anims(new)
     for clip, tracks in clips.items():
         r = hka_spline.compare(made, clip, tracks)

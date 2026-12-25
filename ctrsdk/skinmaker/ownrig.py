@@ -7,16 +7,23 @@ which clip plays when; posture, joints and proportions are the author's.
 Status: VOLTRIX seen in game on the select screen (races not reported); the limb helpers below come from KUROBOSHI (checked by decoding only)."""
 import numpy as np
 
+from ctrsdk import hkmath
 
-def carrier_locals(M, bind, parents, unit=39.3701):
+
+def carrier_locals(M, bind, parents, unit=39.3701, held=None):
     """M [frames, bones, 4, 4] motion of the character's bind, bind [bones, 4, 4] native bind worlds (model units), parents[i] = index or -1
-    -> (t [f, b, 3] in clip metres, q [f, b, 4] xyzw, s [f, b, 3]) = local tracks for hka_spline.repack"""
+    -> (t [f, b, 3] in clip metres, q [f, b, 4] xyzw, s [f, b, 3]) = local tracks for hka_spline.repack.
+    held {bone index: local 4x4}: bones a steering layer has no track for. The clip underneath moves them, so their children are measured from there;
+    without it a hand on the wheel is off by whatever that parent differs (KHEPRAX: 16 units in reverse_turn_partial, whose layer has no right clavicle)"""
     from scipy.spatial.transform import Rotation
     W = np.asarray(M, float) @ np.asarray(bind, float)
-    L = np.stack([W[:, i] if p is None or p < 0 else np.linalg.inv(W[:, p]) @ W[:, i] for i, p in enumerate(parents)], 1)
-    s = np.linalg.norm(L[..., :3, :3], axis=-2)
-    if (np.linalg.det(L[..., :3, :3]) <= 0).any():
+    if not (np.linalg.det(W[..., :3, :3]) > 0).all():
         raise ValueError('mirrored or collapsed bone: a clip cannot store it')
+    if held:
+        for i, p in enumerate(parents):                              # parents come before children
+            if i in held: W[:, i] = held[i] if p is None or p < 0 else hkmath.compose(W[:, p], held[i])
+    L = np.stack([W[:, i] if p is None or p < 0 else hkmath.local(W[:, p], W[:, i]) for i, p in enumerate(parents)], 1)
+    s = np.linalg.norm(L[..., :3, :3], axis=-2)
     q = Rotation.from_matrix((L[..., :3, :3] / s[..., None, :]).reshape(-1, 3, 3)).as_quat().reshape(*L.shape[:2], 4)
     return L[..., :3, 3] / unit, q, s
 

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" width="1000" height="520" role="img" aria-label="ctr-sim: one frame of the simulated world" font-family="Arial, Helvetica, sans-serif"><title>ctr-sim: one frame of the simulated world</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9fb0cc"/></marker></defs><rect width="1000" height="520" rx="16" fill="#0f1524"/>
+<text x="28" y="42" font-size="22" fill="#e8edf7" font-weight="700">ctr-sim: one frame of the simulated world</text>
+<text x="28" y="66" font-size="13.5" fill="#9fb0cc">Order as read in the engine. Runs on made-up assets only; it takes no character and draws no picture.</text>
+<rect x="30" y="112" width="170" height="84" rx="10" fill="#1b2438" stroke="#f8961e" stroke-width="1.6"/>
+<text x="115.0" y="150.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Kart values</text>
+<text x="115.0" y="170.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">speed, steering, ground</text>
+<path d="M200 154 L220 154" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="220" y="112" width="170" height="84" rx="10" fill="#1b2438" stroke="#f8961e" stroke-width="1.6"/>
+<text x="305.0" y="150.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Driver graph</text>
+<text x="305.0" y="170.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">states, cross-fades, layers</text>
+<path d="M390 154 L410 154" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="410" y="112" width="170" height="84" rx="10" fill="#1b2438" stroke="#f8961e" stroke-width="1.6"/>
+<text x="495.0" y="150.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Bones</text>
+<text x="495.0" y="170.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">clip decoding, composition</text>
+<path d="M580 154 L600 154" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="600" y="112" width="170" height="84" rx="10" fill="#1b2438" stroke="#f8961e" stroke-width="1.6"/>
+<text x="685.0" y="150.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Attachment</text>
+<text x="685.0" y="170.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">driver on the kart</text>
+<path d="M770 154 L790 154" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="790" y="112" width="170" height="84" rx="10" fill="#1b2438" stroke="#f8961e" stroke-width="1.6"/>
+<text x="875.0" y="150.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Hide box</text>
+<text x="875.0" y="170.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">worked out from the bones</text>
+<rect x="30" y="256" width="170" height="84" rx="10" fill="#1b2438" stroke="#f8961e" stroke-width="1.6"/>
+<text x="115.0" y="294.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Memory</text>
+<text x="115.0" y="314.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">load, share, release</text>
+<path d="M220 298 L200 298" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="220" y="256" width="170" height="84" rx="10" fill="#1b2438" stroke="#f8961e" stroke-width="1.6"/>
+<text x="305.0" y="294.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Outfit change</text>
+<text x="305.0" y="314.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">files come and go</text>
+<path d="M410 298 L390 298" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="410" y="256" width="170" height="84" rx="10" fill="#1b2438" stroke="#f8961e" stroke-width="1.6"/>
+<text x="495.0" y="294.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Materials, order</text>
+<text x="495.0" y="314.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">moving textures, sorting</text>
+<path d="M600 298 L580 298" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="600" y="256" width="170" height="84" rx="10" fill="#1b2438" stroke="#f8961e" stroke-width="1.6"/>
+<text x="685.0" y="294.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Effects, half 2</text>
+<text x="685.0" y="314.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">particles on final bones</text>
+<path d="M790 298 L770 298" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="790" y="256" width="170" height="84" rx="10" fill="#1b2438" stroke="#f8961e" stroke-width="1.6"/>
+<text x="875.0" y="294.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Effects, half 1; events</text>
+<text x="875.0" y="314.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">start effects and sounds</text>
+<path d="M875 196 L875 256" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="20" y="82" width="960" height="126" rx="14" fill="none" stroke="#4cc9f0" stroke-width="1.4" opacity=".75"/>
+<text x="34" y="104" font-size="13" fill="#4cc9f0" font-weight="700"></text>
+<text x="500" y="230" font-size="13" fill="#4cc9f0" text-anchor="middle">Blue frame: the joined result equals the game&#x27;s own functions run one after another (450 frames, made-up assets)</text>
+<text x="30" y="384" font-size="13.5" fill="#e8edf7">Compared one by one with the game&#x27;s functions, not in the joined run: graph rules, events, particles, sounds, memory.</text>
+<text x="30" y="410" font-size="13" fill="#9fb0cc">Assumed, and written into every output: bolt speed from the frame before; a stopped clip resets its events; when an event&#x27;s effect</text>
+<text x="30" y="429" font-size="13" fill="#9fb0cc">first moves; the picture test of the hide box; sound distance; one memory pool for kart and driver; one material clock.</text>
+<text x="30" y="466" font-size="13.5" fill="#90be6d">Use it to ask &quot;what else changes when I change this?&quot; It is not a preview of a mod and no proof of what the game shows.</text>
+</svg>

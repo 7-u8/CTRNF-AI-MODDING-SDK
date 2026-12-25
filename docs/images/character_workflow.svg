@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" width="1000" height="400" role="img" aria-label="From an idea to a character in the game" font-family="Arial, Helvetica, sans-serif"><title>From an idea to a character in the game</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9fb0cc"/></marker></defs><rect width="1000" height="400" rx="16" fill="#0f1524"/>
+<text x="28" y="42" font-size="22" fill="#e8edf7" font-weight="700">From an idea to a character in the game</text>
+<text x="28" y="66" font-size="13.5" fill="#9fb0cc">The default method: your body and your motion, carried by the bones of an existing driver. Every step has a pass mark in workflows/own_character.md.</text>
+<rect x="30" y="100" width="170" height="80" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="115.0" y="136.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">1  Slot</text>
+<text x="115.0" y="156.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">compare 68 drivers</text>
+<path d="M200 140 L220 140" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="220" y="100" width="170" height="80" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="305.0" y="136.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">2  Design</text>
+<text x="305.0" y="156.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">picture for the user</text>
+<path d="M390 140 L410 140" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="410" y="100" width="170" height="80" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="495.0" y="136.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">3  Parts</text>
+<text x="495.0" y="156.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">pick carrier bones</text>
+<path d="M580 140 L600 140" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="600" y="100" width="170" height="80" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="685.0" y="136.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">4  Models</text>
+<text x="685.0" y="156.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">5 detail levels</text>
+<path d="M770 140 L790 140" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="790" y="100" width="170" height="80" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="875.0" y="136.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">5  Look</text>
+<text x="875.0" y="156.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">maps, materials, glow</text>
+<rect x="30" y="240" width="170" height="80" rx="10" fill="#1b2438" stroke="#90be6d" stroke-width="1.6"/>
+<text x="115.0" y="276.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">10  Watch</text>
+<text x="115.0" y="296.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">select, race, podium</text>
+<rect x="220" y="240" width="170" height="80" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="305.0" y="276.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">9  Install</text>
+<text x="305.0" y="296.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">backup, conflict check</text>
+<path d="M220 280 L200 280" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="410" y="240" width="170" height="80" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="495.0" y="276.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">8  Offline gate</text>
+<text x="495.0" y="296.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">9 checks and renders</text>
+<path d="M410 280 L390 280" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="600" y="240" width="170" height="80" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="685.0" y="276.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">7  Sound, names</text>
+<text x="685.0" y="296.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">voices, icons, text</text>
+<path d="M600 280 L580 280" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="790" y="240" width="170" height="80" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="875.0" y="276.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">6  Motion</text>
+<text x="875.0" y="296.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">clips at native size</text>
+<path d="M790 280 L770 280" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M875 180 L875 240" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M115 320 L115 352 L685 352 L685 320" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)" stroke-dasharray="5 5"/>
+<text x="400" y="378" font-size="13" fill="#9fb0cc" text-anchor="middle">something looks wrong: fix the cause in its own step, then build again</text>
+</svg>

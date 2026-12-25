@@ -1,15 +1,15 @@
 # Face channels, clip encoding and the lab: defects found and the reusable fixes
 
-Found while carrying a PMX's morphs onto a cartoon donor (USA 1.21). Status per line: [offline] = decoded / measured offline,
-[game] = seen in game. Nothing here is seen in game yet unless marked.
+Found while carrying a PMX's morphs onto a cartoon donor (USA 1.21). Status tags as in `knowledge/README.md`;
+nothing here is seen in game yet.
 
 ## Defects found (shared tools)
 
 | Tool | Defect | Effect | Fix |
 |---|---|---|---|
-| `facerig.Rig.close()` | normalises the blink by the idle MIN of -z of the lid joints | donors whose lids ROTATE (lid joints barely travel) get an activation stuck at the clip limit [offline] | measure the blink as the lid joint's rotation about its main axis (`face_channels.activations`) |
-| `facerig` method itself | nnls of a human face onto the donor's own face joints | 99-203% median error vs the morph when the donor blinks with big lids round a big eyeball and pops / squashes its eyes (spinout, collision, podium) [offline] | `face_channels`: one joint per morph half, driven by the donor's acting |
-| `hka_spline.clip_layout` | one-block clips only | podium clips (>256 frames, 2 blocks) could not be rewritten [offline] | blocks handled one by one, block offsets rewritten |
+| `facerig.Rig.close()` | normalises the blink by the idle MIN of -z of the lid joints | donors whose lids ROTATE (lid joints barely travel) get an activation stuck at the clip limit [file] | measure the blink as the lid joint's rotation about its main axis (`face_channels.activations`) |
+| `facerig` method itself | nnls of a human face onto the donor's own face joints | 99-203% median error vs the morph when the donor blinks with big lids round a big eyeball and pops / squashes its eyes (spinout, collision, podium) [file] | `face_channels`: one joint per morph half, driven by the donor's acting |
+| `hka_spline.clip_layout` | one-block clips only | podium clips (>256 frames, 2 blocks) could not be rewritten [file] | blocks handled one by one, block offsets rewritten |
 | `hka_spline` encoder | uniform knot step only, 16-bit vectors only | face curves (flat with short blinks) cost ~3x what they need | `adaptive_fit` (knots where the curve needs them; knot rule and quaternion sign fixed in 1.5.0, see `formats.md`), 8-bit vectors, static rotations (flags 0x0F) |
 | `hka_spline._basis` | basis built with the per-point Python evaluator | adaptive fitting took minutes per clip | `scipy BSpline.design_matrix`; self-test checks it equals the game reader's evaluator |
 | charlab `extract_reference.candidate` | animated the candidate with the donor's PRISTINE .hka even when the package ships its own | gesture removals / face / root scale never showed in the lab | the package's own .hka (direct entry or inside a packaged pak) is used when present |
@@ -20,7 +20,7 @@ Found while carrying a PMX's morphs onto a cartoon donor (USA 1.21). Status per 
 
 - A morph half (side) -> one joint: `X v = c + t + R Rg diag(1+s) Rg^T (v - c)`, per-vertex weight in [0,1]. Rg = the joint's bind rotation,
   so the clip track is an exact translation / rotation / scale with the donor's native inverse bind (no inverse-bind edits).
-- Typical fit errors on a PMX face [offline]: blink 15%, smile per side 10%, brow up 7-8%, brow down 15%, brow sad 19%, mouth open 23%;
+- Typical fit errors on a PMX face [file]: blink 15%, smile per side 10%, brow up 7-8%, brow down 15%, brow sad 19%, mouth open 23%;
   mouth U (pucker) 46%: not worth a joint. Rotation only pays on brow down / sad; elsewhere keep it static (bytes).
 - Scale must stay above -0.8: a fit that squashes through zero is a mirrored joint (no valid rotation; the encoder rejects it).
 - Joints: only ones no mesh of the driver skins (all outfits share the .hka: scan every outfit's LODs), children of rigid head joints,
@@ -28,7 +28,7 @@ Found while carrying a PMX's morphs onto a cartoon donor (USA 1.21). Status per 
 - Additive clips (`*_additive`): the channel joints get the identity delta of a never-animated joint, not a pose.
 - Bytes: the channels must fit the clip's existing data array. Free the native tracks of every joint no mesh uses (make them static).
 
-## Translation-bone bake (Rudeus over Small Norm, PMX morphs) [offline]
+## Translation-bone bake (Rudeus over Small Norm, PMX morphs) [file]
 
 An alternative to one-joint-per-morph-half when the donor has many spare face joints: bake all morphs onto K translation-only bones.
 - Fit: SSDR alternation — per-vertex weights by nnls (<=3 face bones + head, or 4 face bones summing to 1), per-bone per-channel

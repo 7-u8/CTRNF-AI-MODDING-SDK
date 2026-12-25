@@ -1,3 +1,5 @@
+> Later results replaced parts of this report: depth of transparent parts is known (they write it), clip encoder and claims were extended. Current state: `knowledge/engine.md` and `CHANGELOG.md`.
+
 # Audit of 1.9.0 (2026-12-22)
 
 Scope: both projects, this SDK and the engine project `ctrchar`. Offline only: the game was not modified, installed into or started, nothing was published.

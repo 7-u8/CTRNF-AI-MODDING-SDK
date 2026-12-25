@@ -434,6 +434,31 @@ def repack(hka, clips, last=(), first=(), workers=1, tolerance=False):
     return bytes(res), {k: LV[lv[k]] for k in keys}
 
 
+def encode(hka, clips, last=(), first=(), workers=4):
+    """repack() through the engine project's `ctrchar anim encode` when it is configured (py tools/ctr.py init --ctrchar <exe>), else repack(tolerance=True)
+    -> (bytes, {clip: error bound used, degrees}). Rust also uses the straight splines and edge knots native files are full of: worst rotation error on
+    three drivers .6 / .7 / .1 degrees against 132 / 155 / 27. Offline-verified; how the game plays such a file is not reported yet."""
+    import json, subprocess, tempfile
+    from pathlib import Path
+    from ctrsdk import config
+    exe = config.load().get('ctrchar')
+    if not exe: return repack(hka, clips, last, first, workers, tolerance=True)
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d); (d / 'native.hka').write_bytes(hka); A = Anims(hka); data = []
+        for k, tr in clips.items():
+            names, n = A.anim(k)['annot'], A.anim(k)['nframes']
+            if any(len(x) != n for v in tr.values() for x in v): raise ValueError('%s: every curve needs %d frames' % (k, n))
+            data.append(dict(clip=k, frames=n, tracks={b if isinstance(b, str) else names[b]: dict(zip('tqs', (np.asarray(x, float).tolist() for x in v))) for b, v in tr.items()}))
+        (d / 'clips.json').write_text(json.dumps(data))
+        cmd = [exe, 'anim', 'encode', str(d / 'native.hka'), str(d / 'clips.json'), str(d / 'out.hka'), '--threads', str(workers)]
+        for flag, v in (('--last', last), ('--first', first)): cmd += [flag, ','.join(v)] if v else []
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8')
+        if r.returncode: raise ValueError('ctrchar anim encode: ' + (r.stderr or r.stdout).strip()[-600:])
+        out = (d / 'out.hka').read_bytes()
+    assert len(out) == len(hka)
+    return out, {c['clip']: c['level'] for c in json.loads(r.stdout)['clips']}
+
+
 def compare(hka, name, tracks):
     """decode one clip as the game does and measure it against the curves given to repack(): worst rotation (degrees), position (metres),
     scale, each with (bone, frame). hka: file bytes, or Anims(bytes) to check many clips without parsing again. Also `ends`, the largest

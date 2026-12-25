@@ -58,16 +58,32 @@ def test_arc_and_limb():
     assert ownrig.limit_step(2., 1.) == 1.35
 
 
+def test_a_parents_scale_does_not_stretch_the_childs_offset():
+    from ctrsdk import hkmath
+    P = np.diag([.6, .6, .6, 1.]); P[:3, 3] = [5, 0, 0]; L = np.eye(4); L[:3, 3] = [0, 0, 10]
+    W = hkmath.compose(P, L)                                                      # engine 0x5c74e0; a matrix product would give z = 6
+    assert np.allclose(W[:3, 3], [5, 0, 10]) and np.allclose(W[:3, :3], np.eye(3) * .6) and np.allclose(hkmath.local(P, W), L)
+
+
 def test_carrier_locals_give_the_motion_back():
     from scipy.spatial.transform import Rotation
+    from ctrsdk import hkmath
     r = np.random.default_rng(3); par = [-1, 0, 1]
     bind = np.tile(np.eye(4), (3, 1, 1)); bind[:, :3, 3] = r.normal(size=(3, 3)) * 10
     M = np.tile(np.eye(4), (5, 3, 1, 1)); M[..., :3, :3] = Rotation.random(15, random_state=1).as_matrix().reshape(5, 3, 3, 3) * 1.2; M[..., :3, 3] = r.normal(size=(5, 3, 3))
     t, q, s = ownrig.carrier_locals(M, bind, par); W = {}
     for i, p in enumerate(par):
         L = np.tile(np.eye(4), (5, 1, 1)); L[:, :3, :3] = Rotation.from_quat(q[:, i]).as_matrix() * s[:, i, None]; L[:, :3, 3] = t[:, i] * 39.3701
-        W[i] = L if p < 0 else W[p] @ L
+        W[i] = L if p < 0 else hkmath.compose(W[p], L)
         assert np.allclose(W[i] @ np.linalg.inv(bind[i]), M[:, i])
+
+
+def test_steering_layer_measures_from_the_clip_below():
+    from scipy.spatial.transform import Rotation
+    par = [-1, 0, 1]; bind = np.tile(np.eye(4), (3, 1, 1)); bind[:, 0, 3] = [0, 4, 9]; M = np.tile(np.eye(4), (2, 3, 1, 1)); M[:, 2, 1, 3] = 3
+    below = np.eye(4); below[:3, :3] = Rotation.from_euler('z', 25, degrees=True).as_matrix(); below[:3, 3] = [4, 1, 0]      # bone 1 has no track in the layer
+    t, q, s = ownrig.carrier_locals(M, bind, par, held={1: below}); L = np.eye(4); L[:3, :3] = Rotation.from_quat(q[0, 2]).as_matrix(); L[:3, 3] = t[0, 2] * 39.3701
+    assert np.allclose(below @ L, M[0, 2] @ bind[2])
 
 
 def test_flips_and_fold():

@@ -23,6 +23,7 @@
 | `vehicle/native_kart.py`, `vehicle/kart_motion.py`, `vehicle/driver_envelope.py`, `vehicle/locate.py` | + Skin Maker, game | native kart reference; usage in each file's head, order in skill `ctr-vehicle-master` |
 | `vehicle/source_audit.py`, `vehicle/inspect_external.py`, `vehicle/fit_study.py` | Python | external car: protected or broken?, inventory, scale study |
 | `vehicle/build_vehicle.py`, `vehicle/validate_build.py`, `vehicle/lab.py` | + Skin Maker, Blender | build, independent check, renders |
+| `engine_sync.py` | engine folder | `<engine folder> [--ctrchar <exe>]`: writes `knowledge/registry/engine_findings.json` and `engine_commands.json` again after the engine project changed |
 
 Templates: `templates/build_character.py` (models, textures, icons, voices and `--extra` files into one zip), `templates/author_clips.py` (your motion into a .hka of the native size).
 Engine tool `ctrchar` (separate Rust project, optional): one line per command in `knowledge/registry/engine_commands.json`; which task needs which: `skills/README.md`.

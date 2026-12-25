@@ -29,7 +29,10 @@ py tools/ctr.py --json identify                      # expect title id, 01.21, c
 py -m pytest -q tests                                  # offline tests, no game needed (unittest skips two of the files)
 ```
 `init` writes `config/local.json` (never share it). Environment variables override it: `CTRSDK_GAME`, `CTRSDK_BACKUPS`,
-`CTRSDK_WORK`, `CTRSDK_SKINMAKER`, `CTRSDK_BLENDER`, `CTRSDK_FFMPEG`.
+`CTRSDK_WORK`, `CTRSDK_SKINMAKER`, `CTRSDK_BLENDER`, `CTRSDK_FFMPEG`, `CTRSDK_CTRCHAR`.
+
+The engine tool `ctrchar` is a separate project, optional and not published. Whoever has it adds `--ctrchar "<ctrchar.exe>"` to `init`: clip encoding gets faster and more exact, and the
+checks and previews named in the skills work. What it found out is in `knowledge/engine.md` either way.
 
 Backups of every install go to `work/backups/<install name>` unless you pass `--backups`. Keep that folder.
 

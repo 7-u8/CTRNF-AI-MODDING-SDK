@@ -5,8 +5,9 @@ textures, voices. This folder is the toolkit and the knowledge. You have no othe
 
 ## Start of every session
 1. `py tools/ctr.py --json doctor` — if `game_dir` is missing, run the `ctr-environment-setup` skill (ask the user for the game folder).
-2. For a full character read ONLY `skills/ctr-character-master/SKILL.md` (it loads the rest on demand; method in `knowledge/codex_methodology.md`; `py tools/charlab.py status`). Otherwise read `skills/ctr-core-knowledge/SKILL.md`, then the skill(s) for the request (`skills/README.md`: table task -> skill -> tool).
+2. New character with its own body (default): `skills/ctr-own-character/SKILL.md`. A finished model fitted onto a similar driver: `skills/ctr-character-master/SKILL.md` (it loads the rest on demand; method in `knowledge/codex_methodology.md`; `py tools/charlab.py status`). Otherwise read `skills/ctr-core-knowledge/SKILL.md`, then the skill(s) for the request (`skills/README.md`: table task -> skill -> tool).
 3. For model work read `knowledge/character_rules.md` and `knowledge/lessons/own_proportions.md` before building.
+4. A question about how the game behaves: `knowledge/engine.md`, then grep `knowledge/registry/engine_findings.json`. Do not repeat reverse engineering that is answered there.
 
 ## Hard rules
 - Never write paks while the game runs; ask the user to close it. Never kill or restart their game yourself.
@@ -21,7 +22,7 @@ textures, voices. This folder is the toolkit and the knowledge. You have no othe
 - Commands: always `--json`; run long steps (donor analysis ~1 min, hka scale ~4 min, Blender) in the background.
 
 ## Reporting
-State for each result whether it was checked **offline** (files, validation, renders) or **seen in game**. A valid zip is not a
+State for each result whether it was checked **offline** (files, validation, renders, or the game's own function run beside ours) or **seen in game**. A valid zip is not a
 working mod, and a good render is not a good look in game. After an install, ask the user to look at: select screen, a race (seat, hands, size vs kart, turns), podium, voices,
 other outfits of that driver.
 

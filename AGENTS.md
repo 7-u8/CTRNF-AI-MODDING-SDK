@@ -5,7 +5,8 @@ The full instructions are in `CLAUDE.md` (they apply to every agent). Summary:
 - Goal: CTR Nitro-Fueled 1.21 character/skin/texture/voice mods built from the user's own game files and assets.
 - Entry: `py tools/ctr.py --json doctor`, then `skills/README.md` (table: task -> skill -> tool) -> the matching `skills/<name>/SKILL.md` (plain markdown;
   frontmatter `name` / `description` for skill-aware agents).
-- Knowledge: `knowledge/README.md` (status tags: game / code / file / exp / assume / no), `knowledge/claims.json` (machine readable).
+- Knowledge: `knowledge/README.md` (status tags: game / exec / code / file / exp / assume / no), `knowledge/claims.json` (machine readable),
+  `knowledge/engine.md` (how the game behaves, limits, open questions). Search `knowledge/registry/engine_findings.json` before any reverse engineering.
 - Workflows: `workflows/own_character.md` (default), `workflows/full_character.md`, `workflows/single_skin.md`.
 - Every tool prints JSON with `--json`; schemas in `schemas/`.
 - Safety: no pak writes while the game runs; installs only through `tools/ctr.py install --name` (named backups); never old `.bin`

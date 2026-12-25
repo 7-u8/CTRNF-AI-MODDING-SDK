@@ -23,6 +23,8 @@
 | check before installing | ctr-visual-qa | `ctrchar atlas validate mod.zip` |
 | install, undo | ctr-install-restore | `py tools/ctr.py --json install mod.zip --name <name> --dry-run` |
 | something looks wrong | ctr-troubleshooting | `knowledge/troubleshooting.md` |
+| how does the game behave, is this known | ctr-character-engine | `grep -i "<word>" knowledge/registry/engine_findings.json` |
+| see pose and materials without the game | ctr-visual-qa | `ctrchar view <KEY> out.png mod=mod.zip` |
 | a field or file nobody documented | ctr-character-engine | `ctrchar runtime schema <Class>` |
 
 ## All skills

@@ -122,9 +122,13 @@ class Lab:
                     links.new(node.outputs['Alpha'], bsdf.inputs['Alpha'])
             if slot == 'NormalMap':
                 normal = nodes.new('ShaderNodeNormalMap')
-                normal.location, normal.label = (-350, -240), 'Native NormalMap · tangent convention uncalibrated'
+                normal.location, normal.label = (-350, -240), 'Native NormalMap (R and G swapped: native red points up, green along +U)'
                 normal.inputs['Strength'].default_value = .65
-                links.new(node.outputs['Color'], normal.inputs['Color'])
+                split, join = nodes.new('ShaderNodeSeparateColor'), nodes.new('ShaderNodeCombineColor')
+                links.new(node.outputs['Color'], split.inputs[0])
+                for a, b in ((0, 1), (1, 0), (2, 2)):
+                    links.new(split.outputs[a], join.inputs[b])
+                links.new(join.outputs[0], normal.inputs['Color'])
                 links.new(normal.outputs[0], bsdf.inputs['Normal'])
             if slot in ('Composite3HalfRes', 'Composite2_GBHalfRes'):
                 rgb = nodes.new('ShaderNodeSeparateColor')

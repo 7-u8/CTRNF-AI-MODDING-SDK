@@ -93,3 +93,60 @@ class TestRigCheck(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_a_build_names_the_installed_mods_it_would_read(tmp_path, monkeypatch, capsys):
+    import json
+    from ctrsdk.skinmaker import packkit
+    for n, k in (('gun', 'update2.pak|anims/Drivers/DriverZam.hka'), ('other', 'update2.pak|archives/DriverZamX_skins.pak')):
+        (tmp_path / n).mkdir(); (tmp_path / n / 'manifest.json').write_text(json.dumps({'entries': {k: {}}}))
+    monkeypatch.setitem(packkit._CFG, 'backups_dir', str(tmp_path))
+    assert packkit.warn_installed('zam') == ['gun'] and '--pristine gun' in capsys.readouterr().err
+    assert packkit.warn_installed('zam', 'gun') == []
+
+
+def test_tangents_are_stored_encoded():
+    """one flat triangle, U along x: stored x = sign * (.01 + .99 * (Tx + 1) / 2), sign -1 for a positive UV area"""
+    import numpy as np
+    from ctrsdk.skinmaker.native_tangents import atlas_tangents
+    p = np.array([[0., 0, 0], [1, 0, 0], [0, 1, 0]]); n = np.array([[0., 0, 1]] * 3); f = np.array([[0, 1, 2]])
+    uv = np.array([[0., 0], [1, 0], [0, 1]])
+    np.testing.assert_allclose(atlas_tangents(p, n, uv, f), [[-1, 0, 0]] * 3, atol=1e-9)
+    np.testing.assert_allclose(atlas_tangents(p, n, uv * [1, -1], f), [[1, 0, 0]] * 3, atol=1e-9)
+    np.testing.assert_allclose(atlas_tangents(p, n, uv * [-1, 1], f), [[.01, 0, 0]] * 3, atol=1e-9)
+
+
+def test_skin_box_holds_a_bigger_body():
+    """the engine hides a driver by this box: never smaller than the donor's, else the native rule (box of the vertices doubled)"""
+    from ctrsdk.skinmaker.kit import skin_box
+    lo, hi = skin_box((-50, -10, -10), (50, 10, 10), np.array([[-10., -20, 0], [10, 20, 100]]))
+    np.testing.assert_allclose([lo, hi], [[-50, -40, -50], [50, 40, 150]])
+
+
+def test_both_writers_store_a_box_that_holds_the_body():
+    """one vertex far above a native model: whichever writer builds it, the box in the file must hold it"""
+    import struct
+    import pytest
+    from ctrsdk import config
+    archives = Path(config.load().get('game_dir') or '.', 'archives')
+    if not config.skinmaker_path(config.load()) or not archives.is_dir():
+        pytest.skip('needs Skin Maker and the game')
+    config.use_skinmaker()
+    from ctrskin import model as M
+    from ctrskin.archives import GameIndex
+    from ctrsdk.skinmaker import donor, drawpack, kit, packkit
+    ix = GameIndex(str(archives), log=lambda *_: None)
+    raw = ix.find(sorted(min(donor.lod_groups(ix, 'crash').values()))[-1])[0].read()   # the smallest detail level
+    ix.close()
+    m = M.Model(raw); d = max(m.draws, key=lambda d: d['nv']); n = len(d['triangles'])
+    P = np.array(d['positions'], float); P[0] = [0, 0, 400]
+    mesh = dict(P=P, N=np.array(d['normals'], float), UV=np.array(d['uvs'], float), T=np.array(d['triangles']), M=np.zeros(n, int), G=np.zeros(n, int),
+                W=[{k if isinstance(k, str) else m.bones[k]['name']: v for k, v in s.items()} for s in d['skin']])
+    for build in (kit.build_lod, drawpack.build_lod_islands):
+        out = M.Model(build(raw, mesh, [d['material']], m.bones, packkit.PROTECT)[0])
+        q = np.concatenate([np.array(x['positions']) for x in out.draws])
+        assert q[:, 2].max() > 399
+        for o in out.z.objects:
+            if o['type'] == 'CGraphicsSkinInfo':
+                box = np.array(struct.unpack_from('<6f', out.data if hasattr(out, 'data') else out.z.data, out.z.absolute(o['offset']) + 72))
+                assert (q >= box[:3] - 1e-3).all() and (q <= box[3:] + 1e-3).all(), build.__name__

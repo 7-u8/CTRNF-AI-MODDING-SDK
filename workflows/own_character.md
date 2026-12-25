@@ -28,20 +28,23 @@ Write the needs into a plan and test every slot: `ctrchar atlas recommend plan.j
 - Reduce two-sided sheets once and mirror the result, or front and back drift apart.
 
 ## 5. Look (skills `ctr-textures-and-materials`, `ctr-effects-and-transparency`)
-Colour map through `packkit.to_srgb8`; composite G 10 to 26 for skin and cloth, 60 to 200 with B 255 for metal; glow through `material.set_emissive`; turn off
+Colour map through `packkit.to_srgb8(img, light=7.65)` (without `light` dark colours turn black; check with `ctrchar render screen`); call `native_tangents.install_writer()` before building models with normal maps; composite G 10 to 26 for skin and cloth, 60 to 200 with B 255 for metal; glow through `material.set_emissive`; turn off
 `iridescentEnabled`, `parallaxMapping`, `useVertAlphaAsHeight` of the host. Bake occlusion into the colour map: the game's ambient light is flat.
 
 ## 6. Motion (skill `ctr-animation`)
 ```
 py templates/author_clips.py <key> <work>/test.hka                       # native motion back in: shows the encoder's own error
 py templates/author_clips.py <key> <work>/char.hka --clips "race_" --motion <work>/motion.py
+ctrchar anim check <work>/char.hka <native locator>                      # loops, hand-overs, stiffness, hands, wrong scale rule
 ctrchar anim quality <work>/char.hka <native locator> --rows             # jumps, drift, dead bones
 ctrchar anim hands <work>/char.hka <kart .hka locator>                   # hands against the wheel while steering
+ctrchar anim simulate <work>/char.hka <work>/script.json <work>/states.json --pose   # states, cross-fades and mixed poses over a scripted race
 ```
-Report: `level` is the error bound in degrees that still fits the native size. Tried on two drivers: Komodo Joe 0.05, Tawna (busy face and hair) 0.75 to 3. A clip far
+Give `--pristine <install>` when a mod sits on this driver (the script names it). Report: `level` is the error bound in degrees that still fits the native size: 0.05 on most drivers with
+`ctrchar` configured; without it Tawna (busy face and hair) needed 0.75 to 3. A clip far
 above its level holds a bone that turns over within a frame: look at `flips`.
 
-Every clip of the driver needs your motion, `race_driver_turn_partial` and `race_driver_reverse_turn_partial` included. The two `_additive` clips stay native unless your head hangs on another bone.
+Every clip of the driver needs your motion, `race_driver_turn_partial` and `race_driver_reverse_turn_partial` included. Keep flashes and hidden jumps out of the first and last four frames, end one-shots on the phase where loops begin, and give `carrier_locals` the `held` bones of a steering layer (`knowledge/lessons/khepra.md`). The two `_additive` clips stay native unless your head hangs on another bone.
 
 ## 7. Voice, names, pictures
 Skills `ctr-voice-replacement` and `ctr-names-and-icons`.
@@ -55,14 +58,18 @@ py templates/build_character.py --driver <key> --lod f0.npz f1.npz f2.npz f3.npz
 Keep everything in one zip: two zips that touch the same nested pak conflict.
 
 ## 9. Offline gate (all must hold)
+Render models, textures and clips decoded from the finished zip, not from your work files.
+
 | Check | Command | Pass |
 |---|---|---|
 | zip and hashes | `C mod-validate <zip>` | `ok`, 0 conflicts |
 | whole mod | `ctrchar atlas validate <zip>` | no error; read every warning |
+| models | `ctrchar geom model <lod.igz>` on every LOD | `vertices_outside_skin_box` 0, no bone missing in the rig |
 | materials | `ctrchar render check <file>` | 0 errors |
 | memory | `ctrchar atlas budget <KEY>` + size change | free bytes left on the heaviest skin |
+| motion | `ctrchar anim check <made> <native>` | no error; every warning explained |
 | clips | report of `author_clips.py` | race clips about 1 degree on visible bones, podium clips 3; no flip you cannot explain |
-| pose | render idle, full steer left and right, land, spin-out, podium from the race camera (behind, above) | hands on the wheel, no part through the kart, head level like natives |
+| pose | `ctrchar view <KEY> <out.png> mod=<zip>` or your own renderer: idle, full steer left and right, land, spin-out, podium from the race camera (behind, above) | hands on the wheel, no part through the kart, head level like natives |
 | taste | the same frames beside a native driver | you would keep it. Then show the user before installing |
 
 ## 10. Install and learn

@@ -10,6 +10,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from ctrsdk import hkmath  # noqa: E402
 from PIL import Image
 
 
@@ -187,10 +190,7 @@ class Reference:
                 for track in tracks:
                     source_frame = min(1., f / max(1, round(first['duration'] * 30))) * (track['nframes'] - 1)
                     set_tracks(local, idx, track, source_frame)
-                world = local.copy()
-                for i, p in enumerate(sk['parents']):
-                    if p >= 0:
-                        world[i] = world[p] @ local[i]
+                world = hkmath.worlds(local, sk['parents'])
                 for i, name in enumerate(names):
                     parent = parents[i]
                     if name in idx:

@@ -10,6 +10,7 @@ import re
 import numpy as np
 from scipy.spatial.transform import Rotation as Rot
 
+from ctrsdk import hkmath
 from ctrsdk.skinmaker import hka_spline as hs
 
 U = 39.3701
@@ -37,7 +38,7 @@ class Pose:
     def fk(self):
         self.W = {}
         for b, p in zip(self.sk['bones'], self.sk['parents']):
-            self.W[b] = (self.W[self.sk['bones'][p]] if p >= 0 else np.eye(4)) @ _m(*self.loc[b])
+            self.W[b] = hkmath.compose(self.W[self.sk['bones'][p]], _m(*self.loc[b])) if p >= 0 else _m(*self.loc[b])
 
     def parent(self, b):
         p = self.sk['parents'][self.sk['bones'].index(b)]

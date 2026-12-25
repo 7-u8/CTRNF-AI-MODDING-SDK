@@ -36,7 +36,7 @@ Reproduce V3.0.1: `py tools/charlab.py build work/charlab/heimerdinger_repro` (H
    `Bone_C_headBtm` is a **jaw** in Baby Crash (moves ~10) → the face rests on `Bone_Head`. No mouth/jaw rig: mouth articulation and lip-sync stay open.
    Normals of lid points are pushed out of the eyeball (`lid_normals`).
 7. **Shading** [code][data]. Normals: inverse-transpose of the blended affine (`kit.affine_skin_normals`) incl. limbs/fingers. Colour: `to_srgb8`
-   (game shows albedo ≈ 1−exp(−2.7a)); composite const `(0,14,0,255)` low gloss (`HGLOSS`); normal map flat `(128,128,255,255)`; mean decoded albedo 51.28/255 in all 4 colour maps.
+   (1−exp(−2.7a) is a fit to captures that this function inverts; the shader's own curve: `character_rules.md` §7); composite const `(0,14,0,255)` low gloss (`HGLOSS`); normal map flat `(128,128,255,255)`; mean decoded albedo 51.28/255 in all 4 colour maps.
 8. **LODs / budgets** [code][repro]. 5 donor LODs: 0–2 full mesh (8577/8471 verts), 3–4 `ctrskin.simplify` with importance head×6, fingers×3, lids frozen;
    missing bones go to the parent chain; **every LOD must be ≤ native bytes** (build aborts otherwise).
 9. **Icons / voices** [code]. Select icon slot 34 + HUD portrait + minimap for all outfit suffixes; voice plan (`examples/heimerdinger/voice_plan.json`):
@@ -52,7 +52,7 @@ Reproduce V3.0.1: `py tools/charlab.py build work/charlab/heimerdinger_repro` (H
 | Texture sRGB fix, per-copy encoding, affine normals | yes | V1→V2 black→visible is **seen in game** |
 | Hair/ear share retune (V3), LOD budgets 5800/3500 (V3.0.1) | yes | small deltas; approval is of the final V3.0.1 only |
 | Spring–damper bake (`native/secondary_motion.py`; hair 3.1 Hz ζ.64, ears 3.8 Hz ζ.72, muzzle 5 Hz, torso 2 Hz; peaks 13°/18°/6°/6°) | **no** | Blender-only experiment; no HKA writer in this pipeline; game motion comes from native clips through skin weights (a later project baked per-strand simulation into a rebuilt .hka: `lessons/rudeus_over_smallnorm.md`) |
-| `secmotion.py` survey (Havok classes, 39/501 anim paths with rigid-body controller; exe names jiggle/cloth) | no | disproved "archive-only proves no secondary motion"; runtime physics for outfits **unverified** |
+| `secmotion.py` survey (Havok classes, 39/501 anim paths with rigid-body controller; exe names jiggle/cloth) | no | disproved "archive-only proves no secondary motion"; answered later by the engine project: no driver file holds jiggle, cloth or look-at (`lessons/babycrash_host_and_physics.md`) |
 | Collision-clip long neck | no | native has it too (head 23.8 from neck vs 5.4 idle); shared with GP6, per-outfit fix open |
 | Mouth articulation / lip sync | no | source has no jaw rig |
 

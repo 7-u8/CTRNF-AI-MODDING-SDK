@@ -37,7 +37,7 @@ was written.**
 ## Hair
 - PMX rigid bodies/joints of this model: joint limits and springs all 0, damping ~1 -> the artist physics is unusable; own simulation.
 - Artist hair weights stretched at strand roots and had stray small weights inside static cards; smoothing along each card (same
-  bones, <=3 influences) widened the safe swing range by 26% [offline]. Measured safe root angles: ponytail ~22-30° away from the body,
+  bones, <=3 influences) widened the safe swing range by 26% [file]. Measured safe root angles: ponytail ~22-30° away from the body,
   0° toward it (it rests on the cape), ahoge 40-80°, bangs 2.5-10°; connected cards must move together.
 - Body collision: nearest-vertex sign tests on a thin double-layer cape flip and made the chain explode; a radial field round the spine
   pumped energy. What worked: a smooth one-sided height profile of the back (cape included) carried by the spine bones, contact

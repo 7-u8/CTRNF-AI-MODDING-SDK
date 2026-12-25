@@ -16,6 +16,8 @@ Each line names the skills/workflow the agent should follow.
 | "Uninstall my Goku mod but keep the others" | ctr-install-restore (`restore --name goku`) |
 | "Install failed with CONFLICT" | ctr-install-restore + troubleshooting |
 | "The hands float above the wheel / he is tiny / colours are washed out" | ctr-troubleshooting |
+| "Why does my driver not squash when the kart lands?" / "Does the game do X?" | knowledge/engine.md, then grep knowledge/registry/engine_findings.json |
+| "Show me the pose and materials without starting the game" | ctr-visual-qa (`ctrchar view`, optional engine tool) |
 | "Make a new track" | ctr-custom-tracks (research summary only) |
 
 ## A complete small session (texture-only, all commands real)

@@ -81,6 +81,7 @@ def main():
     import fit_character as FC
     if not packkit.GAME:
         raise SystemExit('no game folder: py tools/ctr.py init --game <dir>')
+    packkit.warn_installed(a.driver, a.pristine)
     if a.pristine:
         packkit.pristine(*a.pristine.split(','))
     drv = a.driver.lower()

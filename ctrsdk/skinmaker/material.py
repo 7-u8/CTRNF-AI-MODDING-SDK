@@ -94,26 +94,34 @@ def texture_slots(data, material):
     return [n for o in m.materials(material) for _, n in m.images(o)]
 
 
+def point_slot(data, material, slot, texture, source=None):
+    """make one texture slot of `material` (start of its file name, e.g. 'ColorMap,' or 'ColorMapHalfRes') show a texture another material of the same
+    file uses; `source` names that material when several match, and may be `material` itself (its composite as its own glow map). No bytes are added.
+    Status: offline-verified (KHEPRAX: insect wings on a clear glass material that shipped with default textures)."""
+    m = _Materials(data); o, = m.materials(material); out = bytearray(data)
+    old = {x for x, n in m.images(o) if n.startswith(slot)}
+    new = {x for p in m.materials(source) for x, n in m.images(p) if texture.lower() in n.lower()}
+    if len(old) != 1 or len(new) != 1:
+        raise ValueError('%s: %d %s slots, %d textures named %s (one of each needed)' % (material, len(old), slot, len(new), texture))
+    old = old.pop()
+    at = [a for x in m.reach(o) for a in range(x, m.end(x), 8) if a in m.ro and m.rd(a) == old]
+    shared = [m.names.get(p) for p in m.materials() if p != o and at and any(x <= at[0] < m.end(x) for x in m.reach(p))]
+    if len(at) != 1 or shared:
+        raise ValueError('%s: %s pointer found %d times, shared with %s' % (material, slot, len(at), shared))
+    struct.pack_into('<Q', out, m.z.absolute(at[0]), new.pop())
+    return bytes(out)
+
+
 def set_emissive(data, material, texture):
     """make `material` glow: point its emissive slot (native default: ColorMapHalfRes...default_e) at a texture this file already uses elsewhere
     and switch hasEmissiveMap on. No bytes are added, and nothing is added to TDEP, so the file cannot stop loading over a repeated path.
     texture: part of the file name; it must be one the visible materials do not need. Its red channel is then the glow strength, the glow
     colour is the material's colour map. A file whose name starts with ColorMap is read as sRGB: convert the picture (packkit.to_srgb8);
     NormalMap files take the raw values. Status: decoded offline on Komodo Joe; the same switch glows in game (VOLTRIX, engine lab g2)."""
-    m = _Materials(data); o, = m.materials(material); out = bytearray(data)
-    slot = {x for x, n in m.images(o) if n.startswith('ColorMapHalfRes')}
-    new = {x for p in m.materials() for x, n in m.images(p) if texture.lower() in n.lower()}
-    if len(slot) != 1 or len(new) != 1:
-        raise ValueError('%s: %d emissive slots, %d textures named %s (one of each needed)' % (material, len(slot), len(new), texture))
-    if new & {x for x, _ in m.images(o)}:
+    if any(texture.lower() in n.lower() for n in texture_slots(data, material)):
         raise ValueError('%s already uses %s for something else' % (material, texture))
-    old = slot.pop()
-    at = [a for x in m.reach(o) for a in range(x, m.end(x), 8) if a in m.ro and m.rd(a) == old]
-    shared = [m.names.get(p) for p in m.materials() if p != o and at and any(x <= at[0] < m.end(x) for x in m.reach(p))]
-    if len(at) != 1 or shared:
-        raise ValueError('%s: emissive pointer found %d times, shared with %s' % (material, len(at), shared))
-    struct.pack_into('<Q', out, m.z.absolute(at[0]), new.pop())
-    flag = next((n for n, _ in m.bools(o) if n and n.endswith('hasEmissiveMap')), None)
+    out = point_slot(data, material, 'ColorMapHalfRes', texture)
+    flag = next((n for p, n, _ in list_bools(out) if p == material and n and n.endswith('hasEmissiveMap')), None)
     if flag is None:
         raise ValueError('%s has no hasEmissiveMap constant' % material)
-    return material_bool(bytes(out), material, flag, 1)
+    return material_bool(out, material, flag, 1)

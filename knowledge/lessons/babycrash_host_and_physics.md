@@ -17,7 +17,8 @@
   payload, the executable, or types instantiated procedurally.
 - The executable contains Havok reflection names for hkbJigglerModifier and hclClothData. It also contains a distinct
   CMotionLayerHandlerData block with BodyMotion, TurboMotion, PrimaryMotion, and SecondaryMotion. These strings show shipped type
-  metadata. Activation in a CTR driver, its input signals, and its suitability for Heimerdinger remain unverified.
+  metadata. Answered later by the engine project: no driver file uses a modifier, cloth or jiggle class, and the driver graphs hold no look-at or IK
+  (findings a2.physics.1, a2.modifier.1). All secondary motion of a driver is in its clips [file].
 - Heimerdinger uses keyframed motion in the native hair and ear chains, blended with the head. Coat flaps follow pelvis and thighs.
   Inspect landing, spin, and collision separately. At sampled frames of the final LOD0, peak edge stretch over twice bind length was
   2.2% across collision clip edges with a bind length above 0.15, compared with 3.14% for native Baby Crash. The near LOD

@@ -9,8 +9,8 @@ description: Entry point for building a full CTR:NF character (model + optional 
 
 ## Choose the method first
 - **Own proportions (default):** native bones as carriers, every clip rewritten. Follow `workflows/own_character.md` (pitfalls: `knowledge/lessons/own_proportions.md`) and use `ctrsdk/skinmaker/ownrig.py`,
-  `hka_spline.repack`, `rigcheck.py`, `drawpack.py`, `material.set_emissive`. Seen in game with VOLTRIX on the select screen; races not reported. Steps: body in its own bind -> LODs -> motion of every
-  clip -> repack -> decode check -> textures, voices, icons -> zip. `templates/author_clips.py` writes the clips; there is no one-command pipeline for the rest.
+  `hka_spline.encode`, `rigcheck.py`, `drawpack.py`, `material.set_emissive`. Seen in game with VOLTRIX on the select screen; races not reported. Steps: body in its own bind -> LODs -> motion of every
+  clip -> encode -> decode check -> textures, voices, icons -> zip. `templates/author_clips.py` writes the clips; there is no one-command pipeline for the rest.
 - **Fit onto the donor (fallback, the stages below):** quicker, keeps the donor's clips, works when the character already has the donor's build
   (Heimerdinger over Baby Crash, seen in game). Kirito over Komodo Joe, a model bent onto a very different donor, was rejected in game.
 

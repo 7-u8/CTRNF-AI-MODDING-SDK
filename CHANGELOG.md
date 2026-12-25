@@ -1,5 +1,72 @@
 # Changelog
 
+## 1.16.0 — 2026-12-25
+Knowledge synchronised with the engine project, all its phases reviewed. Offline; nothing was installed and nothing here was seen in game.
+- **New evidence tag `exec`:** the game's own function or shader was run beside our copy with equal results. It was mixed with `code` (read, not run) before. `claims.json` now holds 137 claims.
+- **New** `knowledge/engine.md`: rebuilt engine parts and how each is proven, the joined simulation `ctr-sim` with what it assumes, mistakes found with cause and fix, limits, open questions, index from topic to finding.
+- **New** `knowledge/registry/engine_findings.json`: 445 findings, one per line, each with its level and the SDK file of its topic; `tools/engine_sync.py` writes it and the command list again.
+- **Corrected:** a voice cooldown starts when the game makes the sound, also if the mixer refuses it; the slot is chosen by `_playFeature`; five native clip files do hold antipodal neighbours; 1 - exp(-2.7a) is a fit to captures, not the shader's curve; one box hides a driver, the
+  boxes of single parts never do; squash of the kart never reaches the driver, so it belongs into the driver's clips; no driver has runtime cloth, jiggle or look-at (three older texts still called it open).
+- **Removed:** two claims that later findings replaced, one that stood twice; the tag `[offline]`.
+- Added: order of the checks that decide whether a voice line sounds, ducking and volume formulas; alpha-clip rule; nested effects and bolt points; bones scaled to 0; layout inside material, model and clip files; files shared between racers; load, release and frame order;
+  what the native graph uses; which hit plays which clip; editing any object by field name.
+- Skills and workflows name the current tools (`hka_spline.encode`, `ctrchar view`, `anim simulate`, `runtime dump`, `runtime patch`, `runtime heap`, `runtime grid`). `CLAUDE.md` now starts a new character with the default method.
+- Tests: the registry holds no prediction of an unplayed test, every finding named in a text exists, a claim marked `exec` rests on an executed finding, the counts in `README.md` are right.
+- **Documents:** `README.md` written anew: what the SDK solves, what is in it and what needs the separate engine, how each area works, what the numbers mean. New `docs/`: showcase with labelled pictures (in the game, offline render, computed),
+  release notes from 1.9.0 to 1.16.0, diagrams and charts with the script that draws them. The document test now also checks links and pictures.
+
+## 1.15.0 — 2026-12-25
+From engine functions run next to our copies. Offline; nothing was installed and nothing here was seen in game.
+- **Corrected:** the turn keys of a moving texture are radians, not degrees. `ctrchar render anim-add ... spin <s> <degrees>` still takes degrees and now writes radians; files it made before turn 57 times too fast and must be made again. `scroll`, `flip`, `color` and `pulse` are not affected.
+- Knowledge: an effect on a driver bone follows the bone of the same frame; which nested effects start and how they end; the depth target is never read-only; 24 native materials set a render state of their own; partial clips do not silence the events below them; the hide box also gets smaller again.
+- `ctrchar sim <out.json> [seconds]`: the rebuilt parts of the engine (graphs, attachment, events, effects, sounds, materials, memory) run together on a made-up kart and driver and write what each frame did. It does not take a character.
+
+## 1.14.0 — 2026-12-25
+From engine functions run next to our copies. Offline; nothing was installed and nothing here was seen in game.
+- **Corrected:** a driver rig has room for 230 bones, not 256 (the largest native rig has 225); the game does not check.
+- **Corrected:** the box a driver is hidden by is worked out again in every step from the places of the bones; 1.13.0 said it stays as it was when the outfit was put on. The rule for the writers stays the same.
+- Knowledge: vertices on a bone the rig lacks are drawn at the driver's origin, not at the parent; depth is written by transparent parts too; back faces are not drawn. All three are now executed, not only read.
+- `ctrchar atlas validate` reports vertices on bones the rig lacks and rigs above 230 bones. `ctrchar view` sorts transparent parts like the game, applies alpha clip and additive blending, and puts such vertices at the origin.
+- `ctrchar render vfx-sim` handles trails, cylinders, lines, Bezier shapes and sub-effects; `ctrchar anim simulate` follows the engine's transition priorities.
+- Test: both model writers store a box that holds the body.
+
+## 1.13.0 — 2026-12-25
+From engine functions read or run next to our copies. Offline; nothing was installed and nothing here was seen in game.
+- **Fixed:** the model writers (`kit.build_lod`, `drawpack.build_lod_islands`) left the donor's box in `CGraphicsSkinInfo`, the one the engine hides a driver by. They now widen it to the native rule. A body larger
+  than its donor could vanish at the edge of the screen. Of the five characters measured (75 models), three detail levels of KUROBOSHI have 10 to 18 vertices outside; the others none. `ctrchar atlas validate` warns about it and `ctrchar geom model` counts the vertices. Test added.
+- Knowledge: which box hides a driver; when an effect is seen; colour of an effect per bolt point; sprites and trails; driver textures keep their top mip; re-entry of a state; far drivers are animated in full.
+
+## 1.12.1 — 2026-12-24
+Knowledge only, from engine functions run next to our copies. Offline; nothing was installed and nothing here was seen in game.
+- When podium events (sounds, effects) fire and which are lost with a shorter clip; how a stopped effect ends; what a bolt point's rotation, scale, flips and two offsets do.
+
+## 1.12.0 — 2026-12-24
+Results of the engine project's phase 9 (its own numbering): engine functions and shaders run next to our copies. Offline; nothing was installed and nothing here was seen in game.
+- **Fixed, important:** vertex tangents were written as plain unit vectors, but the game reads an encoded form. `native_tangents.py` and `build_lod_islands` now write it. Every model made before has wrong
+  light on normal-map detail; flat normal maps are not affected.
+- Corrected: normal maps have green along +U and red towards the top of the image (the earlier rule had them swapped); the Blender reference scene now swaps them. Transparent parts do write depth.
+- Knowledge: only one player voice line sounds at a time and the next is dropped, so long lines silence others; how a slot is chosen; channel limits; how the kart's state and steering reach the driver;
+  particle time, limits and birth shapes; which iridescence numbers count.
+- `knowledge/registry/engine_commands.json` follows the engine's current command list; `ctrchar atlas validate` also lays every changed file out again and compares all fields.
+
+## 1.11.0 — 2026-12-24
+Results of the engine project's phase 8 (its own numbering). Offline; nothing was installed and nothing here was seen in game.
+- **Fixed, important:** clip bones were composed as ordinary matrices, but the engine does not stretch a child's offset by its parent's scale. `ctrsdk/hkmath.py` holds the rule;
+  `carrier_locals`, `author_clips.py`, `hka_scale`, `anim_hold`, the vehicle motion tools and the Skin Maker preview now use it. Rebuild own-proportion characters made with 1.10.0 or older when
+  the driver's root scale is not 1 (`knowledge/lessons/own_proportions.md` lists them).
+- Fixed: `hka_scale` also moves the joints, steering and additive layers included; before, only the flesh grew.
+- Added: `hka_spline.encode` and `ctr.py init --ctrchar <exe>`: clips through the Rust encoder, seconds instead of minutes and .1 to .7 degrees instead of 27 to 155 on the worst bone.
+- Added: `author_clips.py` and `build_character.py` name installed mods whose files they would otherwise read as native.
+- Knowledge: how stiff our characters are against 68 natives; clips hold no events; what can start an effect; a transparent material for any driver; mixed vertex formats are native.
+- `knowledge/registry/engine_commands.json`: the engine's new commands (model import from GLB, texture, voice and package builders, clip check, retarget, spring, effect and material editors).
+
+## 1.10.0 — 2026-12-22
+Results of building KHEPRAX (original character over Hasty) with the SDK and the engine. Offline; nothing here was seen in game.
+- Fixed: `ownrig.carrier_locals(..., held=)` and `author_clips.py`: children of bones a steering layer has no track for are measured from the clip underneath, and
+  `reverse_turn_partial` now lies on `reverse_loop` instead of idle. Regression test added.
+- Added: `material.point_slot`: one texture slot of a material shows a texture used elsewhere in the same file. `set_emissive` uses it.
+- Lesson file `knowledge/lessons/khepra.md`; the own-character workflow uses the shader's own curve for colour maps.
+
 ## 1.9.0 — 2026-12-22
 Audit of the SDK together with the engine project. Offline; nothing was installed and nothing here was seen in game. Details: `reports/AUDIT.md`.
 - Workflow `own_character.md` (default method) and five skills: own-character, animation, effects-and-transparency, names-and-icons, memory-budget. `skills/README.md` starts with a task -> skill -> tool table.

@@ -145,6 +145,17 @@ def zip_mod(index, repl, out, key, label, name, desc, version='1.0.0'):
     builder.package(index, repl, out, dict(key=key, label=label), name, version, AUTHOR, print, description=desc)
 
 
+def warn_installed(driver, given=''):
+    """name the installs that replaced files of this driver and are not in --pristine: without it a build reads the MOD's files as if they were native"""
+    import json, re, sys
+    from pathlib import Path
+    pat = re.compile(r'driver%s(_|\.|/)' % re.escape(driver), re.I); left = []
+    for m in sorted(Path(_CFG['backups_dir']).glob('*/manifest.json')):
+        if m.parent.name not in (given or '').split(',') and any(pat.search(k) for k in json.loads(m.read_text())['entries']): left.append(m.parent.name)
+    if left: print('WARNING: %s has installed files of %s; build from the native ones with --pristine %s' % (driver, ', '.join(left), ','.join(left)), file=sys.stderr)
+    return left
+
+
 def pristine(*names):
     """builds read the game as it was before these installs (their backups), whatever is installed now"""
     import json

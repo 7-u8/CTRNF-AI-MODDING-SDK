@@ -1,7 +1,7 @@
 """CTRNF AI MODDING SDK — main command line. Every command prints JSON with --json (default for agents: always pass it).
 
   py tools/ctr.py doctor                         environment check (python modules, ffmpeg, blender, Skin Maker, config)
-  py tools/ctr.py init --game <dir> [--skinmaker <dir>] [--blender <exe>] [--backups <dir>]
+  py tools/ctr.py init --game <dir> [--skinmaker <dir>] [--blender <exe>] [--ctrchar <exe>] [--backups <dir>]
   py tools/ctr.py discover [roots...]            find game folders (archives/update.pak)
   py tools/ctr.py identify [--game <dir>]        title id, region, version, changelist, leftovers of older mods
   py tools/ctr.py pak-info <pak>                 header facts
@@ -70,7 +70,7 @@ def cmd_doctor(a):
         except Exception as e:
             mods[m] = 'MISSING (%s)' % e.__class__.__name__
     sm = config.skinmaker_path(cfg)
-    rep = dict(python=platform.python_version(), modules=mods, ffmpeg=cfg.get('ffmpeg'), blender=cfg.get('blender'),
+    rep = dict(python=platform.python_version(), modules=mods, ffmpeg=cfg.get('ffmpeg'), blender=cfg.get('blender'), ctrchar=cfg.get('ctrchar'),
                skinmaker=str(sm) if sm else None, game_dir=cfg.get('game_dir'), backups_dir=cfg.get('backups_dir'),
                config_file=str(config.LOCAL) if config.LOCAL.exists() else None, problems=[])
     if sys.version_info < (3, 10):
@@ -98,7 +98,7 @@ def cmd_init(a):
         if not g.get('paks'):
             raise SystemExit('not a game folder: %s (%s)' % (a.game, g['warnings']))
         cfg['game_dir'] = g['game_dir']
-    for k in ('skinmaker', 'blender', 'ffmpeg', 'backups'):
+    for k in ('skinmaker', 'blender', 'ffmpeg', 'ctrchar', 'backups'):
         v = getattr(a, k)
         if v:
             cfg[{'skinmaker': 'skinmaker_dir', 'backups': 'backups_dir'}.get(k, k)] = str(Path(v).resolve())
@@ -359,7 +359,7 @@ def main(argv=None):
     sp = ap.add_subparsers(dest='cmd', required=True)
     s = sp.add_parser('doctor'); s.set_defaults(f=cmd_doctor)
     s = sp.add_parser('init'); s.set_defaults(f=cmd_init)
-    for k in ('skinmaker', 'blender', 'ffmpeg'):
+    for k in ('skinmaker', 'blender', 'ffmpeg', 'ctrchar'):
         s.add_argument('--' + k)
     s = sp.add_parser('discover'); s.add_argument('roots', nargs='*'); s.add_argument('--depth', type=int, default=5); s.set_defaults(f=cmd_discover)
     s = sp.add_parser('identify'); s.set_defaults(f=cmd_identify)

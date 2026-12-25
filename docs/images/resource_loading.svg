@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" width="1000" height="500" role="img" aria-label="How the game loads one racer" font-family="Arial, Helvetica, sans-serif"><title>How the game loads one racer</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9fb0cc"/></marker></defs><rect width="1000" height="500" rx="16" fill="#0f1524"/>
+<text x="28" y="42" font-size="22" fill="#e8edf7" font-weight="700">How the game loads one racer</text>
+<text x="28" y="66" font-size="13.5" fill="#9fb0cc">Read in the executable and measured in the files. Not a recording of the running game.</text>
+<rect x="30" y="100" width="180" height="76" rx="10" fill="#1b2438" stroke="#b388ff" stroke-width="1.6"/>
+<text x="120.0" y="134.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Roster row</text>
+<text x="120.0" y="154.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">driver key and skin</text>
+<rect x="250" y="92" width="220" height="92" rx="10" fill="#1b2438" stroke="#b388ff" stroke-width="1.6"/>
+<text x="360.0" y="125.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Archive search</text>
+<text x="360.0" y="145.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">added paks, then update2,</text>
+<text x="360.0" y="163.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">then update, then nested paks</text>
+<path d="M210 138 L250 138" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="30" y="216" width="220" height="92" rx="10" fill="#1b2438" stroke="#b388ff" stroke-width="1.6"/>
+<text x="140.0" y="249.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Driver package</text>
+<text x="140.0" y="269.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">skeleton, clips, graph,</text>
+<text x="140.0" y="287.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">data, own voice bank</text>
+<path d="M360 184 L360 200 L140 200 L140 216" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="270" y="216" width="220" height="92" rx="10" fill="#1b2438" stroke="#b388ff" stroke-width="1.6"/>
+<text x="380.0" y="249.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Skin package</text>
+<text x="380.0" y="269.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">models: LOD1-4 in a race,</text>
+<text x="380.0" y="287.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">LOD0 in cutscenes</text>
+<path d="M360 184 L360 200 L380 200 L380 216" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="510" y="216" width="220" height="92" rx="10" fill="#1b2438" stroke="#b388ff" stroke-width="1.6"/>
+<text x="620.0" y="249.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Material packages</text>
+<text x="620.0" y="269.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">materials, textures,</text>
+<text x="620.0" y="287.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">pictures of the skin</text>
+<path d="M360 184 L360 200 L620 200 L620 216" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="750" y="216" width="220" height="92" rx="10" fill="#1b2438" stroke="#b388ff" stroke-width="1.6"/>
+<text x="860.0" y="249.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Audio package</text>
+<text x="860.0" y="269.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">voice samples, one</text>
+<text x="860.0" y="287.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">group per language</text>
+<path d="M360 184 L360 200 L860 200 L860 216" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="30" y="336" width="940" height="92" rx="14" fill="none" stroke="#4cc9f0" stroke-width="1.4" opacity=".75"/>
+<text x="44" y="358" font-size="13" fill="#4cc9f0" font-weight="700">heroData pool of this racer: 26 MiB for all four together</text>
+<path d="M140 308 L140 336" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M380 308 L380 336" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M620 308 L620 336" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M860 308 L860 336" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="48" y="386" font-size="13" fill="#9fb0cc">Full pool: the file fails to load, no other pool is tried. The old packages of a slot are released before the new ones load.</text>
+<text x="48" y="408" font-size="13" fill="#9fb0cc">Textures, materials and effects are shared by path between racers: with two versions of one path, the first loaded wins.</text>
+<text x="30" y="462" font-size="13.5" fill="#e8edf7">What it means for a mod: replace every copy of a file, stay inside the free memory of the heaviest skin,</text>
+<text x="30" y="482" font-size="13.5" fill="#e8edf7">and never list one path twice in a dependency list (the whole driver then stays invisible).</text>
+</svg>

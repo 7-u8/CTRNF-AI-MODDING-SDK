@@ -149,7 +149,26 @@ def build_lod(original, mesh, hosts, ref_bones, protect):
     rep("d['material'] != host_material", "d['material'] != HOSTS[TM[tris[0]]]")
     ns = dict(M.__dict__); ns['HOSTS'] = hosts
     exec(compile(src, 'build_lod_multi', 'exec'), ns)
-    return ns['build_lod'](original, mesh, hosts[0], ref_bones, protect)
+    data, rep_ = ns['build_lod'](original, mesh, hosts[0], ref_bones, protect)
+    return widen_skin_box(data, mesh['P']), rep_
+
+
+def skin_box(old_lo, old_hi, P):
+    """The donor's box together with the native rule for the new vertices: their box doubled about its centre."""
+    lo, hi = np.min(P, 0), np.max(P, 0)
+    return np.minimum(old_lo, lo - (hi - lo) / 2), np.maximum(old_hi, hi + (hi - lo) / 2)
+
+
+def widen_skin_box(data, P):
+    """The engine hides a driver by the box in CGraphicsSkinInfo (+72 min, +84 max), which ctrskin leaves at the donor's size."""
+    import struct
+    from ctrskin import model as M
+    z = M.Model(data).z; data = bytearray(data)
+    for o in z.objects:
+        if o['type'] == 'CGraphicsSkinInfo':
+            a = z.absolute(o['offset']) + 72; v = struct.unpack_from('<6f', data, a)
+            struct.pack_into('<6f', data, a, *np.concatenate(skin_box(v[:3], v[3:], P)))
+    return bytes(data)
 
 
 # ---------------------------------------------------------------- bigger body on the same animation skeleton

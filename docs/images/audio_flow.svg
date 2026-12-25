@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" width="1000" height="470" role="img" aria-label="From a game event to a voice line" font-family="Arial, Helvetica, sans-serif"><title>From a game event to a voice line</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9fb0cc"/></marker></defs><rect width="1000" height="470" rx="16" fill="#0f1524"/>
+<text x="28" y="42" font-size="22" fill="#e8edf7" font-weight="700">From a game event to a voice line</text>
+<text x="28" y="66" font-size="13.5" fill="#9fb0cc">Every step can silence the line. Steps read in the executable; group limit and ducking also compared by running the game&#x27;s own functions.</text>
+<rect x="30" y="100" width="200" height="92" rx="10" fill="#1b2438" stroke="#b388ff" stroke-width="1.6"/>
+<text x="130.0" y="142.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Game event</text>
+<text x="130.0" y="162.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">hit, boost, overtake</text>
+<path d="M230 146 L270 146" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="270" y="100" width="200" height="92" rx="10" fill="#1b2438" stroke="#b388ff" stroke-width="1.6"/>
+<text x="370.0" y="142.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Voice script</text>
+<text x="370.0" y="162.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">condition, event name</text>
+<path d="M470 146 L510 146" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="510" y="100" width="200" height="92" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="610.0" y="133.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Voice bank</text>
+<text x="610.0" y="153.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">slots, volume, pitch,</text>
+<text x="610.0" y="171.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">cooldown, chance</text>
+<path d="M710 146 L750 146" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="750" y="100" width="200" height="92" rx="10" fill="#1b2438" stroke="#b388ff" stroke-width="1.6"/>
+<text x="850.0" y="133.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Pick a slot</text>
+<text x="850.0" y="153.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">random, never the</text>
+<text x="850.0" y="171.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">same twice in a row</text>
+<rect x="30" y="252" width="200" height="92" rx="10" fill="#1b2438" stroke="#b388ff" stroke-width="1.6"/>
+<text x="130.0" y="294.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Output</text>
+<text x="130.0" y="314.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">two compressors</text>
+<path d="M270 298 L230 298" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="270" y="252" width="200" height="92" rx="10" fill="#1b2438" stroke="#b388ff" stroke-width="1.6"/>
+<text x="370.0" y="285.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Mixer bus</text>
+<text x="370.0" y="305.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">reverb or echo, pitch;</text>
+<text x="370.0" y="323.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">baby drivers play high</text>
+<path d="M510 298 L470 298" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="510" y="252" width="200" height="92" rx="10" fill="#1b2438" stroke="#ef476f" stroke-width="1.6"/>
+<text x="610.0" y="285.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Group limit</text>
+<text x="610.0" y="305.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">player lines: 1 at a time,</text>
+<text x="610.0" y="323.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">a newcomer is dropped</text>
+<path d="M750 298 L710 298" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="750" y="252" width="200" height="92" rx="10" fill="#1b2438" stroke="#4cc9f0" stroke-width="1.6"/>
+<text x="850.0" y="285.0" font-size="15" fill="#e8edf7" font-weight="700" text-anchor="middle">Sample</text>
+<text x="850.0" y="305.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">your recording,</text>
+<text x="850.0" y="323.0" font-size="12.5" fill="#9fb0cc" text-anchor="middle">one per language</text>
+<path d="M850 192 L850 252" fill="none" stroke="#9fb0cc" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="30" y="388" font-size="13.5" fill="#4cc9f0">Blue: what a mod changes. The mixer is shared by the whole game and stays as it is.</text>
+<text x="30" y="412" font-size="13.5" fill="#e8edf7">The cooldown runs even when the line is dropped, so one long line can silence the next three. Keep lines about as long as native ones.</text>
+<text x="30" y="436" font-size="13.5" fill="#9fb0cc">Win and Lose lines push music and effects down while they sound (to about two thirds at native loudness).</text>
+</svg>
