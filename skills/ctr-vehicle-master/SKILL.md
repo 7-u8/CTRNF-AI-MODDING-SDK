@@ -35,3 +35,5 @@ Crumpled/lace geometry: run source_audit (protected source?) before tuning the b
 - `skills/ctr-vehicle-rig/SKILL.md`
 - `skills/ctr-vehicle-lab/SKILL.md`
 - `skills/ctr-install-restore/SKILL.md`
+- `knowledge/field/vehicle-vfx/10_KART_BODY_AND_DRIVING.md`
+- `knowledge/field/vehicle-vfx/18_FAILED_APPROACHES_AND_CORRECTED_ASSUMPTIONS.md`

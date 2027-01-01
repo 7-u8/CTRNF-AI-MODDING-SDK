@@ -30,3 +30,5 @@ The message names the effect, layer and step that is wrong. A white spot, square
 ## References
 - `knowledge/nitro_maker.md`
 - `knowledge/kart_looks.md`
+- `knowledge/field/vehicle-vfx/14_NITRO_DESIGN_HISTORY.md` (what was liked and rejected)
+- `knowledge/field/vehicle-vfx/17_BUGS_AND_ROOT_CAUSES.md` (nothing shows, or a crash)

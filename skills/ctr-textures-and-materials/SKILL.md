@@ -37,3 +37,4 @@ Size mismatch = rejected texture: keep size, format, mips. Live memory edits pro
 ## References
 - `knowledge/character_rules.md#7`
 - `knowledge/formats.md#textures`
+- `knowledge/field/characters/05_RENDER_MATERIALS_EFFECTS.md`

@@ -9,6 +9,9 @@ textures, voices. This folder is the toolkit and the knowledge. You have no othe
 3. For model work read `knowledge/character_rules.md` and `knowledge/lessons/own_proportions.md` before building.
 4. A question about how the game behaves: `knowledge/engine.md`, then grep `knowledge/registry/engine_findings.json`. Do not repeat reverse engineering that is answered there.
 
+## Knowledge without reading it all
+`knowledge/INDEX.md` maps a task to its skill, its first page and the mistakes already made there. `knowledge/corrections.md` settles conflicting statements. `knowledge/field/` holds the full working records; open only the page named.
+
 ## Hard rules
 - Never write paks while the game runs; ask the user to close it. Never kill or restart their game yourself.
 - Install only with `py tools/ctr.py install <zip> --name <name>` (named backups, verified). Never run old `*.bin` undo files: they truncate paks.

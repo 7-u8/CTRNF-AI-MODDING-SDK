@@ -4,6 +4,8 @@ Everything an agent needs to mod Crash Team Racing Nitro-Fueled 1.21 (PS4, run o
 Primary build: **USA CUSA13795 v01.21** (changelist 1279921). EU CUSA14876 v01.21 has the same changelist and the same
 archive layout; every format fact below was seen on both unless marked.
 
+**By task:** `INDEX.md`. **Conflicts:** `corrections.md`. **Full working records:** `field/README.md`.
+
 ## Status tags (used in every file)
 
 | Tag | Meaning |
@@ -26,6 +28,9 @@ Every claim also names its **source** (which project produced it) and the **buil
 
 | File | Read it when |
 |---|---|
+| `INDEX.md` | first, for any task |
+| `corrections.md` | two statements disagree, or an old number looks wrong |
+| `field/` | the detail behind a finding: characters, paint/wheels/karts/boost, project history |
 | `architecture.md` | first: how the game stores characters (archives, nested paks, LODs, materials, skins, banks, anims, icons) |
 | `engine.md` | how the game behaves: what the Rust engine rebuilt, how each part is proven, `ctr-sim`, mistakes found and their fixes, limits, open questions, topic -> finding index |
 | `native_tools.md` | building any file: what does the writing since 1.21.0, what differs from older builds, what is proven |

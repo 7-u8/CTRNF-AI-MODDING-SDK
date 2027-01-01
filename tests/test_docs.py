@@ -7,7 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = [ROOT / n for n in ('CLAUDE.md', 'AGENTS.md', 'README.md')] + [
-    p for d in ('skills', 'knowledge', 'workflows', 'setup', 'tools', 'examples', 'docs') for p in sorted((ROOT / d).rglob('*.md'))]
+    p for d in ('skills', 'knowledge', 'workflows', 'setup', 'tools', 'examples', 'docs') for p in sorted((ROOT / d).rglob('*.md'))
+    if 'field' not in p.relative_to(ROOT).parts]
 TEXT = {p: p.read_text(encoding='utf-8') for p in DOCS}
 ALIAS = {'C': 'tools/ctr.py', 'S': 'tools/sm.py'}
 

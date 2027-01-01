@@ -30,3 +30,4 @@ voices.zip (bank copies + race samples + podium).
 ## References
 - `knowledge/audio.md`
 - `templates/voice_plan.example.json`
+- `knowledge/field/characters/06_AUDIO.md`

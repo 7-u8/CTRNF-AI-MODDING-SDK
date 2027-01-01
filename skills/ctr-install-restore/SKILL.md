@@ -26,3 +26,4 @@ CONFLICT: another mod owns the entry - restore it first or rebuild with --pristi
 
 ## References
 - `knowledge/install_restore.md`
+- `knowledge/field/characters/13_PACKAGING_SLOTS_INSTALL.md`

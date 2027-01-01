@@ -32,3 +32,5 @@ If a fact is not in knowledge/, say it is unknown; do not invent offsets or name
 - `knowledge/engine.md`
 - `knowledge/claims.json`
 - `workflows/`
+- `knowledge/INDEX.md`
+- `knowledge/corrections.md`

@@ -27,3 +27,4 @@ A size decision with numbers; optional hka zip.
 ## References
 - `knowledge/character_rules.md#3`
 - `knowledge/formats.md#animation`
+- `knowledge/field/characters/12_SEAT_POSE_AND_KART_FIT.md`

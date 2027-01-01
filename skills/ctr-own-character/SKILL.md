@@ -27,3 +27,5 @@ Looks stiff: ctr-animation. Looks flat: bake occlusion, widen the value range be
 - `workflows/own_character.md`
 - `knowledge/lessons/own_proportions.md`
 - `knowledge/character_rules.md#6b`
+- `knowledge/field/characters/19_WORKFLOWS.md`
+- `knowledge/field/characters/15_FAILED_ATTEMPTS_AND_WRONG_ASSUMPTIONS.md`

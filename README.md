@@ -2,7 +2,7 @@
 
 # CTRNF AI MODDING SDK
 
-Version 1.25.0. Tools, skills, workflows and a knowledge base that let an **AI coding agent** build custom characters, skins, animations, voices and vehicles for
+Version 1.26.0. Tools, skills, workflows and a knowledge base that let an **AI coding agent** build custom characters, skins, animations, voices and vehicles for
 **Crash Team Racing Nitro-Fueled v1.21** on PC hosts that run the PS4 version. Every tool also works by hand.
 
 **No game file is included.** The tools read your own copy of the game. No finished mod or character model is shipped either.
@@ -227,10 +227,12 @@ All options: `tools/README.md`.
 - **`schemas/`:** JSON schemas for mod, voice plan, config, backup manifest and fitted mesh.
 
 ## Knowledge base
-Start at `knowledge/README.md`. Statements carry their evidence: seen in game, compared with the game's own function by running both, read in the executable, measured in files, experimental, or assumed.
+Start at `knowledge/INDEX.md` (by task); `knowledge/README.md` explains the files. Statements carry their evidence: seen in game, compared with the game's own function by running both, read in the executable, measured in files, experimental, or assumed.
 
 | File | Content |
 |---|---|
+| `knowledge/INDEX.md`, `knowledge/corrections.md` | task -> skill -> page -> mistakes not to repeat; conflicting statements settled |
+| `knowledge/field/` | full working records on characters, on paint, wheels, karts and boost effects, and on the projects; some tools they name are not published |
 | `knowledge/architecture.md` | how the game stores and loads a character |
 | `knowledge/engine.md` | how the game behaves: rebuilt engine parts and their proof, `ctr-sim`, mistakes found, limits, open questions, topic index |
 | `knowledge/formats.md` | file formats: archives, IGZ, models, textures, materials, clips, voice samples |

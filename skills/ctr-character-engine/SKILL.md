@@ -49,3 +49,5 @@ The tool refuses (over budget, unknown bone, shared value): do not force it. A r
 - `knowledge/architecture.md`
 - `knowledge/formats.md`
 - `knowledge/lessons/astro_character_lab.md`
+- `knowledge/INDEX.md`
+- `knowledge/field/vehicle-vfx/05_RE_TECHNIQUES.md`

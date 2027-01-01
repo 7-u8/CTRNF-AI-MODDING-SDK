@@ -38,3 +38,4 @@ Curves do not fit: quiet the bones no mesh uses, coarsen podium clips first (hka
 - `knowledge/face_channels.md`
 - `ctrsdk/skinmaker/hka_spline.py`
 - `ctrsdk/skinmaker/rigcheck.py`
+- `knowledge/field/characters/04_ANIMATION_SYSTEM.md`

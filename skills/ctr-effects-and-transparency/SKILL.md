@@ -40,3 +40,5 @@ Part invisible: repeated dependency, missing pass, alpha 0, or a box too small (
 - `knowledge/character_rules.md#7`
 - `knowledge/formats.md`
 - `knowledge/troubleshooting.md`
+- `knowledge/field/characters/05_RENDER_MATERIALS_EFFECTS.md`
+- `knowledge/field/vehicle-vfx/17_BUGS_AND_ROOT_CAUSES.md`

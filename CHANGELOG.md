@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.26.0 — 2027-01-02
+Knowledge only; no code of the tools changed.
+- **By task:** `knowledge/INDEX.md`; `knowledge/corrections.md` settles conflicting statements.
+- **Field notes:** `knowledge/field/` holds the working records on characters, on paint, wheels, karts and boost effects, and on the projects. They describe tools that are not published (`pwctl`, work folders); those are marked, not shipped.
+- **Corrected:** a change of skin holds both outfits in the pool (seen in game). Boost effects of the nitro work have since been seen in game; the older entries below were written before.
+- **Skills:** point to the field note they need; `ctr-memory-budget` counts two outfits.
+
 ## 1.25.0 — 2027-01-01
 First public release together with the character engine 1.0.0. Offline; nothing here was seen in game.
 - **Engine joint:** the SDK finds `ctrchar` by itself, checks its version (`compat.json`), stops on a mismatch; `engine --install <zip>` and, only when asked, `engine --download`.

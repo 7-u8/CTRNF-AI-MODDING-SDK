@@ -26,3 +26,5 @@ Prefer one geometric root cause over many symptom patches (Gin lesson).
 ## References
 - `knowledge/troubleshooting.md`
 - `knowledge/failed_approaches.md`
+- `knowledge/field/characters/14_BUGS_ROOT_CAUSES_FIXES.md`
+- `knowledge/field/vehicle-vfx/17_BUGS_AND_ROOT_CAUSES.md`

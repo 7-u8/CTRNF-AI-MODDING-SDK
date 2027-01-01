@@ -27,3 +27,4 @@ Measure, do not guess: compare stretched triangles in the idle with the native d
 ## References
 - `knowledge/character_rules.md#4`
 - `knowledge/lessons/`
+- `knowledge/field/characters/03_MODELS_RIG_LOD.md`

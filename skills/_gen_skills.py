@@ -259,7 +259,7 @@ SKILLS = [
   'A build is refused as too big, or a plan has more detail than the donor.',
   ['driver key', 'planned sizes or a built zip'],
   ['ctrchar atlas budget <KEY>: bytes by kind and free bytes per skin; --live of ctrchar runtime budget counts installed mods. The heaviest skin decides.',
-   'Hard limits in code: 25 bones per draw, 230 bones per driver rig (largest native 225), 27,262,976 bytes per racer for driver, outfit and audio packages together. A file that does not fit is not loaded.',
+   'Hard limits in code: 25 bones per draw, 230 bones per driver rig (largest native 225), 27,262,976 bytes per racer for driver, outfit and audio packages together. A file that does not fit is not loaded. A change of skin holds both outfits: driver + the two largest outfits must fit (seen in game: a crash).',
    'Rules kept until tested in game: each LOD not above native bytes, draws and palette; textures the native size; .hka the native size; voice samples not above native per language.',
    'Where the bytes are, typically: textures 12 of 19 MB, clips 3 to 4 MB, race models 2 MB, voices 1 to 2 MB. Detail belongs into textures you already have.',
    'Save triangles: remove what the kart hides (lower legs, seat contact), use normal maps for folds, reduce LOD2 to LOD4 hard; the third race level is about 100 pixels tall.',
@@ -482,6 +482,25 @@ description: {desc}
 """
 
 
+# field notes a skill needs; appended to its references
+FIELD = {
+ 'ctr-core-knowledge': ['knowledge/INDEX.md', 'knowledge/corrections.md'],
+ 'ctr-own-character': ['knowledge/field/characters/19_WORKFLOWS.md', 'knowledge/field/characters/15_FAILED_ATTEMPTS_AND_WRONG_ASSUMPTIONS.md'],
+ 'ctr-scale-and-seating': ['knowledge/field/characters/12_SEAT_POSE_AND_KART_FIT.md'],
+ 'ctr-weights': ['knowledge/field/characters/03_MODELS_RIG_LOD.md'],
+ 'ctr-animation': ['knowledge/field/characters/04_ANIMATION_SYSTEM.md'],
+ 'ctr-textures-and-materials': ['knowledge/field/characters/05_RENDER_MATERIALS_EFFECTS.md'],
+ 'ctr-effects-and-transparency': ['knowledge/field/characters/05_RENDER_MATERIALS_EFFECTS.md', 'knowledge/field/vehicle-vfx/17_BUGS_AND_ROOT_CAUSES.md'],
+ 'ctr-voice-replacement': ['knowledge/field/characters/06_AUDIO.md'],
+ 'ctr-memory-budget': ['knowledge/corrections.md', 'knowledge/field/characters/08_LIMITS_AND_BUDGETS.md'],
+ 'ctr-build-character': ['knowledge/field/characters/07_SDK_TOOLCHAIN_AND_DEFECTS.md'],
+ 'ctr-install-restore': ['knowledge/field/characters/13_PACKAGING_SLOTS_INSTALL.md'],
+ 'ctr-troubleshooting': ['knowledge/field/characters/14_BUGS_ROOT_CAUSES_FIXES.md', 'knowledge/field/vehicle-vfx/17_BUGS_AND_ROOT_CAUSES.md'],
+ 'ctr-vehicle-master': ['knowledge/field/vehicle-vfx/10_KART_BODY_AND_DRIVING.md', 'knowledge/field/vehicle-vfx/18_FAILED_APPROACHES_AND_CORRECTED_ASSUMPTIONS.md'],
+ 'ctr-character-engine': ['knowledge/INDEX.md', 'knowledge/field/vehicle-vfx/05_RE_TECHNIQUES.md'],
+}
+
+
 def main():
     for name, desc, when, inputs, steps, out, fail, refs in SKILLS:
         d = HERE / name
@@ -489,7 +508,7 @@ def main():
         (d / 'SKILL.md').write_text(TEMPLATE.format(
             name=name, desc=desc, when=when, inputs='\n'.join('- ' + x for x in inputs),
             steps='\n'.join('%d. %s' % (i + 1, s) for i, s in enumerate(steps)), out=out, fail=fail,
-            refs='\n'.join('- `%s`' % r for r in refs)), encoding='utf-8')
+            refs='\n'.join('- `%s`' % r for r in dict.fromkeys(refs + FIELD.get(name, [])))), encoding='utf-8')
     idx = ['# Skills index', '', '## Task -> skill -> tool (read only the skill you need)', '', '| Task | Skill | First command |', '|---|---|---|']
     idx += ['| %s | %s | `%s` |' % row for row in TASKS]
     idx += ['', '## All skills', '', 'Each folder holds a SKILL.md (frontmatter name/description, then inputs, procedure, validation, recovery, references).',

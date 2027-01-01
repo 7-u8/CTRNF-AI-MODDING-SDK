@@ -30,3 +30,4 @@ mod.zip, validated.
 ## References
 - `workflows/full_character.md`
 - `workflows/single_skin.md`
+- `knowledge/field/characters/07_SDK_TOOLCHAIN_AND_DEFECTS.md`
