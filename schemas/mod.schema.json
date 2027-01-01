@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "OCTR Mod Package 2 mod.json (Skin Maker format, read/written by ctrsdk.modzip)",
+ "title": "OCTR Mod Package 2 mod.json (read by ctrsdk.modzip, written by ctrsdk.native.package)",
  "type": "object",
  "required": [
   "schemaVersion",
@@ -58,7 +58,10 @@
     ],
     "properties": {
      "kind": {
-      "const": "archive_asset"
+      "enum": [
+       "archive_asset",
+       "archive_file"
+      ]
      },
      "archive": {
       "type": "string",
@@ -66,7 +69,7 @@
      },
      "asset": {
       "type": "string",
-      "description": "entry path inside that pak (a nested pak is replaced as a whole entry)"
+      "description": "entry path inside that pak (a nested pak is replaced as a whole entry); empty for archive_file: the whole archive"
      },
      "index": {
       "type": "integer"

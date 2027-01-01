@@ -1,2 +1,2 @@
-"""Model / texture / icon / voice / animation WRITING helpers. They drive ctrskin from CTR NF Skin Maker 1.23.x (GPL-2), which the
-user installs separately (not bundled). Importing any submodule stops with a clear message when Skin Maker is not configured."""
+"""Model / texture / icon / voice / animation WRITING helpers. The work is done by ctrsdk.native (the character
+engine). The folder is named after CTR NF Skin Maker, which did it before SDK 1.21; the name stays so that older build scripts still run."""

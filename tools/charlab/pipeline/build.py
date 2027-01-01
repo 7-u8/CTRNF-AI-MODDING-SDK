@@ -15,8 +15,8 @@ from PIL import Image
 ROOT = Path(os.environ.get('CTRSDK_ROOT') or Path(__file__).resolve().parents[3])
 sys.path.insert(0, str(ROOT))
 from ctrsdk.skinmaker import charface, charfit, kit, packkit  # noqa: E402
-from ctrskin.archives import GameIndex  # noqa: E402
-from ctrskin.simplify import simplify  # noqa: E402
+from ctrsdk.native.archives import GameIndex  # noqa: E402
+from ctrsdk.native.simplify import simplify  # noqa: E402
 
 HERE = Path.cwd()
 SUFFIX = r'(?:_plush|_panda|_yellow)?`tga'

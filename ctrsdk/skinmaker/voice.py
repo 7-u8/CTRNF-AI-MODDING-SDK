@@ -19,10 +19,7 @@ import wave
 
 import numpy as np
 
-from ctrsdk.config import use_skinmaker
-
-use_skinmaker()
-from ctrskin import voices as v  # noqa: E402
+from ctrsdk.native import voices as v
 
 S = 'silence'
 
@@ -105,7 +102,7 @@ def line_rates(cap, lines, pcm, start, steps, samples):
 
 
 def replacements(ix, drv, plan_json, wav_dir, prefix='mod', log=print):
-    """ix: ctrskin GameIndex. -> {Location: bytes}"""
+    """ix: ctrsdk.native.archives.GameIndex. -> {Location: bytes}"""
     from pathlib import Path
     drv_l = drv.lower()
     ix.open_nested(r'^archives/driver%s' % drv_l)

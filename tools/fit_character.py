@@ -1,4 +1,4 @@
-"""Generic first fit of a source character onto a CTR driver's bind pose (needs Skin Maker for the donor skeleton).
+"""Generic first fit of a source character onto a CTR driver's bind pose (reads the donor skeleton from the game).
 
   py tools/fit_character.py <driver> <export_prefix> <map.json> <out.npz> [--scale 1.0] [--outfit <stem>] [--json]
 
@@ -160,8 +160,7 @@ def main():
     a = ap.parse_args()
     from ctrsdk import config
     from ctrsdk.pak import archives_dir
-    config.use_skinmaker()
-    from ctrskin.archives import GameIndex
+    from ctrsdk.native.archives import GameIndex
     from ctrsdk.skinmaker import donor as dn, kit
     g = a.game or config.load().get('game_dir')
     if not g:

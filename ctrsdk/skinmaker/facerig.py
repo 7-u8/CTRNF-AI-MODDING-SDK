@@ -16,7 +16,7 @@ CLIPS = ('race_driver_idle', 'race_driver_idle_02', 'race_driver_idle_03', 'race
 
 class Rig:
     def __init__(s, ref, hka):
-        from ctrskin.gamepreview import Anims
+        from ctrsdk.native.gamepreview import Anims
         an = Anims(hka); G = {b['name']: np.asarray(g, float) for b, g in zip(ref.bones, ref.bind_matrices())}
         out, fw, s.nidle, base = {}, [], 0, []; spare = {n: [] for n in s.SPARE.values()}
         for clip in CLIPS:

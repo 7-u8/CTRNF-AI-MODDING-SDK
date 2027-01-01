@@ -23,7 +23,7 @@
 | Donor-weight transfer on kimono/skirts | hem flipped into a 4x sheet | Gin |
 | Blink by blending the donor's lid bones far from the eyes | ≤1 cm drop with drift | Yuji |
 | Big head on the donor's face bones | chin 13 cm into the hood | Yuji |
-| Skin Maker voices.apply | 11 kHz, cut to 46%, trim crash | Gojo V1 |
+| Skin Maker's own voice step | 11 kHz, cut to 46%, trim crash | Gojo V1 |
 | Silent voice slots on frequent events | burn the cooldown | Goku v2 |
 | Strapless dress over fur | race camera shows only a waist band | Koala |
 | Capturing game audio to verify voices | owner rejected the tool | Goku v3 |

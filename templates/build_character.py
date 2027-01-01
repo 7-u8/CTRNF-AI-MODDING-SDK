@@ -1,5 +1,5 @@
 """TEMPLATE: full character replacement of one driver outfit -> mod zip (install with tools/ctr.py install --name ...).
-Copy this file next to your character's work files, then edit the CONFIG block or pass the options. Needs Skin Maker 1.23.x.
+Copy this file next to your character's work files, then edit the CONFIG block or pass the options. Needs the character engine (ctrchar).
 
   py build_character.py --driver tawna --lod t0.npz t1.npz t2.npz t3.npz --host Clothes \
       --colormap "<colour texture path from sm.py texture-info>" --out my_char.zip
@@ -8,7 +8,7 @@ Copy this file next to your character's work files, then edit the CONFIG block o
       [--pristine <install name,...>] [--name "Name (Driver)"] [--version 1.0.0]
 
 Inputs: one fitted mesh per LOD (tools/fit_character.py output, or your own fit saved with fit_character.save()), sorted LOD0..LODn.
-What it writes (all read back by Skin Maker's packager into the same zip format as its own mods):
+What it writes (one mod zip, installed by tools/ctr.py install):
   * every LOD of the outfit (kit.build_lod: draws of the host material(s), donor skeleton, top-4 weights, palettes);
     the byte budget is checked: LOD0 <= native, race LODs together <= native (character memory);
   * the host material's colour map (your atlas, or a palette-ramp atlas from the source material colours),
@@ -72,12 +72,14 @@ def main():
     ap.add_argument('--name')
     ap.add_argument('--version', default='1.0.0')
     ap.add_argument('--out', required=True)
+    ap.add_argument('--allow-errors', action='store_true', help='write the zip even when `ctrchar atlas validate` finds errors (it may crash the game)')
     a = ap.parse_args()
+    if a.allow_errors:
+        from ctrsdk import gate
+        gate.allow()
 
-    from ctrsdk.config import use_skinmaker
-    use_skinmaker()
     from ctrsdk.skinmaker import kit, packkit
-    from ctrskin.archives import GameIndex
+    from ctrsdk.native.archives import GameIndex
     import fit_character as FC
     if not packkit.GAME:
         raise SystemExit('no game folder: py tools/ctr.py init --game <dir>')

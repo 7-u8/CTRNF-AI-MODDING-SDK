@@ -13,12 +13,13 @@ description: Replace a native kart body (e.g. Roadster/KartSpeed) with an extern
 
 ## Procedure
 1. Read knowledge/vehicles.md (native kart architecture, formats, findings, what is offline vs seen in game).
-2. Intake: ctr-vehicle-source-intake (licence, audit, import, components rules). A protected/scrambled source stops here: ask for another model.
-3. Native reference (once per kart): py tools/vehicle/native_kart.py <KartKey> work/vehiclelab/native/<key> --wheels <set>; kart_motion.py; driver_envelope.py work/vehiclelab/native/drivers <drivers> --meshes; locate.py <key>.
-4. Fit: ctr-vehicle-fit (scale, rider height, wheels, steering wheel, driver clearance).
-5. Build: py tools/vehicle/build_vehicle.py <vehicle.json> <build_dir> [--zip out.zip] [--pristine <install name>]  (materials, paint, decals, exhaust, LODs: ctr-vehicle-materials-lod; rig: ctr-vehicle-rig).
-6. Validate: py tools/vehicle/validate_build.py <vehicle.json> <build_dir> --json <out>; lab renders: ctr-vehicle-lab.
-7. Install only with the user's go-ahead and the game closed: ctr-install-restore (py tools/ctr.py --json install <zip> --name <name>).
+2. A paint, sticker, wheel, or a whole own body without an external car: needs the paint and wheel engine project (pwctl), which is not published; say so to the user. What both share: knowledge/kart_looks.md.
+3. Intake: ctr-vehicle-source-intake (licence, audit, import, components rules). A protected/scrambled source stops here: ask for another model.
+4. Native reference (once per kart): py tools/vehicle/native_kart.py <KartKey> work/vehiclelab/native/<key> --wheels <set>; kart_motion.py; driver_envelope.py work/vehiclelab/native/drivers <drivers> --meshes; locate.py <key>.
+5. Fit: ctr-vehicle-fit (scale, rider height, wheels, steering wheel, driver clearance).
+6. Build: py tools/vehicle/build_vehicle.py <vehicle.json> <build_dir> [--zip out.zip] [--pristine <install name>]  (materials, paint, decals, exhaust, LODs: ctr-vehicle-materials-lod; rig: ctr-vehicle-rig).
+7. Validate: py tools/vehicle/validate_build.py <vehicle.json> <build_dir> --json <out>; lab renders: ctr-vehicle-lab.
+8. Install only with the user's go-ahead and the game closed: ctr-install-restore (py tools/ctr.py --json install <zip> --name <name>).
 
 ## Output and validation
 build_dir with lod*.igz, kart.hka, atlas PNGs, build_report.json; validate_build ok=true; lab stills/motion; a zip when asked.

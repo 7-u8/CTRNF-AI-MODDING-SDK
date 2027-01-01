@@ -4,7 +4,7 @@ py tools/vehicle/lab.py <vehicle.json> <build_dir> <out_dir> <scenario> [--frame
 scenarios: still_ab | turntable | drivers | paints | lods | wheels | motion:<clip>[+<clip>...] | suite (the 20 A/B motion clips)
 Everything is OFFLINE (Blender, serialized files decoded back); nothing here ran in the game.
 
-Posing: kart bone world matrices from the hka (ctrskin Anims, local tracks over the reference pose), linear blend skinning with
+Posing: kart bone world matrices from the hka (native Anims, local tracks over the reference pose), linear blend skinning with
 the inverse binds read back from the BUILT LOD files (so the render checks the serialized data, not the builder's arrays).
 Wheels: native wheel models on Bone_*WheelE. Drivers: posed idle mesh (driver_envelope --meshes) carried by Bone_Rider.
 """
@@ -32,7 +32,7 @@ WHEELS = {'LF': 'Bone_L_02_FrontWheelE', 'RF': 'Bone_R_02_FrontWheelE', 'LR': 'B
 # ---------------------------------------------------------------- rig
 class Rig:
     def __init__(self, hka_bytes):
-        from ctrskin.gamepreview import Anims
+        from ctrsdk.native.gamepreview import Anims
         self.a = Anims(hka_bytes)
 
     def world(self, layers):
@@ -223,8 +223,7 @@ def main():
     nat = (base / cfg['native']).resolve()
     ddir = (base / cfg['drivers_dir']).resolve()
     key = cfg['kart_key']
-    from ctrsdk.config import load as load_cfg, use_skinmaker
-    use_skinmaker()
+    from ctrsdk.config import load as load_cfg
     blender = load_cfg()['blender']
     a.out.mkdir(parents=True, exist_ok=True)
     work = a.out / '_work'

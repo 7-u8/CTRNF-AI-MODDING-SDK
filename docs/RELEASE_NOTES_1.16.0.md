@@ -76,6 +76,8 @@ The largest update so far. The public version was 1.9.0; this release brings eve
 - Knowledge: particle time, limits and birth shapes; how a stopped effect ends; which nested effects start; what a bolt point's rotation, scale, flips and offsets do; colour per bolt point.
 
 ## Rust integration
+*As it was at 1.16.0. Since 1.25.0 the engine has its own public repository and the SDK needs it to build (`setup/SETUP.md`).*
+
 The Rust Character Engine is a **separate project. It is not in this repository and not published.** The SDK works without it.
 - `ctr.py init --ctrchar <exe>` connects it, and `hka_spline.encode` then uses its clip encoder.
 - Its 141 commands are listed in `knowledge/registry/engine_commands.json`; skills name the current ones.

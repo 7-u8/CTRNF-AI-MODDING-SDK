@@ -1,6 +1,6 @@
 # Showcase
 
-Every picture here says what it is. **In the game** means a player's own screenshot of the running game. **Offline render** means a Blender picture made from the character's own files: it shows the model, not proof of the look in the game.
+Every picture here says what it is. No picture of the running game is published; where a text says **in the game**, a player saw it there. **Offline render** means a Blender picture made from the character's own files: it shows the model, not proof of the look in the game.
 **Computed** means a chart or drawing made from data. Nothing is retouched beyond cropping, scaling and labels.
 
 [Original characters](#original-characters) · [Materials](#materials) · [Skeleton and motion](#skeleton-and-motion) · [Particles](#particles) · [Character Atlas](#character-atlas) · [Tools at work](#tools-at-work) · [Engine diagrams](#engine-diagrams) · [Sources](#where-the-pictures-come-from)
@@ -12,13 +12,7 @@ The characters themselves are not part of the repository.
 ### VOLTRIX
 A glitch creature of loose shards with an animated face, on the slot of Baby Cortex, in four outfits.
 
-![VOLTRIX on the select screen](images/voltrix_ingame.webp)
-
-**In the game**, select screen. A race and the sound have not been reported.
-
-![VOLTRIX offline and in the game](images/voltrix_offline_vs_ingame.webp)
-
-**Offline render** beside a **screenshot from the game**. Shape and colours agree; the pose and the moving face are from different moments.
+Seen **in the game** on the select screen, by its player; a race and the sound have not been reported. Shape and colours agreed with the offline render. Screenshots of the game are not published.
 
 ![VOLTRIX select motion](images/voltrix_offline.webp)
 
@@ -46,9 +40,7 @@ KHEPRAX and KUROBOSHI were built before 1.11.0 corrected how bones are joined, a
 
 ## Materials
 
-![Metal squares, glow steps and full glow](images/material_tests_ingame.webp)
-
-**In the game**: test materials on native drivers. Squares with known metal values, glow from weak to strong, and full glow. From such tests come the rules for metal and glow in `knowledge/character_rules.md`.
+Test materials on native drivers, seen **in the game** (screenshots not published): squares with known metal values, glow from weak to strong, and full glow. From such tests come the rules for metal and glow in `knowledge/character_rules.md`.
 
 ![Tone curve and test colours](images/material_tone_curve.png)
 
@@ -56,7 +48,7 @@ KHEPRAX and KUROBOSHI were built before 1.11.0 corrected how bones are joined, a
 
 ![Four kinds of moving materials](images/animated_materials.webp)
 
-**Computed, a schematic**: the four movements that can be written into a material (`ctrchar render anim-add`, separate engine), shown on a pattern drawn for this page. Not a picture from the game, and not yet confirmed there for a mod.
+**Computed, a schematic**: the four movements that can be written into a material (`ctrchar render anim-add`), shown on a pattern drawn for this page. Not a picture from the game, and not yet confirmed there for a mod.
 
 ## Skeleton and motion
 
@@ -96,7 +88,7 @@ KHEPRAX and KUROBOSHI were built before 1.11.0 corrected how bones are joined, a
 }
 ```
 
-### The same mod in the Rust engine (separate project)
+### The same mod in the character engine
 `ctrchar atlas validate KHEPRAX.zip`, shortened:
 
 ```text
@@ -107,7 +99,7 @@ verdict   PASS WITH WARNINGS
 note      offline checks only; PASS is not proof the game accepts it
 ```
 
-### A calculation of the shading (separate project)
+### A calculation of the shading
 `ctrchar render screen 128,40,40 gloss=20 light=7` answers what a colour becomes on the screen: `[233, 115, 115]`. A dark red turns light under strong light, which is why colour maps are converted.
 
 ## Engine diagrams
@@ -124,9 +116,8 @@ note      offline checks only; PASS is not proof the game accepts it
 
 | Picture | Source |
 |---|---|
-| `voltrix_ingame`, `material_tests_ingame`, right half of `voltrix_offline_vs_ingame` | screenshots taken by the player; cropped and labelled |
 | `banner`, `kheprax_*`, `kuroboshi_*`, `voltrix_offline` | Blender renders of original characters made with this SDK. A plain grey kart is visible in some of them for scale |
 | all diagrams and charts, `animated_materials` | `docs/make_figures.py`, from the registry files of this repository |
 | `ctr_sim_timeline`, `ctr_sim_skeleton`, `particles` | the same script, from output of the Rust engine project on made-up assets |
 
-Crash Team Racing Nitro-Fueled and its characters belong to their owners. The screenshots document how mods look in it.
+Crash Team Racing Nitro-Fueled and its characters belong to their owners. 

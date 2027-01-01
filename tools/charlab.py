@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from ctrsdk import config  # noqa: E402
+from ctrsdk import config, gate  # noqa: E402
 
 PY = sys.executable
 NATIVE = ROOT / 'tools' / 'charlab' / 'native'
@@ -74,13 +74,12 @@ def load_project(arg):
 def env_for(profile):
     cfg = config.load()
     e = dict(os.environ)
-    e.update(CTRSDK_ROOT=str(ROOT), PYTHONDONTWRITEBYTECODE='1')
+    e.update(CTRSDK_ROOT=str(ROOT), PYTHONDONTWRITEBYTECODE='1', CTR_SDK_DIR=str(ROOT))
     game = profile.get('game') or cfg.get('game_dir')
-    sm = profile.get('skinmaker') or cfg.get('skinmaker_dir')
-    if not game or not sm:
-        out(dict(error='game_dir / skinmaker_dir missing: set them in profile.json or run tools/ctr.py init'), 2)
-    e['CTRSDK_GAME'] = str(game)
-    e['CTRSDK_SKINMAKER'] = str(sm)
+    if not game:
+        out(dict(error='game_dir missing: set it in profile.json or run tools/ctr.py init'), 2)
+    config.engine(cfg)
+    e['CTRSDK_GAME'] = e['CTR_GAME_DIR'] = str(game)
     e['CTRSDK_BACKUPS'] = str(profile.get('backups') or cfg.get('backups_dir'))
     e.update({k: str(v) for k, v in profile.get('params', {}).items()})
     return e
@@ -94,12 +93,16 @@ def input_hash(project, profile, env):
     for rel in SDK_INPUTS:
         if (ROOT / rel).exists():
             h.update(sha(ROOT / rel).encode())
+    for f in [*sorted((ROOT / 'ctrsdk/native').glob('*.py')), Path(config.engine())]:         # what writes the files
+        h.update(sha(f).encode())
     h.update(json.dumps([profile.get('params', {}), profile.get('args', [])], sort_keys=True).encode())
     return h.hexdigest()
 
 
 def cmd_build(a):
     project, prof = load_project(a.project)
+    if a.allow_errors:
+        gate.allow()
     env = env_for(prof)
     outdir = project / 'out'
     outdir.mkdir(exist_ok=True)
@@ -116,6 +119,11 @@ def cmd_build(a):
     tail = log.read_text(encoding='utf-8', errors='replace').splitlines()[-6:]
     if rc:
         out(dict(status='failed', rc=rc, log=str(log), tail=tail), 1)
+    try:
+        gate.enforce(zname, env['CTRSDK_GAME'])      # also for a profile whose own script writes the zip
+    except SystemExit as e:
+        zname.replace(zname.with_name(zname.stem + '.rejected.zip'))
+        out(dict(status='failed', error=str(e), zip=str(zname.with_name(zname.stem + '.rejected.zip'))), 1)
     ver, pl = payloads(zname)
     res = dict(status='built', zip=str(zname), version=ver, input_hash=ih, payloads=pl)
     stamp.write_text(json.dumps(res, indent=1))
@@ -233,7 +241,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest='cmd', required=True)
     s = sp.add_parser('status'); s.set_defaults(f=cmd_status)
-    s = sp.add_parser('build'); s.add_argument('project'); s.add_argument('--force', action='store_true'); s.set_defaults(f=cmd_build)
+    s = sp.add_parser('build'); s.add_argument('project'); s.add_argument('--force', action='store_true'); s.add_argument('--allow-errors', action='store_true'); s.set_defaults(f=cmd_build)
     s = sp.add_parser('compare'); s.add_argument('a'); s.add_argument('b'); s.set_defaults(f=cmd_compare)
     s = sp.add_parser('baseline'); s.add_argument('zip'); s.add_argument('--name', default='heimerdinger_v301'); s.set_defaults(f=cmd_baseline)
     s = sp.add_parser('checkpoint'); s.add_argument('action', choices=['save', 'list']); s.add_argument('name', nargs='?'); s.add_argument('zip', nargs='?'); s.set_defaults(f=cmd_checkpoint)

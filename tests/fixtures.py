@@ -47,13 +47,13 @@ def make_fsb5(pcm, rate_index=9, name='line'):
 
 
 def make_mod(path, ops):
-    """ops: [(archive, asset, original_bytes, new_bytes)]"""
+    """ops: [(archive, asset, original_bytes, new_bytes)]; asset '' = the whole archive"""
     with zipfile.ZipFile(path, 'w') as z:
         rows = []
         for i, (a, asset, orig, new) in enumerate(ops):
             pl = 'assets/%d.bin' % i
             z.writestr(pl, new)
-            rows.append(dict(kind='archive_asset', archive=a, asset=asset, payload=pl, original_sha256=sha256(orig), patched_sha256=sha256(new)))
+            rows.append(dict(kind='archive_asset' if asset else 'archive_file', archive=a, asset=asset, payload=pl, original_sha256=sha256(orig), patched_sha256=sha256(new)))
         z.writestr('mod.json', json.dumps(dict(schemaVersion=2, id='test', name='test', operations=rows)))
     return path
 

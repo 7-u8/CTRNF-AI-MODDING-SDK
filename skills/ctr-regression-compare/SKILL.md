@@ -15,13 +15,14 @@ description: Prove a build matches (or deliberately differs from) a known packag
 5. `build` is incremental: the input hash covers the project files, parameters and the SDK files that affect output; a stale result cannot be reused.
 
 ## Output and validation
+The hashes below were made with Skin Maker (SDK before 1.21). The Rust writer stores other tangents, skin boxes and icon pixels, so a build of today is not byte-equal: compare decoded positions, UVs, weights and textures, or make a new baseline.
 `identical: true` or the list of differing assets. Expected relationships (proven): V2.0.0 rebuild == approved V2; V3.0.1 rebuild == approved V3.0.1; V2 vs V3.0.1 differ only in `…Outfit_Default_Skins.pak` and `…_Cutscene.pak`.
 
 ## Failure and recovery
-Different hashes with the same inputs = SDK drift (check `charlab.py status` → `sdk_codex_patch`, Skin Maker version 1.23.4) or changed originals (build reads `CTRSDK_BACKUPS`, not the installed paks).
+Different hashes with the same inputs = SDK drift (the engine's `ctrchar.exe` or `ctrsdk/` changed) or changed originals (build reads `CTRSDK_BACKUPS`, not the installed paks).
 
 ## References
 `knowledge/benchmarks/heimerdinger_v301.json`, `knowledge/codex_methodology.md`.
 
 ## Regression of the generic pipeline
-`tests/test_charlab.py` rebuilds nothing but compares `work/charlab/heimerdinger_generic/out/*.zip` to `knowledge/benchmarks/heimerdinger_v301.json` (skipped if not built). Run after ANY change to `charfit.py`, `charface.py`, `kit.py` or `pipeline/build.py`: `py tools/charlab.py build work/charlab/heimerdinger_generic --force` then `py tools/charlab.py baseline <zip>` must say `identical: true`.
+`tests/test_charlab.py` rebuilds nothing but checks the asset list of `work/charlab/heimerdinger_generic/out/*.zip` against `knowledge/benchmarks/heimerdinger_v301.json` (skipped if not built). Run after ANY change to `charfit.py`, `charface.py`, `kit.py` or `pipeline/build.py`: `py tools/charlab.py build work/charlab/heimerdinger_generic --force` then `py tools/charlab.py baseline <zip>`. It must list the same assets. The bytes differ from V3.0.1 since SDK 1.21.0 (own model, texture and icon writers): compare your build with one made just before your change.

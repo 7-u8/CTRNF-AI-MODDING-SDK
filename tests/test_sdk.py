@@ -102,6 +102,28 @@ class TestInstall(Game):
         with Pak(self.arc / 'update.pak') as p:
             self.assertEqual(p.get('textures/a.igz').read(), b'1' * 10)              # untouched by the refused install
 
+    def test_whole_archive(self):
+        """kartcrash.pak gets new files: the archive is replaced as a whole and comes back byte for byte"""
+        p, quiet = self.arc / 'kartcrash.pak', lambda *a: None
+        old, new = F.make_pak([('vfx/a.igz', b'a' * 50)]), F.make_pak([('vfx/a.igz', b'a' * 50), ('vfx/b.igz', b'b' * 50)])
+        p.write_bytes(old)
+        m = self.mod('m.zip', [('kartcrash.pak', '', old, new), ('update.pak', 'textures/b.igz', b'b' * 10, b'2' * 20)])
+        self.assertTrue(modzip.validate(m)['ok'])
+        self.assertEqual(install.plan(m, self.arc, self.bk, 'm')['conflicts'], 0)
+        install.install(m, self.arc, self.bk, 'm', log=quiet)
+        install.install(m, self.arc, self.bk, 'm', log=quiet)          # idempotent
+        self.assertEqual(p.read_bytes(), new)
+        self.assertEqual(install.status(self.arc, self.bk, 'm')['counts'], {'ours': 2})
+        install.restore(self.arc, self.bk, 'm', log=quiet)
+        self.assertEqual(p.read_bytes(), old)
+        self.assertEqual(install.status(self.arc, self.bk, 'm')['counts'], {'original': 2})
+        # somebody else changed the file: nothing is written
+        p.write_bytes(F.make_pak([('vfx/other.igz', b'o')]))
+        with self.assertRaises(install.InstallError):
+            install.install(m, self.arc, self.bk, 'n', log=quiet)
+        with self.assertRaises(modzip.ModError):
+            modzip.read(self.mod('bad.zip', [('update.pak', '', old, new)]))
+
     def test_restore_after_truncation(self):
         """an old-style .bin undo truncates the pak: our original bytes are gone from the file, restore rewrites them"""
         p = self.arc / 'update.pak'

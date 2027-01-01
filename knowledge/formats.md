@@ -60,7 +60,7 @@ A slop of 0 hides most files without an error.
 - Material files: `igShaderConstantValueBool` value at object +24, constant-name pointer at +16 [file+game, Gin round 3]
   (`sm.py materials`, `material-flag`).
 
-## Textures  [ctrsdk/texture.py + tools/texture.py; Skin Maker texcodec] — [file], [game] for BC1/BC5 colour+normal
+## Textures  [ctrsdk/texture.py + tools/texture.py; ctrsdk/native/texcodec.py] — [file], [game] for BC1/BC5 colour+normal
 
 BC1 (colour, height), BC3 (colour+alpha, composite, UI), BC5 (normal), RGBA8 (small default maps, some track paks). The `EXID` fixup names the
 format: 0xf8313483 BC1, 0xf0b976cf BC3, 0x7d081e6a BC5, 0x9b54fb48 RGBA8 (10,812 native textures checked; no BC4, and the executable knows no BC7: a BC7 texture cannot load). Do not guess it from the size.
@@ -70,16 +70,15 @@ Our decode equals Skin Maker's (0.0 difference); re-encode keeps size, mean abs 
 All driver textures are uploaded as plain numbers (no sRGB format); the shader squares the colour map itself [code]. Composite `_g` (half-res, BC1/BC3): R = light through the back (0 skin/cloth, ~30 hair), G = smoothness (gloss), B = metal; table below.
 RGBA8 track textures are read as BGRA [game, Penny Jungle].
 
-## Skinned model (`*_lodN_stripped.igz`)  [Skin Maker ctrskin.model + ctrsdk/skinmaker/kit.build_lod] — [file+game]
+## Skinned model (`*_lodN_stripped.igz`)  [ctrsdk/native/model.py + ctrsdk/skinmaker/kit.build_lod] — [file+game]
 
 - Draws: one material each, own bone palette (indices into the skeleton); stride per material (Body/Eyes/Outfit 60 bytes,
   Fur/HairBase/HairCards 72 bytes with an extra float UV) [file, Gin round 8].
 - draw +64 = material handle; the handle index is the position of the material name in THIS file's EXNM list and differs per LOD [file].
 - Index/vertex counts are stored twice (vb +0x0c and +0x60, ib +0x0c and +0x58) [file, CJ].
 - Inverse bind matrices per skinned bone; `kit.shift_inverse_bind` re-anchors bones (face rig) [game, Goku].
-- Multi-material builds: `kit.build_lod` patches Skin Maker's build_lod at run time (asserts the exact source lines, fails loudly on
-  another Skin Maker version) [game, Goku/Gojo V2].
-- Skin Maker's chunking (in build_lod) sorts triangles by bone rank and cuts at 25 bones: cuts land inside connected islands (each cut
+- Multi-material builds: `kit.build_lod` takes several host draws; seen in game with Goku and Gojo V2, which the older Skin Maker writer built [game].
+- Skin Maker's chunking (builds before SDK 1.21) sorted triangles by bone rank and cuts at 25 bones: cuts land inside connected islands (each cut
   vertex is written twice: 202 duplicates ≈ 12 KB on a 9k-vertex LOD0) and, when draws or palette slots run out, bones are MERGED
   into parents without an error (report key `fusiones`) [file, Rudeus]. Always assert `fusiones == 0`.
   `drawpack.build_lod_islands` replaces the chunker: islands kept whole, caller-defined triangle groups never share a

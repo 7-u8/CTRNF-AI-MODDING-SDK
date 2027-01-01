@@ -17,8 +17,12 @@ def carrier_locals(M, bind, parents, unit=39.3701, held=None):
     without it a hand on the wheel is off by whatever that parent differs (KHEPRAX: 16 units in reverse_turn_partial, whose layer has no right clavicle)"""
     from scipy.spatial.transform import Rotation
     W = np.asarray(M, float) @ np.asarray(bind, float)
-    if not (np.linalg.det(W[..., :3, :3]) > 0).all():
-        raise ValueError('mirrored or collapsed bone: a clip cannot store it')
+    R = W[..., :3, :3]
+    det = np.linalg.det(R)
+    hidden = np.abs(det) < 1e-15                      # native clips hide props and teeth with a scale of 0
+    if (det[~hidden] < 0).any():
+        raise ValueError('mirrored bone: a clip cannot store it')
+    R[hidden] = np.eye(3) * 1e-4
     if held:
         for i, p in enumerate(parents):                              # parents come before children
             if i in held: W[:, i] = held[i] if p is None or p < 0 else hkmath.compose(W[:, p], held[i])

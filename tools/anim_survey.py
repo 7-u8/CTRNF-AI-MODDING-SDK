@@ -10,9 +10,7 @@ import argparse, json, re, sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from ctrsdk.config import use_skinmaker
-use_skinmaker()
-from ctrskin.gamepreview import Anims  # noqa: E402
+from ctrsdk.native.gamepreview import Anims  # noqa: E402
 
 MAIN = r'Root|Pelvis|Spine\d|Neck|neckB|Head$|Clavicle|UpperArm|Forearm|Hand$|Thigh|Calf|Foot|Toe0|lid|brow|mouth|jaw|chin|cheek|nasal|zygo|obic|_eye|muzzle|Teeth|Tongue|nose|headBtm|headTop|headMid|Thumb|Index|Middle|Pinky'
 

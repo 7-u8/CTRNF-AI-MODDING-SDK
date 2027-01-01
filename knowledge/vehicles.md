@@ -19,12 +19,12 @@ Nothing in this file has been seen in game yet: the strongest level is **[file]*
 | Rig/animation | `anims/karts/kartspeed.hka`, 57 clips; FrontB/BackB flex up to ~68 deg vs Base in collisions/jumps; TopExaust chains under Base, ExaustFvx child of TopExaustD (boost/exhaust FX) | [file] |
 | Rider | Bone_Rider bind (-17.81, 0, 36.5); hands target Bone_StearingWheelB (21.46, 0.02, 58.36) | [file] |
 
-Frame: x forward, y left, z up, game units (~cm).
+Frame: x forward, y left, z up, game units (1 unit = 1 inch = 2.54 cm; corrected in 1.23.0).
 
 ## 2. What a body replacement writes
 
 Only: the 4 body LODs (every copy), the kart hka (attachment bones only), the 4 body textures. Never stats, physics, collision,
-audio, wheels, characterdata. Each LOD must be <= its native bytes. Install via `tools/ctr.py install --name` only. [file]
+audio, wheels, characterdata. Each LOD must be <= its native bytes (a safe rule of this pipeline; the engine's own limit is the 18 MB pool of the kart, `kart_looks.md`). Install via `tools/ctr.py install --name` only. [file]
 
 ## 3. Pipeline (generic; `skills/ctr-vehicle-master`)
 

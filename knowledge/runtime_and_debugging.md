@@ -15,7 +15,7 @@ This SDK does not include executable patches. Entitlement/ownership bypasses are
 - Screenshot the host window with PrintWindow (flag 2): works while it is covered; CopyFromScreen captures whatever is on top.
 - Never kill or restart the user's game yourself: ask them to close it before installs, and to restart to see a new build.
 - A watcher that saves a capture every few seconds during the user's next race gave the most useful evidence (Goku/V2 rounds).
-- Offline preview: render the built LOD posed with the donor's hka (Skin Maker gamepreview / own simulator) before installing;
+- Offline preview: render the built LOD posed with the donor's hka (`ctrchar view`, or `ctrsdk/native/gamepreview.py`) before installing;
   a native reference Blender scene from the donor's own LODs (vertices matched game skinning < 0.004) is the best comparison.
 
 ## Live memory (read only) [file]

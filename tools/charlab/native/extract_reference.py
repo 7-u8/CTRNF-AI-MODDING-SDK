@@ -287,7 +287,6 @@ def candidate(lab, path, tag, donor='babycrash', lod=1):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--game', required=True, type=Path)
-    cli.add_argument('--skinmaker', required=True, type=Path)
     cli.add_argument('--package', type=Path, help='legacy: the approved package shown as tag v2 (optional)')
     cli.add_argument('--out', required=True, type=Path)
     cli.add_argument('--candidate', type=Path)
@@ -300,15 +299,15 @@ def main():
     args = cli.parse_args()
     if b'CUSA13795' not in (args.game / 'sce_sys/param.sfo').read_bytes() or b'01.21' not in (args.game / 'sce_sys/param.sfo').read_bytes():
         raise ValueError('Expected USA CUSA13795 01.21')
-    sys.path.insert(0, str(args.skinmaker))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
     global Texture, Anims, ctr_pak, hkx, _trs, material_textures, StaticModel
-    from ctrskin import hkx
-    from ctrskin.archives import GameIndex
-    from ctrskin.gamepreview import Anims, _trs
-    from ctrskin.igzfile import ctr_pak
-    from ctrskin.materials import material_textures
-    from ctrskin.model import Model, ModelError
-    from ctrskin.texcodec import Texture
+    from ctrsdk import pak as ctr_pak
+    from ctrsdk.native import hkx
+    from ctrsdk.native.archives import GameIndex
+    from ctrsdk.native.gamepreview import Anims, _trs
+    from ctrsdk.native.materials import material_textures
+    from ctrsdk.native.model import Model, ModelError
+    from ctrsdk.native.texcodec import Texture
 
     class StaticModel(Model):
         def _bones(self):

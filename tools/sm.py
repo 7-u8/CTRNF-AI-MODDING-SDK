@@ -1,4 +1,4 @@
-"""Skin Maker–backed tools (need CTR NF Skin Maker 1.23.x configured: py tools/ctr.py init --skinmaker <dir>).
+"""Tools that build changes to a driver (they need the character engine: py tools/ctr.py init --ctrchar <exe>).
 Every command READS the game and WRITES only a new mod zip (install it with tools/ctr.py install --name ...).
 
   py tools/sm.py donor <driver>                              outfits, LODs, draws, skeleton, bind joints, arm angle, clips, Bone_Root scale
@@ -12,6 +12,7 @@ Every command READS the game and WRITES only a new mod zip (install it with tool
   py tools/sm.py pack <driver> <out.zip> "<entry path>[#n]=<file>" ...   files made by any other tool (ctrchar, Blender scripts) -> one mod zip, every copy
                                                              of each entry; without =<file> it lists the copies. #n = one group of equal copies
 Options: --json (always JSON), --pristine <install name,...> read entries as they were before those SDK installs.
+A build that fails `ctrchar atlas validate` writes no zip (exit 1); --allow-errors overrides, loudly.
 """
 import argparse
 import json
@@ -33,12 +34,11 @@ def game(a):
 
 
 def index(a):
-    config.use_skinmaker()
     from ctrsdk.skinmaker import packkit
     if a.pristine:
         packkit.GAME = str(game(a))
         packkit.pristine(*a.pristine.split(','))
-    from ctrskin.archives import GameIndex
+    from ctrsdk.native.archives import GameIndex
     return GameIndex(str(game(a)), log=lambda *x: None)
 
 
@@ -116,7 +116,7 @@ def cmd_voice_build(a):
 
 def cmd_texture_info(a):
     ix = index(a)
-    from ctrskin.texcodec import Texture
+    from ctrsdk.native.texcodec import Texture
     ix.open_nested(r'^archives/driver%s' % a.driver.lower())
     out = []
     for p, L in sorted(ix.search(r'^textures/(colormap|normalmap|composite[^,]*),.*%s' % a.driver.lower()).items()):
@@ -208,6 +208,7 @@ def main():
     ap.add_argument('--game')
     ap.add_argument('--json', action='store_true')
     ap.add_argument('--pristine')
+    ap.add_argument('--allow-errors', action='store_true')
     sp = ap.add_subparsers(dest='cmd', required=True)
     s = sp.add_parser('donor'); s.add_argument('driver'); s.set_defaults(f=cmd_donor)
     s = sp.add_parser('materials'); s.add_argument('driver'); s.add_argument('regex', nargs='?'); s.set_defaults(f=cmd_materials)
@@ -222,7 +223,11 @@ def main():
         sub.add_argument('--json', action='store_true', default=argparse.SUPPRESS)
         sub.add_argument('--game', default=argparse.SUPPRESS)
         sub.add_argument('--pristine', default=argparse.SUPPRESS)
+        sub.add_argument('--allow-errors', action='store_true', default=argparse.SUPPRESS)
     a = ap.parse_args()
+    if a.allow_errors:
+        from ctrsdk import gate
+        gate.allow()
     try:
         a.f(a)
     except (OSError, ValueError) as e:

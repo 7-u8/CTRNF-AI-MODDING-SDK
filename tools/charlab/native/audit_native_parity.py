@@ -138,16 +138,15 @@ def measure_lod(raw, Model, reference, poses):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--sdk', required=True, type=Path)
-    cli.add_argument('--skinmaker', required=True, type=Path)
     cli.add_argument('--baseline', required=True, type=Path)
     cli.add_argument('--game', required=True, type=Path)
     cli.add_argument('--trial', type=Path)
     cli.add_argument('--output', required=True, type=Path)
     args = cli.parse_args()
-    sys.path[:0] = [str(args.sdk), str(args.skinmaker)]
+    sys.path.insert(0, str(args.sdk))
     from ctrsdk.pak import Pak
-    from ctrskin.model import Model
-    from ctrskin.gamepreview import Anims
+    from ctrsdk.native.model import Model
+    from ctrsdk.native.gamepreview import Anims
 
     approved_path = args.baseline / 'Heimerdinger_V3_Motion_Candidate.zip'
     manifest, outer, inner = payloads(approved_path, Pak)

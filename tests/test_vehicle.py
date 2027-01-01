@@ -82,7 +82,7 @@ def _game_ok():
 
 
 @pytest.mark.skipif(not (ROOT / 'work/vehiclelab/native/kartspeed/kartspeed_lod1.npz').exists() or not _game_ok(),
-                    reason='needs the native Roadster dump and a readable game')
+                    reason='developer data: needs the native Roadster dump and a readable game')
 def test_roadster_native_roundtrip(tmp_path):
     cfg = ROOT / 'work/vehiclelab/roadster_roundtrip/config/vehicle.json'
     r = subprocess.run([sys.executable, str(ROOT / 'tools/vehicle/build_vehicle.py'), str(cfg), str(tmp_path / 'b')], capture_output=True, text=True)

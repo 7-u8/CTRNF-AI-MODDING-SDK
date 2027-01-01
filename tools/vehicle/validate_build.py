@@ -2,7 +2,7 @@
 
 py tools/vehicle/validate_build.py <vehicle.json> <build_dir> [--roundtrip] [--json out.json]
 
-Decodes every built lod{n}.igz with the game-format reader (ctrskin Model, not the builder's own arrays) and checks:
+Decodes every built lod{n}.igz with the game-format reader (native Model, not the builder's own arrays) and checks:
   models    decode, same skeleton (names, parents, bind poses) as native, bytes <= native, finite data, triangle indices in
             range, skin weights sum to 1 over existing bones, draw materials are native materials
   hka       kart.hka decodes, same clip names, only the planned bones (and nothing else) differ, at the planned amounts
@@ -66,7 +66,7 @@ def compare(built, native, tol=2e-3):
 
 
 def check_model(built, native, fails):
-    from ctrskin.model import Model
+    from ctrsdk.native.model import Model
     mb, mn = Model(built), Model(native)
     r = {'bytes': len(built), 'native_bytes': len(native), 'verts': sum(d['nv'] for d in mb.draws),
          'tris': sum(len(d['triangles']) for d in mb.draws), 'draws': [d['material'] for d in mb.draws]}

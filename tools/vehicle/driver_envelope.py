@@ -26,8 +26,8 @@ POSES = {'idle': ('race_driver_idle', 0.0), 'steer_right': ('race_driver_turn_pa
 
 def layered_world(a, layers):
     """World matrices after applying clips' LOCAL tracks in order over the reference pose (partial clips layer over idle)."""
-    from ctrskin import hkx
-    from ctrskin.gamepreview import _trs
+    from ctrsdk.native import hkx
+    from ctrsdk.native.gamepreview import _trs
     sk = a.sk
     idx = {n: i for i, n in enumerate(sk['bones'])}
     loc = [_trs(*r[:3]) for r in sk['ref']]
@@ -40,7 +40,7 @@ def layered_world(a, layers):
 
 
 def driver_mesh(ix, key):
-    from ctrskin.model import Model
+    from ctrsdk.native.model import Model
     hits = ix.search(r'^actors_stripped/drivers/(driver)?%s_lod1_stripped\.igz$' % re.escape(key))
     if not hits:
         return None
@@ -74,8 +74,8 @@ def posed(m, world):
 def colour_maps(ix, raw, m, out, key):
     """{material: png path} of each draw's colour map (lab renders only)."""
     from PIL import Image
-    from ctrskin.materials import material_textures
-    from ctrskin.texcodec import Texture
+    from ctrsdk.native.materials import material_textures
+    from ctrsdk.native.texcodec import Texture
     res = {}
     for name in sorted(set(m.material_files.values())):
         hits = ix.search(r'^materialinstances/.*/' + re.escape(name.casefold()) + r'(?:,[^/]*)?\.igz$')
@@ -116,7 +116,7 @@ def main(out, keys):
     meshes = '--meshes' in keys
     keys = [k for k in keys if k != '--meshes']
     ix = vg.index(nested=r'^archives/driver(?:%s)(?:\.pak|_outfit_default)' % '|'.join(map(re.escape, keys)))
-    from ctrskin.gamepreview import Anims
+    from ctrsdk.native.gamepreview import Anims
     rep = {}
     for key in keys:
         got = driver_mesh(ix, key)

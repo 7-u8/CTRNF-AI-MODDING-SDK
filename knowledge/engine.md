@@ -2,8 +2,8 @@
 
 Read this when you want to know how the game *behaves* (not only how a file is laid out), which engine command answers a question, or whether a fact is safe to build on.
 
-**What it is.** `CTRNF-CHARACTER-ENGINE` is a separate, local Rust workspace: 14 crates, 141 commands in one program (`ctrchar`). It is **optional and not published**; the SDK works without it.
-It never starts the game, and it writes only files you name. Set it up with `py tools/ctr.py --json init --ctrchar <exe>`.
+**What it is.** `CTRNF-CHARACTER-ENGINE` is a separate Rust workspace in its own repository: 15 crates, 156 commands in one program (`ctrchar`). The SDK needs it (version range in `compat.json`) to build anything; archives, validation, install and restore work without it.
+It never starts the game, and it writes only files you name. Set it up as `setup/SETUP.md` says.
 **Its results are here**: `registry/engine_findings.json` holds every finding, one per line, with its level and the SDK file that explains the topic. `grep "p9.m.res" knowledge/registry/engine_findings.json` is cheaper than any new reverse engineering.
 
 ## Five kinds of proof, strongest first for the question they answer
@@ -30,6 +30,7 @@ It never starts the game, and it writes only files you name. Set it up with `py 
 | Standard shading, tangents, normal maps, view-angle colours, alpha clip | `ctrchar view`, `ctrchar render screen` | [exec] within 0.0005 of the display range | local lights, screen-space reflections, fog, bloom, fur shells |
 | Depth, blending, culling, samplers, moving textures | `ctrchar render state` | [exec] | |
 | Drawing order of parts and passes | `ctrchar view` | [code] | |
+| Spring, look-at, twist, formulas, followers and events in the driver graph | `ctrchar anim posemod`, `ctrchar anim simulate` | laws and the whole chain [exec]; the graph it writes [file] | whether the game loads it |
 | Particles: 54 operators, births, curves, long shapes, sub-effects, start, stop, visibility | `ctrchar render vfx-sim`, `ctrchar render timeline` | [exec] 526 emitters, 137 whole effects | physics shapes, the pool limit, moving bolts in `vfx-sim` |
 | Which slot plays, channel order, group limits, ducking | `ctrchar audio chain`, `ctrchar audio voice` | [exec]; volume, cooldown and chance [code] | the mixer's effects, how it sounds |
 | Memory pool of a racer | `ctrchar runtime heap`, `ctrchar runtime grid` | [exec] same addresses as the engine's allocator | objects the game creates after loading |
@@ -79,7 +80,8 @@ The common cause: a preview built on the same wrong rule as the builder agrees w
 ## Limits to design within
 
 25 bones per draw; 230 bones per driver rig (not checked by the game: more damages memory); 8 weights per vertex summing to 255; 65,535 vertices per draw; 26 MiB per racer for driver, outfit and audio packages; one player voice at a time;
-128 sounds, 64 mixed; colour of a living particle at most 1; BC1, BC3, BC5 or RGBA8 textures; no morph targets, runtime cloth, springs, head tracking or inverse kinematics on any driver; no light on a character outside effects.
+128 sounds, 64 mixed; colour of a living particle at most 1; BC1, BC3, BC5 or RGBA8 textures; no driver file uses morph targets, runtime cloth, springs, head tracking or inverse kinematics.
+The executable has code for some of these: `unused_engine_parts.md`.
 
 ## Open: only the running game can answer
 
@@ -87,7 +89,7 @@ Nobody has reported these yet. Say "unknown" and do not build a character that d
 - **Size:** a `.hka`, model, texture or voice group above native size; more than 25 bones in a draw; a bone added to model and rig.
 - **Files written by the Rust tools:** a model from `geom import`; clips from `anim encode`; materials from `render material-add`, `render material-clone` and `render anim-add`; an edited hurt effect; a grown effect or timeline file.
 - **Looks:** tint and sorting of glass; how strong each glow step is and whether it lights the kart; normal maps after the tangent fix; white blotches at gloss 60 and more; characters built with the scale rule of 1.11.0 beside older ones.
-- **Behaviour:** the voice line dropped behind a long one; an endless effect on a driver during a race; the memory really used; what the game shows after a file failed to load; which menu screen loads which detail level; who draws the podium events.
+- **Behaviour:** the voice line dropped behind a long one; an endless effect on a driver during a race (one is built: `p10.m.film`); a texture above 2048 x 2048; a sound of a minute and a half; the memory really used; what the game shows after a file failed to load; which menu screen loads which detail level; who draws the podium events.
 
 ## Where to look: topic -> file -> findings
 
@@ -103,7 +105,11 @@ Nobody has reported these yet. Say "unknown" and do not build a character that d
 | Voices, mixer, language | `audio.md` | `a4.voice`, `a4.bank`, `a4.sample`, `a4.lang`, `p5.a3`, `p8.a3.audio`, `p9.a3.audio`, `p9.m.snd`, `p9.m.sound`, `a4.engine`, `a4.event`, `a4.catalog`, `a4.perf` |
 | Names, pictures, roster | `architecture.md` | `a4.ui`, `a4.loc`, `p6.m`, `p9.m.roster`, `runtime.data`, `a4.vsc`, `a5.key`, `p5.m`, `p9.m.entity`, `p9.m.wheel`, `p9.m.faction` |
 | Loading, memory, sharing, frame order | `architecture.md` | `a5.life`, `a5.pool`, `p6.a1`, `p8.a3.mem`, `p9.a3.mem`, `p9.m.res`, `p9.m.frame`, `runtime.limits`, `runtime.exe`, `a3.lod` |
+| A film with sound as a racer, new files in a pak, room before installing | `../examples/film_surface/REBUILD.md`, `character_rules.md` 7 | `p10.m` |
 | The engine rebuilt and joined | this file | `p9.m.sim`, `p9.a2.exec` |
+| Writing game files without Skin Maker | `native_tools.md` | `p14.m` |
+| What the engine can do and no driver uses | `unused_engine_parts.md` | `p11.m`, `p11.b`, `p11.l`, `p11.s`, `p12.s`, `p13.s` |
 | Seen in the game | `lessons/engine_groups.md` | `m.g1`, `m.g2`, `m.lab`, `a3.lab` |
+| karts, paint, wheels, tint and fade of a whole racer, shared effect limits | `kart_looks.md` | `pw.` |
 
 After the engine changed: `py tools/engine_sync.py <engine folder>` writes both registry files again, and `py -m pytest -q tests` finds texts that name something that is gone.

@@ -38,8 +38,8 @@ def euler_xyz(m):
 
 
 def bake(raw, names, parents, G, fps=30):
-    from ctrskin import hkx
-    from ctrskin.gamepreview import Anims, _trs
+    from ctrsdk.native import hkx
+    from ctrsdk.native.gamepreview import Anims, _trs
     a = Anims(raw)
     sk = a.sk
     idx = {n: i for i, n in enumerate(sk['bones'])}
@@ -102,7 +102,7 @@ def main():
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     ix = vg.index(nested=r'kart')
-    from ctrskin.model import Model
+    from ctrsdk.native.model import Model
     key = a.key.lower()
     m = Model(ix.find(f'actors/karts/{key}/{key}_lod{a.lod}.igz')[0].read())
     names = [b['name'] for b in m.bones]

@@ -1,13 +1,13 @@
 """[SDK] Origin: ctr_skinkit/packkit.py. Status: produced the installed Goku v5-v8 and Gojo V2 v2-v6 zips (USA 1.21, seen in game).
-Shared build steps: palette-ramp atlas, LOD building, textures, icons, zip (same format as the Skin Maker's mods)."""
+Shared build steps: palette-ramp atlas, LOD building, textures, icons, zip."""
 import re
 import numpy as np
 from ctrsdk.config import load as _load_cfg, use_skinmaker
-use_skinmaker()                    # ctrskin = CTR NF Skin Maker 1.23.x (GPL-2), installed by the user
-from ctrskin import builder, icons  # noqa: E402
-from ctrskin.texcodec import Texture  # noqa: E402
+from ctrsdk.native import icons
+from ctrsdk.native.texcodec import Texture
 from ctrsdk.pak import archives_dir as _arcs  # noqa: E402
 from . import kit  # noqa: E402
+use_skinmaker()          # older build scripts import `ctrskin.*` after this module; the names lead to ctrsdk.native
 _CFG = _load_cfg()
 GAME = str(_arcs(_CFG['game_dir'])) if _CFG.get('game_dir') else None      # from `ctr.py init --game` / CTRSDK_GAME
 AUTHOR = 'ctrsdk-user'
@@ -107,6 +107,8 @@ def put_texture_locations(locations, replacements, image=None, const=None):
         image = np.asarray(image)
         if image.dtype != np.uint8:
             raise TypeError('texture image must be uint8. Convert linear values with to_srgb8() before encoding')
+        if image.ndim == 3 and image.shape[2] == 3:                # a picture without alpha is opaque
+            image = np.dstack([image, np.full(image.shape[:2], 255, np.uint8)])
     first = None
     encoded = {}
     for location in locations:
@@ -142,7 +144,9 @@ def material_bool(data, material, constant, value):
 
 
 def zip_mod(index, repl, out, key, label, name, desc, version='1.0.0'):
-    builder.package(index, repl, out, dict(key=key, label=label), name, version, AUTHOR, print, description=desc)
+    from ctrsdk.native.package import build
+    ops = build(index, repl, out, key, name, version, AUTHOR, desc, _CFG['backups_dir'])
+    print('  %s: %d entries for %s' % (out, len(ops), label))
 
 
 def warn_installed(driver, given=''):
@@ -158,17 +162,5 @@ def warn_installed(driver, given=''):
 
 def pristine(*names):
     """builds read the game as it was before these installs (their backups), whatever is installed now"""
-    import json
-    from pathlib import Path
-    from ctrskin.archives import ctr_pak
-    bk = {}
-    for n in names:
-        d = Path(_CFG['backups_dir']) / n                      # the SDK installer's named backups (tools/ctr.py install --name)
-        if (d / 'manifest.json').exists():
-            for k, m in json.loads((d / 'manifest.json').read_text())['entries'].items(): bk[tuple(k.split('|', 1))] = d / m['original_file']
-    real = ctr_pak.Pak.extract
-
-    def extract(self, e, *a, **k):
-        f = bk.get((Path(self.path).name, e.path)) if Path(self.path).parent == Path(GAME) else None
-        return f.read_bytes() if f else real(self, e, *a, **k)
-    ctr_pak.Pak.extract = extract
+    from ctrsdk.native.archives import use_originals
+    use_originals(_CFG['backups_dir'], names)                    # the SDK installer's named backups (tools/ctr.py install --name)

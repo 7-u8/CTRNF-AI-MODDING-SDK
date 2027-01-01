@@ -1,4 +1,4 @@
-"""Game access shared by the vehicle tools: Skin Maker's GameIndex with kart paks opened, and kart animation inventory."""
+"""Game access shared by the vehicle tools: the GameIndex with kart paks opened, and kart animation inventory."""
 from pathlib import Path
 
 from .. import config
@@ -7,8 +7,7 @@ from .. import config
 def index(game=None, nested=r'kart'):
     """GameIndex over the configured (or given) USA 1.21 game, with nested paks matching `nested` opened."""
     cfg = config.load()
-    config.use_skinmaker(cfg)
-    from ctrskin.archives import GameIndex
+    from ..native.archives import GameIndex
     game = Path(game or config.require(cfg, 'game_dir', 'py tools/ctr.py init --game <dir>'))
     sfo = (game / 'sce_sys' / 'param.sfo').read_bytes()
     if b'CUSA13795' not in sfo or b'01.21' not in sfo:
@@ -21,7 +20,7 @@ def index(game=None, nested=r'kart'):
 
 def clip_inventory(raw):
     """Clips of a kart .hka with duration/frames and the skeleton (bones, parents, reference pose in game units)."""
-    from ctrskin.gamepreview import Anims, _trs
+    from ..native.gamepreview import Anims, _trs
     a = Anims(raw)
     clips = []
     for name in a.names:

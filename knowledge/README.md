@@ -28,6 +28,8 @@ Every claim also names its **source** (which project produced it) and the **buil
 |---|---|
 | `architecture.md` | first: how the game stores characters (archives, nested paks, LODs, materials, skins, banks, anims, icons) |
 | `engine.md` | how the game behaves: what the Rust engine rebuilt, how each part is proven, `ctr-sim`, mistakes found and their fixes, limits, open questions, topic -> finding index |
+| `native_tools.md` | building any file: what does the writing since 1.21.0, what differs from older builds, what is proven |
+| `unused_engine_parts.md` | a wish the native drivers never fulfil: hair on springs, a light, an aura, a trail, a sound of its own; what exists in the engine, how to add it, what looks useful and is not |
 | `formats.md` | you touch bytes: IGA pak, IGZ, FSB5, voice bank, hka scale, BC textures, skinned model draw calls, mod zip |
 | `character_rules.md` | you build a character/skin: skeleton, bind pose, weights, face, fingers, proportions, seating, materials, albedo, gloss |
 | `audio.md` | voices: bank events, cooldowns, host samples, distribution rules |
@@ -35,7 +37,9 @@ Every claim also names its **source** (which project produced it) and the **buil
 | `troubleshooting.md` | something looks wrong in game: symptom -> cause -> fix |
 | `failed_approaches.md` | before trying something clever: what already failed and why |
 | `vehicles.md` | kart bodies: native Roadster architecture, external car pipeline, validation, source protection finding |
-| `lessons/*.md` | per project post-mortems (Gintoki, Gojo V1/V2, Goku Black, Yuji, Red Panda, Koala dress, CJ, Baby Crash host, Vader, Rudeus, ASTRO Character Lab, VOLTRIX, KUROBOSHI, Kirito) |
+| `kart_looks.md` | a character meets paint, wheels, kart bodies, tint, shared effect limits or driving numbers |
+| `nitro_maker.md` | an own boost effect from nothing: states, layers, rules, limits |
+| `lessons/*.md` | per project post-mortems (Gintoki, Gojo V1/V2, Goku Black, Yuji, Red Panda, Koala dress, CJ, Baby Crash host, Vader, Rudeus, ASTRO Character Lab, VOLTRIX, KUROBOSHI, Kirito, SSJ3) |
 | `face_channels.md` | a face driven by the mod's own clips: morph channels, translation-bone bake (budget, seeds, symmetric fit), clip tolerances |
 | `lessons/own_proportions.md` | **before any new character**: the default method, what was seen of it in game (VOLTRIX), its pitfalls (KUROBOSHI) and the method that was rejected (Kirito) |
 | `lessons/khepra.md` | rules from an own-design character built end to end: dark colours, normal maps, steering layers, spline edges, glow and glass hosts (offline) |

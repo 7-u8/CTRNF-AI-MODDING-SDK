@@ -1,7 +1,6 @@
 # Workflow: a new character with its own body and its own motion (default method)
 
-`C` = `py tools/ctr.py --json`, `S` = `py tools/sm.py --json`, `B` = `blender -b --factory-startup -P`, `ctrchar` = the engine project's tool (optional, but steps 1, 6 and 9 are much
-faster with it). Commands run from the SDK root; `<work>` is your own folder. **Idea:** the native skeleton only carries your parts. Names, order, parents and inverse binds stay the
+`C` = `py tools/ctr.py --json`, `S` = `py tools/sm.py --json`, `B` = `blender -b --factory-startup -P`, `ctrchar` = the character engine (needed to build; `setup/SETUP.md`). Commands run from the SDK root; `<work>` is your own folder. **Idea:** the native skeleton only carries your parts. Names, order, parents and inverse binds stay the
 driver's; you store `W[b] = M[b] @ NB[b]`, with `M[b]` the motion of your own part and `NB[b]` the native bind of its bone. Your proportions then survive in every clip.
 
 Status: seen in game with VOLTRIX on the select screen, seated in the kart. Races, motion and sound of such a character: no report yet. Every step below ran offline.

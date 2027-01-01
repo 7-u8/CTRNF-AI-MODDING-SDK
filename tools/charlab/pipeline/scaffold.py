@@ -21,8 +21,7 @@ def donor_probe(drv, refresh=False):
         return json.loads(f.read_text(encoding='utf-8'))
     import numpy as np
     from ctrsdk import config
-    config.use_skinmaker()
-    from ctrskin.archives import GameIndex
+    from ctrsdk.native.archives import GameIndex
     from ctrsdk.skinmaker import charfit, kit
     cfg = config.load()
     ix = GameIndex(cfg['game_dir'], log=lambda *a: None)
@@ -84,7 +83,7 @@ def new_project(name, source_dir, donor, tex, icon=None, exclude=(), scale=None,
                                  normal=(keep('normal') or [None])[0]),
                    icons=({'image': Path(icon).name, 'select_slot': None, 'portrait_stem': donor} if icon else None), voice=None,
                    package=dict(key=donor, display=donor, title=name, description=name),
-                   game=config.load().get('game_dir'), skinmaker=config.load().get('skinmaker_dir'))
+                   game=config.load().get('game_dir'))
     (proj / 'rig_map.json').write_text(json.dumps(rm, indent=1), encoding='utf-8')
     (proj / 'profile.json').write_text(json.dumps(profile, indent=1), encoding='utf-8')
     todo = []

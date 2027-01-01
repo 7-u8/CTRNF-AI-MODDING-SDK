@@ -16,6 +16,7 @@
 | hair, cloth, tail | ctr-secondary-motion | `py tools/anim_survey.py <driver.hka>` |
 | colour, gloss, metal, glow, shader | ctr-textures-and-materials | `ctrchar render channels <materials> <material>` |
 | glass, moving patterns, effects | ctr-effects-and-transparency | `ctrchar render vfx <KEY>` |
+| own nitro, boost fire from nothing | ctr-nitro-maker | `pwctl nitro new my/nitro.json` |
 | voices, loudness, pitch | ctr-voice-replacement | `py tools/ctr.py --json voice-plan plan.json` |
 | names, portraits, icons | ctr-names-and-icons | `ctrchar audio ui <KEY>` |
 | too big, memory | ctr-memory-budget | `ctrchar atlas budget <KEY>` |
@@ -70,5 +71,6 @@ Start with `ctr-core-knowledge`. Commands run from the SDK root.
 | [ctr-character-master](ctr-character-master/SKILL.md) | Entry point for building a full CTR:NF character (model + optional voices). Orchestrates the other ctr-* skills and tools/charlab.py. Load this first; load a stage skill only when you reach that stage. |
 | [ctr-donor-selection](ctr-donor-selection/SKILL.md) | Choose which native driver a new character replaces (stature, seat, outfits, secondary bones). Use before any fitting. |
 | [ctr-native-reference-lab](ctr-native-reference-lab/SKILL.md) | Native reference environment - real kart, real drivers, real animation clips extracted once into a cache, measured and rendered side by side with the new character. Use before judging fit, seating, grip or motion. |
+| [ctr-nitro-maker](ctr-nitro-maker/SKILL.md) | Design an original nitro (boost fire, exhaust effect) from nothing, see it move in Blender, turn it into game files with Rust and check it, without reverse engineering. |
 | [ctr-regression-compare](ctr-regression-compare/SKILL.md) | Prove a build matches (or deliberately differs from) a known package without extracting or hashing the 7 GB pak - payload hashes, benchmarks, checkpoints, isolated install tests. |
 | [ctr-secondary-motion](ctr-secondary-motion/SKILL.md) | Hair, ears, moustache, coat and equipment motion - what the game actually plays (keyframed donor secondary bones via skin shares), how to tune it, and the Blender-only spring-damper experiment. |

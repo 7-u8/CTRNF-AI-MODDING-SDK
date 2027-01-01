@@ -8,7 +8,7 @@ units (x forward, y left, z up). M comes in holding the native motion. skel give
 turn(M, f, bone, degrees xyz), which turns a bone and everything below it about its own joint in frame f.
 A character with its own proportions returns a completely new M (knowledge/lessons/own_proportions.md).
 Status: round trip checked offline by decoding. The method was seen in game with VOLTRIX (select screen).
-Time: seconds with ctrchar configured (py tools/ctr.py init --ctrchar <exe>), about 2 minutes without. `level` in the report = the error bound that fitted, in degrees; the worst clip decides whether to quiet unused bones.
+Needs the character engine (py tools/ctr.py init --ctrchar <exe>). `level` in the report = the error bound that fitted, in degrees; the worst clip decides whether to quiet unused bones.
 """
 import argparse
 import importlib.util
@@ -22,10 +22,10 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ctrsdk import hkmath  # noqa: E402
 from ctrsdk.skinmaker import hka_spline, ownrig, packkit, rigcheck  # noqa: E402
-from ctrskin import hkx  # noqa: E402
-from ctrskin.archives import GameIndex  # noqa: E402
-from ctrskin.gamepreview import Anims, _trs  # noqa: E402
-from ctrskin.model import Model  # noqa: E402
+from ctrsdk.native import hkx  # noqa: E402
+from ctrsdk.native.archives import GameIndex  # noqa: E402
+from ctrsdk.native.gamepreview import Anims, _trs  # noqa: E402
+from ctrsdk.native.model import Model  # noqa: E402
 
 
 class Skeleton:

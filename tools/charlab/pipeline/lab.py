@@ -50,8 +50,7 @@ def review(project, zip_path, tag='candidate', donor=None, video=False, force=Fa
     key = _sha(zip_path, NATIVE / 'build_reference.py', NATIVE / 'extract_reference.py') + ':' + tag + ':' + donor + ':lod%d' % lod
     steps = []
     py, blender = sys.executable, cfg['blender']
-    game, sm = cfg['game_dir'], cfg['skinmaker_dir']
-    common = ['--game', game, '--skinmaker', sm, '--out', data]
+    common = ['--game', cfg['game_dir'], '--out', data]
     if not (data / f'{donor}.npz').exists():          # donor not in the cache yet: extract it (read-only on the game)
         _run([py, NATIVE / 'extract_reference.py', *common, '--donors', donor], lab / 'extract_donor.log')
         steps.append('extract_donor:' + donor)

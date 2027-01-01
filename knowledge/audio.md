@@ -23,7 +23,7 @@ Build USA 1.21 (EU same format). Tools: `ctr.py voice-bank | voice-export | voic
 
 - Store each new line ONCE per language in a "host" sample (an existing race sample of that driver); write a few ms of silence into
   every other race sample; repoint every bank slot to the host of the line the plan gives it. Sizes per language group must not
-  exceed native, so choose the highest rate that fits (48/32/24/22.05/16/11.025 kHz). Skin Maker's own voices.apply put a full clip in
+  exceed native, so choose the highest rate that fits (48/32/24/22.05/16/11.025 kHz). Skin Maker's own voice step put a full clip in
   each of 44 samples per language (11 kHz, cut to 46%) and crashed when trimming — not used [no].
 - Replace every bank copy (update2 top level, the outfit audio pak, update.pak's Driver<KEY>.pak) — they differ (41 vs 39 events).
 - Podium lines are separate samples (`podium` in the name): `plan.podium` writes a clip into them.

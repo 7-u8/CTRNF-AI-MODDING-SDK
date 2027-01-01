@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "config/local.json (written by ctr.py init; env vars CTRSDK_GAME, CTRSDK_BACKUPS, CTRSDK_WORK, CTRSDK_SKINMAKER, CTRSDK_BLENDER, CTRSDK_FFMPEG override)",
+ "title": "config/local.json (written by ctr.py init; env vars CTRSDK_GAME, CTRSDK_BACKUPS, CTRSDK_WORK, CTRSDK_BLENDER, CTRSDK_FFMPEG, CTRSDK_CTRCHAR override)",
  "type": "object",
  "properties": {
   "game_dir": {
@@ -21,7 +21,7 @@
     "null"
    ]
   },
-  "skinmaker_dir": {
+  "ctrchar": {
    "type": [
     "string",
     "null"

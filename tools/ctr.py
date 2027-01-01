@@ -1,7 +1,8 @@
 """CTRNF AI MODDING SDK — main command line. Every command prints JSON with --json (default for agents: always pass it).
 
-  py tools/ctr.py doctor                         environment check (python modules, ffmpeg, blender, Skin Maker, config)
-  py tools/ctr.py init --game <dir> [--skinmaker <dir>] [--blender <exe>] [--ctrchar <exe>] [--backups <dir>]
+  py tools/ctr.py doctor                         environment check (python modules, ffmpeg, blender, character engine, data folder, config)
+  py tools/ctr.py init --game <dir> [--blender <exe>] [--ctrchar <exe>] [--backups <dir>] [--setup [--research]]   --setup: then `ctrchar setup`
+  py tools/ctr.py engine [--install <zip> [--sha256 <hex>] | --download]   the engine: what is found, its version, how to get it
   py tools/ctr.py discover [roots...]            find game folders (archives/update.pak)
   py tools/ctr.py identify [--game <dir>]        title id, region, version, changelist, leftovers of older mods
   py tools/ctr.py pak-info <pak>                 header facts
@@ -14,20 +15,22 @@
   py tools/ctr.py voice-export <driver> <out dir> [--lang English]   the driver's lines: native ones as .mp3 (unchanged MPEG), replaced ones as .wav
   py tools/ctr.py voice-plan <plan.json>         check + simulate an event plan {event: [clip ids]}
   py tools/ctr.py mod-validate <mod.zip>
-  py tools/ctr.py install <mod.zip> --name <install name> [--dry-run]
+  py tools/ctr.py install <mod.zip> --name <install name> [--dry-run] [--allow-errors]   a zip that fails validation is refused
   py tools/ctr.py restore --name <install name>
   py tools/ctr.py status --name <install name> | backups | conflicts
 """
 import argparse
 import json
+import os
 import re
+import subprocess
 import sys
 import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from ctrsdk import audio, config, game, install, modzip  # noqa: E402
+from ctrsdk import config, gate, game, install, modzip  # noqa: E402
 from ctrsdk.pak import Pak, PakError, archives_dir  # noqa: E402
 
 OUT_JSON = False
@@ -38,6 +41,12 @@ def emit(obj, text=None):
         print(json.dumps(obj, indent=1, default=str, ensure_ascii=False))
     else:
         print(text if text is not None else json.dumps(obj, indent=1, default=str, ensure_ascii=False))
+
+
+def need_audio():
+    """numpy comes with it: imported only by the voice commands, so that doctor and engine work on a bare Python"""
+    global audio
+    from ctrsdk import audio
 
 
 def arcs(a):
@@ -59,52 +68,185 @@ def open_target(pak_path, nested_rx):
 
 
 # ------------------------------------------------------------------ environment
+PACKAGES = dict(numpy='meshes, clips and textures', scipy='voice resampling', PIL='textures, icons, previews (package: pillow)')
+NEEDS = dict(ffmpeg=('converting voice lines and recording review videos', 'install ffmpeg from ffmpeg.org and put it on PATH, or: py tools/ctr.py init --ffmpeg <exe>'),
+             blender=('importing, fitting and previewing models', 'install Blender from blender.org, then: py tools/ctr.py init --blender <blender.exe>'))
+
+
+def engine_report(cfg):
+    path = config.engine_path(cfg)
+    got = config.engine_version(path) if path else None
+    want = config.compat()
+    problem = config.compat_problem(path) if path else 'no engine found (%s). Get it: %s' % (config.find_engine()[1], config.GET_ENGINE)
+    return dict(path=path, found_in=config.find_engine()[1], version=(got or {}).get('version'), protocol=(got or {}).get('protocol'),
+                needs=dict(engine=want['engine'], protocol=want['protocol']), sdk=config.sdk_version(), compatible=not problem, problem=problem,
+                game_build=(got or {}).get('game_build'), known_game=(got or {}).get('known_eboot'), data=(got or {}).get('data'))
+
+
+def engine_doctor(cfg):
+    """the engine's own checks of the game and the data folder"""
+    config.hand_over(cfg)
+    p = subprocess.run([config.engine_path(cfg), 'doctor'], capture_output=True, text=True, encoding='utf-8', errors='replace', stdin=subprocess.DEVNULL)
+    try:
+        return json.loads(p.stdout)
+    except ValueError:
+        return dict(ok=False, checks=[dict(name='engine', ok=False, needed=True, detail=p.stderr.strip()[-500:], fix='run ctrchar doctor by hand')])
+
+
 def cmd_doctor(a):
     import importlib
     import platform
     cfg = config.load()
     mods = {}
-    for m in ('numpy', 'scipy', 'PIL'):
+    for m in PACKAGES:
         try:
             mods[m] = getattr(importlib.import_module(m), '__version__', 'ok')
         except Exception as e:
             mods[m] = 'MISSING (%s)' % e.__class__.__name__
-    sm = config.skinmaker_path(cfg)
-    rep = dict(python=platform.python_version(), modules=mods, ffmpeg=cfg.get('ffmpeg'), blender=cfg.get('blender'), ctrchar=cfg.get('ctrchar'),
-               skinmaker=str(sm) if sm else None, game_dir=cfg.get('game_dir'), backups_dir=cfg.get('backups_dir'),
+    eng = engine_report(cfg)
+    rep = dict(python=platform.python_version(), modules=mods, ffmpeg=cfg.get('ffmpeg'), blender=cfg.get('blender'), ctrchar=eng['path'], engine=eng,
+               game_dir=cfg.get('game_dir'), backups_dir=cfg.get('backups_dir'),
                config_file=str(config.LOCAL) if config.LOCAL.exists() else None, problems=[])
     if sys.version_info < (3, 10):
         rep['problems'].append('Python 3.10+ needed')
-    rep['problems'] += ['python module %s missing: py -m pip install -r setup/requirements.txt' % k for k, v in mods.items() if v.startswith('MISSING')]
-    if not rep['ffmpeg']:
-        rep['problems'].append('ffmpeg not found (voice conversion): install it and put it on PATH or init --ffmpeg')
-    if not rep['blender']:
-        rep['problems'].append('Blender not found (model work): init --blender <path to blender.exe>')
-    if not sm:
-        rep['problems'].append('Skin Maker not configured: model/texture/icon/voice WRITING tools are disabled (inspection, install, restore still work)')
+    rep['problems'] += ['python module %s missing (%s): py -m pip install -r setup/requirements.txt' % (k, PACKAGES[k]) for k, v in mods.items() if v.startswith('MISSING')]
+    rep['problems'] += ['%s not found (needed for %s): %s' % (k, why, how) for k, (why, how) in NEEDS.items() if not rep[k]]
+    if eng['problem']:
+        rep['problems'].append('character engine: %s. Without it nothing that reads or writes models, clips, textures or sounds works (archives, install, restore still do)' % eng['problem'])
     if not rep['game_dir']:
         rep['problems'].append('no game folder configured: init --game <dir>')
     else:
         g = game.identify(rep['game_dir'])
         rep['game'] = {k: g.get(k) for k in ('title_id', 'region', 'app_ver', 'changelist', 'paks')}
         rep['problems'] += g['warnings']
+    if eng['compatible'] and rep['game_dir']:
+        d = engine_doctor(cfg)
+        rep['data'] = dict(ready=d.get('ok'), checks=d.get('checks'))
+        rep['problems'] += ['%s: %s -> %s' % (c['name'], c['detail'], c['fix']) for c in d.get('checks', []) if not c['ok']]
     emit(rep)
 
 
 def cmd_init(a):
     cfg = config.load()
+    cfg.pop('ctrchar', None)                       # a discovered engine is not pinned; only a named one is saved
+    if config.read_local().get('ctrchar'):
+        cfg['ctrchar'] = config.read_local()['ctrchar']
     if a.game:
         g = game.identify(a.game)
         if not g.get('paks'):
             raise SystemExit('not a game folder: %s (%s)' % (a.game, g['warnings']))
         cfg['game_dir'] = g['game_dir']
-    for k in ('skinmaker', 'blender', 'ffmpeg', 'ctrchar', 'backups'):
+    for k in ('blender', 'ffmpeg', 'ctrchar', 'backups'):
         v = getattr(a, k)
         if v:
-            cfg[{'skinmaker': 'skinmaker_dir', 'backups': 'backups_dir'}.get(k, k)] = str(Path(v).resolve())
-    if a.skinmaker and not config.skinmaker_path(cfg):
-        raise SystemExit('no ctrskin/model.py under %s' % a.skinmaker)
-    emit(dict(saved=str(config.save(cfg)), config=cfg))
+            cfg[{'backups': 'backups_dir'}.get(k, k)] = str(Path(v).resolve())
+    if a.ctrchar and not config.engine_path(cfg):
+        raise SystemExit('no such file: %s' % a.ctrchar)
+    cfg.pop('skinmaker_dir', None)                 # left by SDK versions before 1.21
+    rep = dict(saved=str(config.save(cfg)), config=cfg)
+    if a.setup:
+        cfg = config.load()
+        game_dir = config.require(cfg, 'game_dir', 'init --game <dir> --setup')
+        cmd = [config.engine(cfg), 'setup', '--game-path', game_dir, '--sdk', str(config.SDK_ROOT)] + (['--research'] if a.research else [])
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', stdin=subprocess.DEVNULL) if OUT_JSON else subprocess.run(cmd)
+        rep['setup'] = json.loads(p.stdout) if OUT_JSON and p.stdout.strip() else dict(exit_code=p.returncode, error=(p.stderr or '')[-800:] if OUT_JSON else None)
+        if p.returncode:
+            emit(rep)
+            sys.exit(1)
+    emit(rep)
+
+
+# ------------------------------------------------------------------ getting the engine
+def release_asset():
+    import platform
+    system = dict(Windows='windows', Linux='linux').get(platform.system())
+    if not system or platform.machine().lower() not in ('amd64', 'x86_64'):
+        raise SystemExit('no release build for %s %s: build the engine with `cargo build --release`' % (platform.system(), platform.machine()))
+    return 'ctrchar-%s-x86_64.zip' % system
+
+
+def sum_for(text, name):
+    """the hash of `name` in a SHA256SUMS text"""
+    for line in text.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[1].lstrip('*') == name:
+            return parts[0].lower()
+    return None
+
+
+def install_engine(zip_path, expected):
+    """check the archive, unpack the programs into <SDK>/engine, keep them only when they fit this SDK"""
+    import hashlib
+    import shutil
+    zip_path = Path(zip_path)
+    if not expected:
+        for f in (zip_path.with_name(zip_path.name + '.sha256'), zip_path.with_name('SHA256SUMS')):
+            if f.is_file():
+                t = f.read_text(encoding='utf-8')
+                expected = sum_for(t, zip_path.name) or (t.split()[0].lower() if f.name.endswith('.sha256') and t.split() else None)
+                break
+    if not expected:
+        raise SystemExit('%s: no expected sha256. Put SHA256SUMS (or %s.sha256) of the release beside it, or pass --sha256 <hex>' % (zip_path, zip_path.name))
+    got = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+    if got != expected.lower():
+        raise SystemExit('%s: sha256 is %s, expected %s. Download it again; nothing was installed' % (zip_path, got, expected))
+    target, new = config.SDK_ROOT / 'engine', config.SDK_ROOT / 'engine' / '.new'
+    shutil.rmtree(new, ignore_errors=True)
+    new.mkdir(parents=True)
+    wanted = {'ctrchar', 'ctrchar.exe', 'ctr-lab', 'ctr-lab.exe'}
+    with zipfile.ZipFile(zip_path) as z:
+        for i in z.infolist():
+            name = i.filename.replace('\\', '/').rsplit('/', 1)[-1]          # flat names only: an entry cannot point elsewhere
+            if name in wanted and not i.is_dir():
+                (new / name).write_bytes(z.read(i))
+                (new / name).chmod(0o755)
+    exe = new / config.EXE
+    problem = config.compat_problem(exe) if exe.is_file() else '%s holds no %s' % (zip_path.name, config.EXE)
+    if problem:
+        shutil.rmtree(new, ignore_errors=True)
+        raise SystemExit('not installed: %s' % problem)
+    for f in new.iterdir():
+        f.replace(target / f.name)
+    new.rmdir()
+    return target / config.EXE
+
+
+def download_engine():
+    """SHA256SUMS and this system's zip from the release named in compat.json (or CTRSDK_ENGINE_RELEASES: a mirror, file:// or 127.0.0.1)"""
+    import shutil
+    import tempfile
+    import urllib.request
+    base = os.environ.get('CTRSDK_ENGINE_RELEASES') or config.compat()['releases']
+    if not base.startswith(('https://', 'file:', 'http://127.0.0.1')):
+        raise SystemExit('refused: releases are only taken over https (or file:// and 127.0.0.1): %s' % base)
+    base, name = base.rstrip('/') + '/', release_asset()
+    with tempfile.TemporaryDirectory() as t:
+        for f in ('SHA256SUMS', name):
+            print('downloading %s%s' % (base, f), file=sys.stderr, flush=True)
+            try:
+                with urllib.request.urlopen(base + f, timeout=120) as r, open(Path(t) / f, 'wb') as o:
+                    shutil.copyfileobj(r, o)
+            except OSError as e:
+                raise SystemExit('could not download %s%s: %s. Download the release by hand and run: py tools/ctr.py engine --install <zip>' % (base, f, e))
+        return install_engine(Path(t) / name, sum_for((Path(t) / 'SHA256SUMS').read_text(encoding='utf-8'), name) or 'not listed in SHA256SUMS')
+
+
+def cmd_engine(a):
+    done = None
+    if a.install and a.download:
+        raise SystemExit('--install and --download exclude each other')
+    if a.install:
+        done = install_engine(a.install, a.sha256)
+    elif a.download:
+        done = download_engine()
+    rep = engine_report(config.load())
+    if done:
+        rep['installed'] = str(done)
+        if str(done) != rep['path']:
+            rep['warning'] = 'another engine is found first (%s): unset CTRSDK_CTRCHAR or remove ctrchar from config/local.json to use the installed one' % rep['found_in']
+    if not rep['compatible']:
+        rep['how_to_get_it'] = config.GET_ENGINE
+    emit(rep)
 
 
 def cmd_discover(a):
@@ -237,13 +379,14 @@ def find_bank(A, drv):
     for top, nested, q in driver_containers(A, drv):
         for e in q.find(r'^sounds/banks/characters/char_driv_%s_bank_lv\.igz$' % drv):
             banks.append((top, nested, e.read()))
-    with Pak(A / 'update2.pak') as p:          # a loose copy may also exist at top level of update2 (Skin Maker writes it)
+    with Pak(A / 'update2.pak') as p:          # a loose copy may also exist at top level of update2 (mod builders write it)
         for e in p.find(r'(^|/)char_driv_%s_bank_lv\.igz$' % drv):
             banks.append(('update2.pak', None, e.read()))
     return banks
 
 
 def cmd_voice_bank(a):
+    need_audio()
     A = arcs(a)
     drv = a.driver.lower()
     banks = find_bank(A, drv)
@@ -282,6 +425,7 @@ def cmd_voice_bank(a):
 
 
 def cmd_voice_export(a):
+    need_audio()
     A = arcs(a)
     drv = a.driver.lower()
     out = Path(a.out)
@@ -308,6 +452,7 @@ def cmd_voice_export(a):
 
 
 def cmd_voice_plan(a):
+    need_audio()
     plan = json.loads(Path(a.plan).read_text(encoding='utf-8'))
     ev = plan.get('events', plan)
     emit(dict(analysis=audio.analyse_plan(ev), simulation=audio.simulate_race(ev, n=a.runs)))
@@ -318,16 +463,37 @@ def backups_dir(a):
     return a.backups or config.load()['backups_dir']
 
 
+def engine_checks(a, A):
+    """`ctrchar atlas validate` of the zip; refuses (exit 1) on errors unless --allow-errors. Without an engine: said aloud"""
+    if getattr(a, 'allow_errors', False):
+        gate.allow()
+    if not config.engine_path():
+        print('WARNING: no character engine: only the package itself was checked, not what is in it (py tools/ctr.py engine)', file=sys.stderr)
+        return
+    gate.enforce(a.mod, Path(A).parent)
+
+
 def cmd_mod_validate(a):
     rep = modzip.validate(a.mod)
     if a.game or config.load().get('game_dir'):
         A = arcs(a)
         rep['against_game'] = install.plan(a.mod, A, backups_dir(a), a.name or '__check__')
+        if rep['ok'] and config.engine_path():
+            full = gate.validate(a.mod, Path(A).parent)
+            if full:
+                rep['engine_checks'] = full
+                rep['ok'] = not full['errors']
     emit(rep)
+    if not rep['ok']:
+        sys.exit(1)
 
 
 def cmd_install(a):
     A = arcs(a)
+    rep = modzip.validate(a.mod)
+    if not rep['ok']:
+        raise install.InstallError('%s: mod zip invalid: %s. Check with: py tools/ctr.py --json mod-validate "%s"' % (a.mod, rep['errors'][:5], a.mod))
+    engine_checks(a, A)
     if a.dry_run:
         emit(install.plan(a.mod, A, backups_dir(a), a.name))
         return
@@ -359,8 +525,10 @@ def main(argv=None):
     sp = ap.add_subparsers(dest='cmd', required=True)
     s = sp.add_parser('doctor'); s.set_defaults(f=cmd_doctor)
     s = sp.add_parser('init'); s.set_defaults(f=cmd_init)
-    for k in ('skinmaker', 'blender', 'ffmpeg', 'ctrchar'):
+    s.add_argument('--setup', action='store_true'); s.add_argument('--research', action='store_true')
+    for k in ('blender', 'ffmpeg', 'ctrchar'):
         s.add_argument('--' + k)
+    e = sp.add_parser('engine'); e.add_argument('--install'); e.add_argument('--sha256'); e.add_argument('--download', action='store_true'); e.set_defaults(f=cmd_engine)
     s = sp.add_parser('discover'); s.add_argument('roots', nargs='*'); s.add_argument('--depth', type=int, default=5); s.set_defaults(f=cmd_discover)
     s = sp.add_parser('identify'); s.set_defaults(f=cmd_identify)
     s = sp.add_parser('pak-info'); s.add_argument('pak'); s.set_defaults(f=cmd_pak_info)
@@ -373,7 +541,7 @@ def main(argv=None):
     s = sp.add_parser('voice-export'); s.add_argument('driver'); s.add_argument('out'); s.add_argument('--lang', default='English'); s.set_defaults(f=cmd_voice_export)
     s = sp.add_parser('voice-plan'); s.add_argument('plan'); s.add_argument('--runs', type=int, default=3000); s.set_defaults(f=cmd_voice_plan)
     s = sp.add_parser('mod-validate'); s.add_argument('mod'); s.add_argument('--name'); s.set_defaults(f=cmd_mod_validate)
-    s = sp.add_parser('install'); s.add_argument('mod'); s.add_argument('--name', required=True); s.add_argument('--dry-run', action='store_true'); s.set_defaults(f=cmd_install)
+    s = sp.add_parser('install'); s.add_argument('mod'); s.add_argument('--name', required=True); s.add_argument('--dry-run', action='store_true'); s.add_argument('--allow-errors', action='store_true'); s.set_defaults(f=cmd_install)
     s = sp.add_parser('restore'); s.add_argument('--name', required=True); s.set_defaults(f=cmd_restore)
     s = sp.add_parser('status'); s.add_argument('--name', required=True); s.set_defaults(f=cmd_status)
     s = sp.add_parser('backups'); s.set_defaults(f=cmd_backups)

@@ -8,7 +8,7 @@ Status of the whole chain: every step was used for a character seen in game (Gok
 Expect 2-6 in-game rounds; each earlier character needed them.
 
 ## 0. Setup (once)  — skill ctr-environment-setup
-`C doctor` -> `C init --game <dir> --skinmaker <dir> --blender <exe> --ffmpeg <exe>` -> `py -m pytest -q tests`.
+`C doctor` -> `C init --game <dir> --ctrchar <exe> --blender <exe> --ffmpeg <exe>` -> `py -m pytest -q tests`.
 
 ## 1. Inspect the source  — ctr-model-intake
 ```

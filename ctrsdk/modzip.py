@@ -1,6 +1,7 @@
-"""Mod package format used by the pipeline (same as CTR NF Skin Maker 1.23.x 'OCTR Mod Package 2' archive_asset ops):
+"""Mod package format used by the pipeline ('OCTR Mod Package 2', archive_asset operations):
 mod.zip = mod.json + payload files. mod.json['operations'] = [{kind:'archive_asset', archive:'update.pak',
 asset:'archives/DriverLiz.pak', payload:'payload/…', original_sha256, patched_sha256}, …].
+An archive of its own in archives/ (kartcrash.pak) gets new files as a whole: kind 'archive_file', asset ''.
 original_sha256 is the game's entry AT BUILD TIME: build from pristine entries, or the install will refuse."""
 import json
 import re
@@ -21,12 +22,15 @@ def read(path):
     except KeyError:
         raise ModError('%s: no mod.json' % path)
     ops = meta.get('operations', [])
-    bad = [o.get('kind') for o in ops if o.get('kind') != 'archive_asset']
+    bad = [o.get('kind') for o in ops if (o.get('kind'), not o.get('asset')) not in (('archive_asset', False), ('archive_file', True))]
     if bad:
-        raise ModError('unsupported operation kinds %s (only archive_asset)' % sorted(set(bad)))
+        raise ModError('unsupported operation kinds %s (archive_asset with an entry, archive_file without one)' % sorted(set(bad)))
     for o in ops:                               # the name is joined to the game's archives folder: never let a package point elsewhere
         if not re.fullmatch(r'[\w.-]+\.pak', str(o.get('archive'))):
             raise ModError('not an archive name: %r' % o.get('archive'))
+    whole = [o['archive'].lower() for o in ops if o['kind'] == 'archive_file']
+    if any(re.fullmatch(r'update\d*\.pak', a) or [o['archive'].lower() for o in ops].count(a) > 1 for a in whole):
+        raise ModError('a whole archive is replaced once, and never update.pak: %s' % whole)
     return z, meta, ops
 
 
@@ -53,9 +57,9 @@ def validate(path):
                 rep['errors'].append('payload hash mismatch: %s' % o['payload'])
             else:
                 try:
-                    rep['errors'] += dependency_errors(d, o['asset'])
+                    rep['errors'] += dependency_errors(d, o['asset'] or o['archive'])
                 except (IgzError, PakError) as e:
-                    rep['errors'].append('damaged payload %s: %s' % (o['asset'], e))
+                    rep['errors'].append('damaged payload %s: %s' % (o['asset'] or o['archive'], e))
         except KeyError:
             rep['errors'].append('payload missing: %s' % o.get('payload'))
         key = (o.get('archive'), o.get('asset'))
@@ -70,7 +74,7 @@ def validate(path):
 
 
 def write(path, ops_payloads, name, mod_id, version='1.0.0', description='', extra=None):
-    """ops_payloads: [(archive, asset, original_bytes_sha256, new_bytes)] -> mod zip, schemaVersion 2 like Skin Maker's
+    """ops_payloads: [(archive, asset, original_bytes_sha256, new_bytes)] -> mod zip, schemaVersion 2
     (installable by tools/ctr.py install; the launcher's Mod Library may want more fields, e.g. compatibility)"""
     ops, files = [], []
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:

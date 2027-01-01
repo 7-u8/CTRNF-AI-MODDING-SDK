@@ -3,7 +3,7 @@ anims/ and behaviors/ entries (top-level and nested). Prints class -> number of 
 import os, sys, re, collections
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ctrsdk.skinmaker import packkit
-from ctrskin.archives import GameIndex
+from ctrsdk.native.archives import GameIndex
 ix = GameIndex(packkit.GAME, log=lambda *a: None)
 PAT = re.compile(rb'(hk[a-z]{1,4}[A-Z]\w{3,60}|hcl\w{3,60})')
 PHYS = re.compile(r'Ragdoll|Jiggl|Cloth|^hcl|Constraint|RigidBody|Physics|Spring|Dynamic|PoweredChain|Wind', re.I)

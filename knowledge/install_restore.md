@@ -23,6 +23,9 @@ An update that was cut off (power loss, full disk) can be repeated or restored: 
 **Added paks win.** `update3.pak`, `update4.pak`, ... (mods or experiments; the game does not ship them) load over `update.pak` and `update2.pak`. `install --dry-run` lists files of your mod that such a
 pak hides under `hidden_by` (same path only). Build tools ignore these paks as a source [file: tested; load order: executable].
 
+**An archive of its own on the disk** (`archives/kartcrash.pak` and the other five first karts) gets new files as a whole: operation kind `archive_file`, `asset` empty. The old file is
+saved in the backup and put back byte for byte; `update*.pak` is refused. The launcher's Mod Library does not know this kind: install with `ctr.py` [file: tested].
+
 Two installs touching different entries restore in any order (test `test_two_installs_restore_in_any_order`).
 
 ## Rules

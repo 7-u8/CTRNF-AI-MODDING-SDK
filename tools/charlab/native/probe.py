@@ -5,12 +5,11 @@ from pathlib import Path
 
 arg = argparse.ArgumentParser()
 arg.add_argument('game', type=Path)
-arg.add_argument('skinmaker', type=Path)
 args = arg.parse_args()
-sys.path.insert(0, str(args.skinmaker))
-from ctrskin.archives import GameIndex
-from ctrskin.gamepreview import Anims
-from ctrskin.model import Model
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from ctrsdk.native.archives import GameIndex
+from ctrsdk.native.gamepreview import Anims
+from ctrsdk.native.model import Model
 
 idx = GameIndex(args.game)
 idx.open_nested(r'^archives/driver(?:babycrash|babycoco|babycortex)(?:\.pak|_outfit_default)')

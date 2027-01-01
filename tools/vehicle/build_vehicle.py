@@ -330,7 +330,7 @@ def main():
     b = cfg['build']
     from ctrsdk.skinmaker import packkit, kit
     from ctrsdk.vehicle import game as vg
-    from ctrskin.model import Model
+    from ctrsdk.native.model import Model
     if a.pristine:
         packkit.pristine(a.pristine)
     ix = vg.index(nested=r'^archives/%s\.pak' % cfg['kart_pak'])
@@ -419,8 +419,6 @@ def main():
             stack += [j for j, p in enumerate(parents) if p == i]
 
     hosts = b['host_order']
-    from ctrsdk.skinmaker.native_tangents import install_writer
-    install_writer()
     repl, rep = {}, {'fit': {k: v for k, v in fit.items()}, 'plan': plan_rep, 'local_shifts': local, 'cabin_cut_tris': cut,
                      'cabin_box': box, 'hidden_cull': hidden, 'exhaust_targets': ex_targets, 'tiles': len(tiles), 'decal_rms': {k: v['rms'] for k, v in tr.items()}, 'lods': {}}
     cache = {}

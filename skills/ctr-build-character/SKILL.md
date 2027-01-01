@@ -22,7 +22,7 @@ description: Assemble the full replacement zip: LODs, textures, materials, icons
 4. py tools/ctr.py --json mod-validate mod.zip
 
 ## Output and validation
-mod.zip in Skin Maker format, validated.
+mod.zip, validated.
 
 ## Failure and recovery
 "models are bigger than the originals": decimate more. "weights name bones the donor lacks": fix the map/outfit. Build only from pristine entries.

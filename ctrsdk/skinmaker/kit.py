@@ -1,10 +1,7 @@
 """[SDK] Origin: ctr_skinkit/kit.py (Goku Black over Liz, Gojo V2 over Isabella Motorsport; USA 1.21). Status: both builds seen in game.
 Shared fitting kit: lays a source character (rest pose, own skin or synthetic skin) onto a CTR driver's bind pose.
-Game axes: x forward, y left, z up, units ~ cm. build_lod() patches ctrskin.model.build_lod's source at run time (multi-material
-draws): it asserts the exact source lines it replaces, so another Skin Maker version fails loudly instead of building garbage."""
-import numpy as np, re, sys
-from ctrsdk.config import use_skinmaker
-use_skinmaker()
+Game axes: x forward, y left, z up, units ~ cm. LODs are written by the character engine (`geom.build`)."""
+import numpy as np
 
 
 def ss(t):
@@ -94,7 +91,7 @@ def normals(P, T):
 
 
 def donor(index, nested, lods_rx, biggest=True):
-    from ctrskin.model import Model
+    from ctrsdk.native.model import Model
     index.open_nested(nested)
     locs = index.search(lods_rx)
     models = {p: Model(l[0].read()) for p, l in sorted(locs.items())}
@@ -131,26 +128,21 @@ def smooth_positions_key(P):
 
 # ---------------------------------------------------------------- LOD writer, several materials
 def build_lod(original, mesh, hosts, ref_bones, protect):
-    """ctrskin.model.build_lod run with a material per triangle: mesh['M'] (index into hosts) selects the draw material.
-    Works by chunking each material separately and patching the chunk -> handle assignment."""
-    import types, inspect
-    from ctrskin import model as M
-    src = inspect.getsource(M.build_lod)
-    def rep(a, b, cnt=1):
-        nonlocal src
-        assert src.count(a) == cnt, (a, src.count(a)); src = src.replace(a, b)
-    rep("tri_order = sorted(range(len(T)), key=lambda k: (rank[tb[k][0]], rank[tb[k][-1]]))",
-        "tri_order = sorted(range(len(T)), key=lambda k: (TM[k], rank[tb[k][0]], rank[tb[k][-1]]))")
-    rep("if len(cs) + nb > MAX_BONES_PER_DRAW or", "if (cur and TM[cur[-1]] != TM[k]) or len(cs) + nb > MAX_BONES_PER_DRAW or")
-    # each chunk is written in its own host's vertex format (handle, vf, stride, elements): hosts may differ (e.g. stride 60 skin + 72 hair cards)
-    rep("    for (tris, bset), draw in zip(chunks, order):", "    for (tris, bset), draw in zip(chunks, order):\n        handle, tvf, stride, elements = HOSTFMT[TM[tris[0]]]")
-    rep("    T = np.asarray(mesh['T'], np.int64)\n", "    T = np.asarray(mesh['T'], np.int64)\n    TM = mesh['M']\n    HOSTFMT = []\n    for hn in HOSTS:\n        dd = next((d for d in mdl.draws if d['material'] == hn), None)\n        if dd is None:\n            raise ModelError('no draw with ' + hn)\n        HOSTFMT.append((dd['handle'], dd['vf'], dd['stride'], dd['elements']))\n    limit = min(4 * max(1, sum(1 for e in f[3] if e['usage'] == 6)) for f in HOSTFMT)\n    MIXED = len({(f[2], str(f[3])) for f in HOSTFMT}) > 1\n    if not MIXED:\n        HOSTFMT = [(f[0],) + HOSTFMT[0][1:] for f in HOSTFMT]\n    FIRST_HANDLE = HOSTFMT[min(TM)][0]\n")
-    rep("        wr(d['offset'], 64, '<Q', handle)\n        wr(d['offset'], 96, '<2H', *unpack", "        wr(d['offset'], 64, '<Q', FIRST_HANDLE if MIXED else handle)\n        wr(d['offset'], 96, '<2H', *unpack")
-    rep("d['material'] != host_material", "d['material'] != HOSTS[TM[tris[0]]]")
-    ns = dict(M.__dict__); ns['HOSTS'] = hosts
-    exec(compile(src, 'build_lod_multi', 'exec'), ns)
-    data, rep_ = ns['build_lod'](original, mesh, hosts[0], ref_bones, protect)
-    return widen_skin_box(data, mesh['P']), rep_
+    """`original` (a LOD) rebuilt from `mesh` (P, N, UV, T, W, optional M = host index per triangle) -> (bytes, report).
+    hosts: material names. A weight on a bone this LOD lacks goes to the nearest ancestor (of ref_bones) it has; report['mapped']
+    lists them. No bone is ever merged: a mesh that does not fit the donor's draws and palette is a ModelError, so `protect`
+    (bones that must not be merged) has nothing left to do."""
+    return write_lod(original, mesh, [hosts] if isinstance(hosts, str) else hosts, ref_bones, mesh.get('G'), False, False)
+
+
+def write_lod(original, mesh, hosts, ref_bones, group, relax, one_format):
+    from ctrsdk.native.model import ask, mesh_args
+    names = [b['name'] for b in ref_bones]
+    parents = {b['name']: names[b['parent']] if 0 <= b['parent'] < len(names) else None for b in ref_bones}
+    triangle_material = mesh['M'] if 'M' in mesh else np.zeros(len(mesh['T']), int)
+    args = dict(mesh=mesh_args(mesh, hosts, triangle_material, group), parents=parents, relax=bool(relax), one_format=bool(one_format))
+    report, arrays = ask('geom.build', args, original)
+    return arrays['model'].tobytes(), report
 
 
 def skin_box(old_lo, old_hi, P):
@@ -159,22 +151,10 @@ def skin_box(old_lo, old_hi, P):
     return np.minimum(old_lo, lo - (hi - lo) / 2), np.maximum(old_hi, hi + (hi - lo) / 2)
 
 
-def widen_skin_box(data, P):
-    """The engine hides a driver by the box in CGraphicsSkinInfo (+72 min, +84 max), which ctrskin leaves at the donor's size."""
-    import struct
-    from ctrskin import model as M
-    z = M.Model(data).z; data = bytearray(data)
-    for o in z.objects:
-        if o['type'] == 'CGraphicsSkinInfo':
-            a = z.absolute(o['offset']) + 72; v = struct.unpack_from('<6f', data, a)
-            struct.pack_into('<6f', data, a, *np.concatenate(skin_box(v[:3], v[3:], P)))
-    return bytes(data)
-
-
 # ---------------------------------------------------------------- bigger body on the same animation skeleton
 def idle_rot(ref, hka, clip='race_driver_idle'):
     """{bone: (3x3 rotation bind -> driving idle, idle joint position, bind joint)} in units of the bind pose (the clip's own scale removed)"""
-    from ctrskin.gamepreview import Anims
+    from ctrsdk.native.gamepreview import Anims
     W = Anims(hka).world(clip, 0); G = {b['name']: np.asarray(g, float) for b, g in zip(ref.bones, ref.bind_matrices())}; out = {}
     k = np.linalg.norm(W['Bone_Pelvis'][:3, 0]) / np.linalg.norm(G['Bone_Pelvis'][:3, 0])
     for n in G:
@@ -206,17 +186,10 @@ def knee_shift(H, K, F, f, dh):
 
 
 def shift_inverse_bind(data, edits):
-    """new model bytes with the inverse bind of bone n preceded by a translation edits[n] (IB' = IB @ T)"""
-    import struct
-    from ctrskin.model import Model
-    m = Model(data); out = bytearray(data); done = 0
-    for o in m.z.objects:
-        if o['type'] != 'igSkeleton2': continue
-        start = m.z.absolute(m.rd(o['offset'], 40, '<Q'))
-        for b in m.bones:
-            if b['name'] in edits and b['inverse_bind'] is not None:
-                T = np.eye(4); T[:3, 3] = edits[b['name']]; struct.pack_into('<16f', out, start + b['blend_index'] * 64, *((b['inverse_bind'].T @ T).T).ravel()); done += 1
-    return bytes(out), done
+    """new model bytes with the inverse bind of bone n preceded by a translation edits[n] (IB' = IB @ T), and how many were done"""
+    from ctrsdk.native.model import ask
+    value, arrays = ask('geom.edit_bind', dict(edits={n: [float(x) for x in v] for n, v in edits.items()}), data)
+    return arrays['model'].tobytes(), value['done']
 
 
 def soft_normals(P, N, T, mask, it=8, k=.6):

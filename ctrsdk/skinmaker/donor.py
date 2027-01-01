@@ -1,18 +1,15 @@
 """Facts about a donor driver (the character or outfit being replaced), read from the game: outfits and their LOD files,
 per-LOD draws/materials/vertex budget/bytes, skeleton, bind joints, arm angle, heights, animation clips and the per-clip
 whole-body scale on Bone_Root, facial/finger bones actually skinned. Read only.
-[SDK] New code over ctrskin (Model, Anims, hkx). Numbers are game units (x forward, y left, z up)."""
+[SDK] New code over ctrsdk.native (Model, Anims, hkx). Numbers are game units (x forward, y left, z up)."""
 import re
 
 import numpy as np
 
-from ctrsdk.config import use_skinmaker
-
-use_skinmaker()
-from ctrskin import hkx  # noqa: E402
-from ctrskin.archives import GameIndex  # noqa: E402
-from ctrskin.gamepreview import Anims  # noqa: E402
-from ctrskin.model import Model  # noqa: E402
+from ctrsdk.native import hkx
+from ctrsdk.native.archives import GameIndex
+from ctrsdk.native.gamepreview import Anims
+from ctrsdk.native.model import Model
 
 FACE = re.compile(r'lid|brow|_eye$|mouth|jaw|chin|cheek|nasal|zygo|obic|nose|muzzle', re.I)
 FING = re.compile(r'Thumb|Index|Middle|Pinky', re.I)

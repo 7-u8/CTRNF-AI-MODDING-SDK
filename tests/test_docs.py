@@ -78,7 +78,7 @@ def test_named_functions_exist():
     seen, bad = 0, []
     for p, t in TEXT.items():
         for mod, fn in re.findall(r'(?<![\w/])(\w+)\.([a-z_]\w+)(?=[(`\s,;/])', t):
-            if mod in mods and fn not in ('py', 'md', 'json', 'hka', 'igz', 'npz', 'pak', 'zip'):
+            if mod in mods and fn not in ('py', 'md', 'json', 'hka', 'igz', 'npz', 'pak', 'zip', 'glb'):
                 seen += 1
                 if not re.search(r'(?m)^\s*(?:def|class) %s\b|^%s\s*=|import .*\b%s\b' % (fn, fn, fn), mods[mod]):
                     bad.append(f'{name(p)}: {mod}.{fn}')
@@ -91,11 +91,11 @@ def test_engine_commands_exist():
     for line in json.loads((ROOT / 'knowledge/registry/engine_commands.json').read_text(encoding='utf-8'))['commands']:
         w = line.split()
         have |= {(w[1], s) for s in (w[2] if len(w) > 2 else '').split('|')}
-    groups = {g for g, _ in have if g in ('geom', 'anim', 'render', 'audio', 'runtime', 'atlas')}
+    groups = {g for g, _ in have if g in ('geom', 'anim', 'render', 'audio', 'runtime', 'atlas', 'scout')}
     assert not [f'{name(p)}: {g}' for p, t in TEXT.items() for g in re.findall(r'`ctrchar ([a-z]+)', t) if g not in {h for h, _ in have}]
     seen, bad = 0, []
     for p, t in TEXT.items():
-        for g, subs in re.findall(r'(?:ctrchar |`)(geom|anim|render|audio|runtime|atlas) ([a-z][\w|-]*)', t):
+        for g, subs in re.findall(r'(?:ctrchar |`)(geom|anim|render|audio|runtime|atlas|scout) ([a-z][\w|-]*)', t):
             for s in subs.split('|'):
                 seen += 1
                 if g in groups and (g, s) not in have:
@@ -123,7 +123,7 @@ def test_engine_findings():
         assert '.predict.' not in r['id'] and not re.search(r'[A-Z]:[\\\\/]Users', r['claim']), r['id']
     claims = json.loads((ROOT / 'knowledge/claims.json').read_text(encoding='utf-8'))['claims']
     level = {r['id']: r['level'] for r in rows}
-    rx = r'(?<![\w.])(?:(?:a[1-5]|m)\.[a-z][a-z\d]*\.[a-z\d]+|p[5-9]\.(?:a\d|m)\.[a-z\d]+(?:\.[a-z\d]+)?)(?:\.[a-z\d]+)?(?![\w*])'
+    rx = r'(?<![\w.])(?:(?:a[1-5]|m)\.[a-z][a-z\d_]*\.[a-z\d_]+|p(?:[5-9]|1[0-4])\.(?:a\d|[mbls])\.[a-z\d_]+(?:\.[a-z\d_]+)?|pw\.[a-z]+\.[a-z\d_-]+)(?:\.[a-z\d_-]+)?(?![\w*])'
     named = [(c['id'], i) for c in claims for i in re.findall(rx, c['source'])] + [(name(p), i) for p, t in TEXT.items() for i in re.findall(rx, t)]
     lost = [(w, i) for w, i in named if not any(j == i or j.startswith(i + '.') for j in ids)]
     assert len(named) > 60 and not lost, lost
@@ -131,7 +131,7 @@ def test_engine_findings():
     weak = [c['id'] for c in claims if c['status'] == 'exec' and not any(level.get(i) == 'exec' for i in re.findall(rx, c['source']))]
     assert not weak, weak
     index = TEXT[ROOT / 'knowledge/engine.md'].split('## Where to look')[1]
-    prefixes = re.findall(r'`((?:a[1-5]|p[5-9]|m|runtime)\.[\w.]*)`', index)
+    prefixes = re.findall(r'`((?:a[1-5]|p(?:[5-9]|1[0-4])|m|runtime|pw)\.[\w.]*)`', index)
     assert not [x for x in prefixes if not any(i.startswith(x) for i in ids)]
     assert not [i for i in ids if not any(i.startswith(x) for x in prefixes)], [i for i in ids if not any(i.startswith(x) for x in prefixes)]
 

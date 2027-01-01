@@ -2,7 +2,7 @@
 
 py tools/vehicle/native_kart.py <KartKey e.g. KartSpeed> <out_dir> [--wheels <WheelSetKey>] [--game <dir>] [--strings]
 Body:   actors/karts/<key>/<key>_lodN.igz        Wheels: models/karts/wheels/<set>_wheel(s)_{l,r}_lodN.igz
-Anim:   anims/karts/<key>.hka                    Coordinates: x forward, y left, z up, game units (~cm).
+Anim:   anims/karts/<key>.hka                    Coordinates: x forward, y left, z up, game units (inches).
 """
 import argparse
 import hashlib
@@ -15,26 +15,16 @@ import numpy as np
 
 SDK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SDK))
+from ctrsdk.native.model import Model, ModelError  # noqa: E402
 from ctrsdk.vehicle import game as vg  # noqa: E402
 
 
 def load_model(raw):
     """Skinned or static (wheel) model: static models have no igSkeleton2, every vertex is rigid."""
-    from ctrskin.model import Model, ModelError
-
-    class StaticModel(Model):
-        def _bones(self):
-            try:
-                return super()._bones()
-            except ModelError as exc:
-                if str(exc) != 'El modelo no tiene esqueleto':
-                    raise
-                return []
-    return StaticModel(raw)
+    return Model(raw)
 
 
 def model_record(raw, origin):
-    from ctrskin.model import ModelError
     try:
         m = load_model(raw)
     except ModelError as exc:
@@ -75,7 +65,7 @@ def save_npz(m, path):
 
 
 def strings_of(raw):
-    from ctrskin.igzfile import Igz
+    from ctrsdk.native.igzfile import Igz
     try:
         z = Igz(raw)
         return {'types': sorted({o['type'] for o in z.objects}), 'strings': z.fixups.get('TSTR', [])}

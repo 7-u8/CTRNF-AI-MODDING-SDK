@@ -104,15 +104,10 @@ def test_line_rates_fill_the_group_without_passing_it():
     assert {x[0] for x in o.values()} == {24000}
 
 
-def test_clips_share_room():
-    assert hs._place(dict(a=90, b=40), [[0, 100], [100, 50]]) == dict(a=0, b=100)
-    assert hs._place(dict(a=90, b=60), [[0, 100], [100, 50]]) is None
-
-
 def test_smooth_fit_does_not_ring():
     v = np.zeros((60, 1)); v[30:] = 1
     c = hs.fit_spline(v, 1.0, smooth=.06)[1]; raw = hs.fit_spline(v, 1.0)[1]
-    assert np.ptp(c) < .7 * np.ptp(raw)                                  # an exact fit overshoots to -.79 .. 1.79
+    assert np.ptp(c) < 1.6 and np.ptp(c) < .9 * np.ptp(raw)              # an exact fit through every frame overshoots to -.79 .. 1.79 (range 2.58)
     assert hs.fit_spline(v, 1.0, smooth=.06)[1] is not c
     assert np.allclose(hs.fit_spline(v * 2, 1.0, smooth=.06)[1], 2 * c)
 
@@ -247,11 +242,7 @@ def test_pack_refuses_ambiguous_and_wrong_files(tmp_path):
 
 def test_added_update_paks_are_not_a_build_source(tmp_path):
     """update4.pak of an experiment held 34 edited files that tools read as one more native copy"""
-    from ctrsdk import config
-    if not config.skinmaker_path(config.load()):
-        pytest.skip('needs Skin Maker')
-    config.use_skinmaker()
-    from ctrskin.archives import GameIndex
+    from ctrsdk.native.archives import GameIndex
     from fixtures import make_pak
     for n in ('update.pak', 'update2.pak', 'update4.pak', 'drivercortex.pak'):
         (tmp_path / n).write_bytes(make_pak([('a/shared.igz', n.encode()), ('a/%s.igz' % n[:-4], b'x')]))

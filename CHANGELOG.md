@@ -1,5 +1,97 @@
 # Changelog
 
+## 1.25.0 — 2027-01-01
+First public release together with the character engine 1.0.0. Offline; nothing here was seen in game.
+- **Engine joint:** the SDK finds `ctrchar` by itself, checks its version (`compat.json`), stops on a mismatch; `engine --install <zip>` and, only when asked, `engine --download`.
+- **Setup from your own game:** `init ... --setup` runs `ctrchar setup`; the engine ships no game data.
+- **Whole archives:** `install`, `restore`, `status` and `mod-validate` take `archive_file`: an archive of its own on the disk (`kartcrash.pak`) is replaced as a whole when it gets new files, and put back byte for byte. See `knowledge/install_restore.md`.
+- **Fixed:** `tools/charlab.py build` stopped on every picture without an alpha channel (since 1.21.0); such a picture is now opaque. Hidden props (scale 0) no longer stop `carrier_locals`.
+- **Validation gate:** a build with errors writes no finished zip; `--allow-errors` overrides. A shifted voice pitch is a loud warning.
+- **New example:** `examples/synthetic_character`, a made-up character built by one command; the new user's test of the whole chain.
+- **Documents:** setup guide and skills no longer call the engine private or optional; pages that need the unpublished `pwctl` say so.
+
+## 1.24.0 — 2027-01-01
+Original nitro effects, from the paint and wheel engine project. Offline; nothing was installed and nothing here was seen in game.
+- **New skill:** `ctr-nitro-maker`: an own boost effect from nothing, designed and played in Blender, built and checked by `pwctl nitro`.
+- **Knowledge:** new `knowledge/nitro_maker.md`: what the kart plays in each boost state, what a layer can do, colour rules, limits.
+
+## 1.23.0 — 2026-12-28
+Fixes and facts from the paint and wheel engine project. Offline; nothing was installed and nothing here was seen in game.
+- **Fixed (engine):** `geom import` stores the reference counts the game expects. A written model had too low counts on a few objects until the package builder set them; a model file used without `runtime package` kept them.
+- **Fixed (engine):** `geom import` computes tangents for donor draws that have none; `render tex` takes a height map for BC4 whatever the case of its path; `set_state_color` works on materials with a later command; a damaged TGA header gives an error.
+- **Changed (engine):** `light.radius` of `render vfx-sim` is one number, not three. Archives of the disk read as native files while a mod is installed.
+- **Extended (engine, Rust):** kart graphs load in the simulator, material graft options `home` and `mask`, animation of the second texture matrix and of any four-number constant, `test.sh` runs the suite three programs at a time.
+- **Knowledge:** new `knowledge/kart_looks.md`; 71 findings with the prefix `pw.` in the registry. Corrected: a game unit is an inch, not about a centimetre.
+- **Skills:** `ctr-effects-and-transparency`, `ctr-textures-and-materials`, `ctr-vehicle-master`, `ctr-vehicle-materials-lod`, `ctr-character-engine`.
+
+## 1.22.0 — 2026-12-26
+Lessons and tools from a figure with 50 hair strands and an aura that follows its state. Offline; nothing was installed and nothing here was seen in game.
+- **New command (engine):** `ctrchar anim strands` solves hair, sashes and belts as strands with contacts.
+- **Extended commands (engine):** `anim encode --soft --chain`; `render vfx-sim ... ride=<json>` (moving bolts and camera, second bolt); `render vfx-layout` with one number for each emitter.
+- **Changed (engine):** `anim encode` has two more tolerance levels (2.5 and 4 degrees), so a full file loses less.
+- **Fixed (engine):** `render material-add ... replace` failed on the third material of one file, `render material-clone` on a material that names its own file.
+- **Knowledge:** `knowledge/lessons/ssj3.md`: texture paths shared with the story-scene figure, names of the same length, effect strength from bone scale, one effect on two bones.
+- **Skills:** `ctr-animation`, `ctr-effects-and-transparency`, `ctr-textures-and-materials`.
+
+## 1.21.0 — 2026-12-26
+Skin Maker is not needed any more, from phase 14 of the engine project. Offline; nothing was installed and nothing here was seen in game.
+- **Changed:** all reading and writing of models, clips, textures, icons, materials, voices and mod zips goes through `ctrchar` (`ctrsdk/native/`, `knowledge/native_tools.md`). `ctrchar` is now needed for every build; `--skinmaker` and `skinmaker_dir` are gone.
+- **New command (engine):** `ctrchar serve`.
+- **Changed:** a model that does not fit the donor's draws or matrix slots stops the build; bones are never merged. Tangents and the skin box follow the native rules.
+- **Fixed:** clip tracks are named by their annotation, not by the bone they are bound to; very short curves pass through all their frames.
+- **New tests:** the whole build of a made-up figure, native models, clips, media, packages. No test is skipped for lack of Skin Maker.
+- **Not compatible:** scripts that patched source text of Skin Maker, `kit` or `voice`; the arguments `fit` and `max_cp` of the low-level spline helpers.
+
+## 1.20.0 — 2026-12-26
+Reactions the engine computes itself, from phase 13 of the engine project. Offline; nothing was installed and nothing here was seen in game.
+- **Extended command (engine):** `ctrchar anim posemod` also writes variables, written formulas, followers, timers, ranges and switches into a copy of a driver graph (`var:`, `flag:`, `event:`, `expr:`, `damp:`, `range:`, `timer:`, `when:`). A bend or a look can follow a value the game sends.
+- **Corrected:** a twist can follow the steering, through a formula. 1.19.0 said it could not.
+- **Corrected:** `DriverYawRatio` is only the side of a turn; `TurnBlendWeight` is its strength.
+- **Knowledge:** the whole laws of the engine's springs and look-at, its two-bone hand reach and why a driver cannot use it, the trap of `&&` in formulas (`knowledge/unused_engine_parts.md`).
+- **Changed (engine):** `ctrchar anim simulate` shows what modifiers do to bones, variables and events, and opens graphs that are wrapped at their root.
+- **Skills:** `ctr-secondary-motion`, `ctr-animation`.
+
+## 1.19.0 — 2026-12-25
+Springs, look-at and twist of the engine, from phase 12 of the engine project. Offline; nothing was installed and nothing here was seen in game.
+- **New command (engine):** `ctrchar anim posemod` puts springs, a look-at and twists around a driver graph or around one named state of it. It replaces `ctrchar anim jiggle` of 1.18.0 (`spring:` writes the same objects).
+- **Corrected:** a spring in the graph lags behind the driver's animation, never behind the kart. The choice `space=world` of 1.18.0 gained nothing and is gone.
+- **Corrected:** the game's own head tracking cannot be switched on for a driver by adding data. A fixed target straight ahead works by the engine's own law.
+- **Knowledge:** laws of look-at and twist, run on the engine's own code; which driver clips travel; where the game moves, turns and scales the drawn body (`knowledge/unused_engine_parts.md`).
+- **Changed (engine):** `ctrchar anim simulate` also plays graphs with modifiers.
+
+## 1.18.0 — 2026-12-25
+What the engine has and no driver uses, from phase 11 of the engine project. Offline; nothing was installed and nothing here was seen in game.
+- **New** `knowledge/unused_engine_parts.md`: springs for loose bones, lights, auras, screen looks, trails, own sounds, effects that react to a value; how to add each, what is not known, and what looks useful but does nothing.
+- **New commands (engine):** `ctrchar anim jiggle`, `ctrchar scout census|gap|components|carry|add`. `ctrchar render vfx-layout` also places point light, box light, tint sphere, screen look and physics operators (equal to 895 native emitters).
+- **Corrected:** "no springs or look-at" is true for the driver files, not for the engine. A light component is accepted on a racer, but does not follow it.
+- **Fixed (engine):** `ctrchar atlas validate` reported a native name with a non-English letter as an error.
+
+## 1.17.3 — 2026-12-25
+The film racer's fourth build played and looped in game, still without sound. The fix is built, not heard in game yet.
+- **Corrected:** the soundtrack was not lost while the race loaded; it played in the game's memory. Its events had no `_speakerVolumes`, which every native 2D or stereo event has.
+- **New check:** `ctrchar atlas validate` reports 2D or stereo sound events without `_speakerVolumes` as errors.
+- **New test (engine):** the game's own MP3 decoder against ours.
+
+## 1.17.2 — 2026-12-25
+The film racer's third build played its picture in game, once and without sound. The fix is built, not heard in game yet.
+- **Corrected:** `CLoopingVfxComponentData` starts its effect only once; the loop belongs into the effect (`_loopEnd`).
+- **Knowledge:** an attack sound of an effect is asked for once, at birth, and lost if the game refuses or stops it then. `examples/film_surface` asks again at marks, each from its own second, in a sound group that refuses a second copy.
+
+## 1.17.1 — 2026-12-25
+From a film racer whose first two builds did not play in game: a still picture, then a black surface, both without sound.
+- **Fixed (engine):** every object stores how many pointers go to it. `runtime patch` `add_object` wrote 0, and the game destroyed the new object while it was in use. The count is now written, `runtime package` corrects it in every changed file (also models and voice banks from the Python writers), and `atlas validate` reports counts that are too low.
+- **Fixed (engine):** renaming an object (`ctrchar render vfx-clone name=`, `runtime patch` `rename_string`, every tool on `Igz::set_string`) now also writes the hash stored beside the name. Before, the game kept the object under its old name and every handle to the new one stayed empty, without an error. Mods with renamed effects or materials must be built again.
+- **New check:** `ctrchar atlas validate` and `render vfx-check` report names stored with the hash of another name as errors.
+- Knowledge: a permanent effect component does run on a driver (seen in the memory of the running game); how to read the running game without changing it.
+- `examples/film_surface`: one film for all outfits, no picture of their own; `links.py` follows every reference before installing.
+
+## 1.17.0 — 2026-12-25
+From a film with its soundtrack built as a racer. Offline; not seen in game.
+- **New** `examples/film_surface`: the scripts and what limits the length.
+- Knowledge: one particle as a film screen, permanent effects through a component, storage offsets of effect operators, new files in a driver pak and its package list, MPEG samples of any length, room of a racer before installing.
+- **Corrected:** `VfxStandard` has no factor 0.8; skill `ctr-effects-and-transparency` said no route to a permanent effect is known.
+- Engine commands used: `render sheet`, `render tex-new`, `render vfx-layout`, `runtime budget .. mod=`, `audio sample-set` with .mp3, three new `runtime patch` operations.
+
 ## 1.16.0 — 2026-12-25
 Knowledge synchronised with the engine project, all its phases reviewed. Offline; nothing was installed and nothing here was seen in game.
 - **New evidence tag `exec`:** the game's own function or shader was run beside our copy with equal results. It was mixed with `code` (read, not run) before. `claims.json` now holds 137 claims.

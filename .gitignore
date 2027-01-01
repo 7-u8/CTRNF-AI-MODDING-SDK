@@ -3,3 +3,5 @@ config/local.json
 __pycache__/
 *.pyc
 *.zip
+engine/
+.pytest_cache/

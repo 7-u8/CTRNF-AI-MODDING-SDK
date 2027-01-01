@@ -19,7 +19,7 @@ Never write a pak while the host runs (`pak.is_game_running()` checks the proces
 
 - The game reads `update2.pak` over `update.pak` (newer copies of the same path win). Many character files exist in BOTH:
   the update2 copy is newer (e.g. Liz's voice bank: 41 events in update2, 39 in update.pak's DriverLiz.pak).
-  **Replace every copy** a mod should change; analyse the newest one. Skin Maker's index (`GameIndex`) returns all copies.
+  **Replace every copy** a mod should change; analyse the newest one. `ctrsdk.native.archives.GameIndex` returns all copies.
   Exception seen [file, Rudeus/Small Norm]: the driver .hka exists loose in update2.pak (2,221,056 B, native size) AND nested in
   update.pak's `archives/Driver<KEY>.pak` (2,340,656 B, different bytes — an older build of the file, not a copy). A rebuilt .hka is
   made for one of them; that mod replaced only the update2 copy (the one equal to the previous version, asserted exactly one).
@@ -53,7 +53,7 @@ skeleton, bind joints, arm angle and per-clip Bone_Root scale.
 - Fingers: `Bone_L_Thumb/ThumbB/ThumbC`, `Index*`, `Middle*`, `Pinky*` — **no ring finger**. 24 finger bones skinned natively.
 - Face: ~55 skinned facial bones; NAMES DIFFER per driver (`Bone_C_jaw` on Megumi vs `Bone_jaw` on Tawna). Far LODs (3,4) of some
   drivers (Isabella) have no facial bones at all [file, Gojo V2].
-- Game axes: x forward, y left, z up; units ~cm (driver ~190 tall incl. head/hair; Tawna head joint 170.4 above foot 8.5).
+- Game axes: x forward, y left, z up; units are inches, 2.54 cm (driver ~190 units tall incl. head/hair, so the figures are giants; Tawna head joint 170.4 above foot 8.5).
 - Bind pose arms: **every driver has its own angle**, 0 (Cortex, Krunk, N. Trance: a T-pose) to 75 degrees below horizontal (Spyro), median 35 [file, 60 drivers: `arm_angle_deg` in
   `registry/character_atlas.json`]. Tawna, Isabella, Ami, Liz and Megumi stand at 57. Bring the source's arms to the angle of YOUR donor or the hands miss the wheel [game, Gojo V1/Yuji].
 - The driver mounts on the kart's `Bone_Rider`. Driving clips scale the whole body (Bone_Root static scale): Ami .80, Megumi .85,
@@ -130,7 +130,7 @@ The launcher's Mod Library mods refuse to apply when the target entry is not the
   plays the Positive/Negative lines. Visual scripts: `ctrchar vsc <locator>`.
 - **Clip events:** `behavior_events/Drivers/Driver<KEY>_combat.igz` holds one timeline per clip; each event plays a sound or spawns an effect at a
   `CBoltPoint`, which names a bone. All 130 clips with a timeline are select, podium or cutscene clips; no driving clip has one.
-- **Havok files hold no** ragdoll, cloth, spring, IK or look-at. Face and hair motion are baked tracks. A partial layer masks by its clip's track list.
+- **No driver's Havok file holds** ragdoll, cloth, spring, IK or look-at (the executable has code for springs and look-at: `unused_engine_parts.md`). Face and hair motion are baked tracks. A partial layer masks by its clip's track list.
 - **Saves and online** carry the driver's name and the skin's index, no number of the driver [code].
 - **Lights:** none are attached to characters; the only light class is a point-light operator inside VFX.
 - **Names:** `systemData_{en,fr,mx,pt}.lng` (IGZ files); `ctrchar audio loc-set` writes text of any length.

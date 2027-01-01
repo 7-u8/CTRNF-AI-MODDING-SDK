@@ -59,18 +59,18 @@ class Svg:
 
 
 def overview():
-    s = Svg(1000, 520, 'How the SDK fits together', 'Everything inside the blue frame is in this repository. The orange part is a separate project, optional and not published.')
+    s = Svg(1000, 520, 'How the SDK fits together', 'Everything inside the blue frame is in this repository. The orange part is the separate character engine, needed for building.')
     s.box(30, 96, 200, 74, 'You', ['a model, voices, an idea'], WARN)
     s.box(30, 206, 200, 92, 'AI coding agent', ['reads CLAUDE.md or', 'AGENTS.md in this folder'], WARN)
     s.arrow((130, 170), (130, 206))
     s.frame(262, 88, 480, 330, 'CTRNF AI Modding SDK', SDK)
-    s.box(282, 126, 210, 80, '38 skills, 3 workflows', ['steps, checks, recovery'])
-    s.box(512, 126, 210, 80, 'Knowledge base', ['claims, 445 findings, lessons'])
+    s.box(282, 126, 210, 80, '39 skills, 3 workflows', ['steps, checks, recovery'])
+    s.box(512, 126, 210, 80, 'Knowledge base', ['claims, findings, lessons'])
     s.box(282, 226, 210, 80, 'Tools', ['ctr.py, sm.py, Blender scripts'])
     s.box(512, 226, 210, 80, 'ctrsdk library', ['archives, models, clips, audio'])
     s.box(282, 326, 440, 74, 'One mod zip', ['validated, conflict check, named backup, restore'])
     s.arrow((230, 236), (282, 166)); s.arrow((492, 166), (512, 166)); s.arrow((387, 206), (387, 226)); s.arrow((492, 266), (512, 266)); s.arrow((502, 306), (502, 326))
-    s.box(774, 126, 196, 180, 'ctrchar (Rust)', ['separate engine project', 'deep inspection, exact', 'clip encoder, atlas,', 'previews, ctr-sim', 'optional'], ENG, True)
+    s.box(774, 126, 196, 180, 'ctrchar (Rust)', ['separate engine project', 'deep inspection, exact', 'clip encoder, atlas,', 'previews, ctr-sim', 'needed to build'], ENG, True)
     s.arrow((774, 250), (722, 250), colour=ENG, dash=True)
     s.box(282, 440, 440, 58, 'Your own copy of the game, v1.21', ['only written by ctr.py install and restore'], GAME)
     s.arrow((502, 400), (502, 440))
@@ -170,7 +170,7 @@ def evidence(plt):
     fig, ax = plt.subplots(figsize=(8.6, 3.5))
     for i, (k, t, c) in enumerate(rows):
         ax.barh(i, n[k], color=c, height=.62); ax.text(n[k] + 3, i, f'{n[k]}   {t}', va='center', fontsize=10.5)
-    ax.set_yticks(range(6), [f'[{r[0]}]' for r in rows]); ax.invert_yaxis(); ax.set_xlim(0, 330); ax.set_xticks([]); ax.spines[:].set_visible(False)
+    ax.set_yticks(range(6), [f'[{r[0]}]' for r in rows]); ax.invert_yaxis(); ax.set_xlim(0, 360); ax.set_xticks([]); ax.spines[:].set_visible(False)
     ax.set_title(f'{sum(n.values())} engine findings by kind of proof'); fig.tight_layout(); save(plt, fig, 'evidence.png')
 
 

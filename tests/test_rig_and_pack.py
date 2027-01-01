@@ -1,4 +1,4 @@
-"""Regression tests for defects found on Rudeus over Small Norm v0.1.8 (offline, no game/Skin Maker):
+"""Regression tests for defects found on Rudeus over Small Norm v0.1.8 (offline, no game):
 py -m pytest -q tests   (from the SDK root)"""
 import sys
 import unittest
@@ -128,25 +128,40 @@ def test_both_writers_store_a_box_that_holds_the_body():
     import struct
     import pytest
     from ctrsdk import config
+    from ctrsdk.igz import Igz
     archives = Path(config.load().get('game_dir') or '.', 'archives')
-    if not config.skinmaker_path(config.load()) or not archives.is_dir():
-        pytest.skip('needs Skin Maker and the game')
-    config.use_skinmaker()
-    from ctrskin import model as M
-    from ctrskin.archives import GameIndex
+    if not config.engine_path(config.load()) or not archives.is_dir():
+        pytest.skip('needs the character engine and the game')
+    from ctrsdk.native.archives import GameIndex
+    from ctrsdk.native.model import Model
     from ctrsdk.skinmaker import donor, drawpack, kit, packkit
     ix = GameIndex(str(archives), log=lambda *_: None)
     raw = ix.find(sorted(min(donor.lod_groups(ix, 'crash').values()))[-1])[0].read()   # the smallest detail level
     ix.close()
-    m = M.Model(raw); d = max(m.draws, key=lambda d: d['nv']); n = len(d['triangles'])
+    m = Model(raw); d = max(m.draws, key=lambda d: d['nv']); n = len(d['triangles'])
     P = np.array(d['positions'], float); P[0] = [0, 0, 400]
     mesh = dict(P=P, N=np.array(d['normals'], float), UV=np.array(d['uvs'], float), T=np.array(d['triangles']), M=np.zeros(n, int), G=np.zeros(n, int),
-                W=[{k if isinstance(k, str) else m.bones[k]['name']: v for k, v in s.items()} for s in d['skin']])
+                W=[{k: v / 255 for k, v in s.items()} for s in d['skin']])
     for build in (kit.build_lod, drawpack.build_lod_islands):
-        out = M.Model(build(raw, mesh, [d['material']], m.bones, packkit.PROTECT)[0])
-        q = np.concatenate([np.array(x['positions']) for x in out.draws])
+        out = build(raw, mesh, [d['material']], m.bones, packkit.PROTECT)[0]
+        q = np.concatenate([x['positions'] for x in Model(out).draws])
         assert q[:, 2].max() > 399
-        for o in out.z.objects:
-            if o['type'] == 'CGraphicsSkinInfo':
-                box = np.array(struct.unpack_from('<6f', out.data if hasattr(out, 'data') else out.z.data, out.z.absolute(o['offset']) + 72))
-                assert (q >= box[:3] - 1e-3).all() and (q <= box[3:] + 1e-3).all(), build.__name__
+        z = Igz(out)                                                  # the SDK's own reader
+        o, = [o for o in z.objects if o['type'] == 'CGraphicsSkinInfo']
+        box = np.array(struct.unpack_from('<6f', out, z.abs(o['offset']) + 72))
+        assert (q >= box[:3] - 1e-3).all() and (q <= box[3:] + 1e-3).all(), build.__name__
+
+
+def test_carrier_locals_takes_hidden_bones_and_refuses_mirrors():
+    """native clips scale props to 0 to hide them; only a mirrored bone cannot be stored"""
+    import numpy as np
+    import pytest
+    from ctrsdk.skinmaker.ownrig import carrier_locals
+    bind = np.tile(np.eye(4), (2, 1, 1))
+    M = np.tile(np.eye(4), (1, 2, 1, 1))
+    M[0, 1, :3, :3] = 0
+    t, q, s = carrier_locals(M, bind, [-1, 0])
+    assert np.isfinite(q).all() and np.allclose(s[0, 1], 1e-4)
+    M[0, 1, :3, :3] = np.diag([-1.0, 1, 1])
+    with pytest.raises(ValueError, match='mirrored'):
+        carrier_locals(M, bind, [-1, 0])

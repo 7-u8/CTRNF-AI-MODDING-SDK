@@ -1,24 +1,23 @@
 """[SDK] Island-aware draw packing for skinned LODs (Rudeus over Small Norm v0.1.8, USA 1.21). Status: offline verified (5 LODs
 decoded: geometry bit-identical, every vertex's 8-bit skin equal to the intended weights, 0 merges, byte rules met); not yet seen in game.
 
-Why: ctrskin.model.build_lod sorts triangles by bone rank and cuts the list whenever a draw would exceed MAX_BONES_PER_DRAW (25).
-That cut splits connected mesh islands (every vertex on the cut is written twice, 60-72 B each) and, when draws or palette slots
-run out, it MERGES bones into their parents silently (its report key 'fusiones'). On a 9k-vertex LOD0 that was 202 duplicated
-vertices (~12 KB) and 51 merged bones once a face rig was added.
+Why: a chunker that sorts triangles by bone rank and cuts at MAX_BONES_PER_DRAW (25) splits connected mesh islands (every vertex
+on the cut is written twice, 60-72 B each) and runs out of draws or palette slots early.
 
 plan():  atoms = connected islands, cut only by host material and a caller-given triangle group (e.g. body / hair / face / iris);
          an atom is split only if its own bone set exceeds maxb (then swept along the axis that gives the fewest slots/duplicates);
          atoms of a group are packed into draws (<= maxb bones) by best fit + local search; the combination of per-group draw counts
          with the fewest palette slots that fits (draws, cap) wins. No fit -> raises: a bone is never merged.
-build_lod_islands(): ctrskin's build_lod with its chunking block replaced by plan(), plus kit.build_lod's multi-host draws. It asserts
-         every source line it replaces (another Skin Maker version fails loudly)."""
+build_lod_islands(): the engine's LOD writer (`geom.build`), whose packer is the Rust port of plan(); plan() here is the same
+         rule for scripts that only want the draw partition.
+"""
 import itertools
 import random
 
 import numpy as np
 
 
-class PackError(ValueError):
+class PackError(ValueError):  # the engine's "no fit" arrives as this too
     pass
 
 
@@ -152,30 +151,16 @@ def duplicated_vertices(chunks, Tl):
 
 
 def build_lod_islands(original, mesh, hosts, ref_bones, protect, relax=False, stats=None, one_format=False):
-    """ctrskin build_lod with plan() as its chunker. mesh needs 'M' (host index per triangle) and 'G' (group per triangle).
+    """kit.build_lod with connected islands kept whole and triangle groups mesh['G'] never sharing a draw (relax: they may).
     one_format: every draw gets the first host's vertex format (for hosts whose fur format the new material does not need)."""
-    import inspect
-    from ctrsdk.config import use_skinmaker
-    use_skinmaker()
-    from ctrskin import model as CM
-    from ctrsdk.skinmaker.native_tangents import install_writer
-    install_writer()
-    src = inspect.getsource(CM.build_lod)
-
-    def rep(a, b):
-        nonlocal src
-        assert src.count(a) == 1, (a, src.count(a)); src = src.replace(a, b)
-    i0 = src.index("        tri_order = sorted("); end = "        if cur:\n            chunks.append((cur, cs))\n"; i1 = src.index(end) + len(end)
-    assert src.count("        tri_order = sorted(") == 1 and src.count(end) == 1
-    src = src[:i0] + "        chunks = PLAN(tb, Tl, TM, GRP, rank, MAX_BONES_PER_DRAW, len(order), cap, RELAX, POS, STATS)\n" + src[i1:]
-    rep("        if len(chunks) <= len(order) and used_slots <= cap:\n            break\n",
-        "        if len(chunks) <= len(order) and used_slots <= cap:\n            break\n        raise ModelError('no fit without merging bones')\n")
-    rep("    for (tris, bset), draw in zip(chunks, order):", "    for (tris, bset), draw in zip(chunks, order):\n        handle, tvf, stride, elements = HOSTFMT[TM[tris[0]]]")
-    rep("    T = np.asarray(mesh['T'], np.int64)\n", "    T = np.asarray(mesh['T'], np.int64)\n    TM = mesh['M']\n    GRP = mesh['G']\n    POS = np.asarray(mesh['P'], np.float64)\n    HOSTFMT = []\n    for hn in HOSTS:\n        dd = next((d for d in mdl.draws if d['material'] == hn), None)\n        if dd is None:\n            raise ModelError('no draw with ' + hn)\n        HOSTFMT.append((dd['handle'], dd['vf'], dd['stride'], dd['elements']))\n    limit = min(4 * max(1, sum(1 for e in f[3] if e['usage'] == 6)) for f in HOSTFMT)\n    MIXED = not ONE_FORMAT and len({(f[2], str(f[3])) for f in HOSTFMT}) > 1\n    if not MIXED:\n        HOSTFMT = [(f[0],) + HOSTFMT[0][1:] for f in HOSTFMT]\n    FIRST_HANDLE = HOSTFMT[min(TM)][0]\n")
-    rep("        wr(d['offset'], 64, '<Q', handle)\n        wr(d['offset'], 96, '<2H', *unpack", "        wr(d['offset'], 64, '<Q', FIRST_HANDLE if MIXED else handle)\n        wr(d['offset'], 96, '<2H', *unpack")
-    rep("d['material'] != host_material", "d['material'] != HOSTS[TM[tris[0]]]")
-    ns = dict(CM.__dict__); ns.update(HOSTS=hosts, PLAN=plan, RELAX=relax, ONE_FORMAT=one_format, STATS=stats if stats is not None else {})
-    exec(compile(src, 'build_lod_islands', 'exec'), ns)
-    from ctrsdk.skinmaker.kit import widen_skin_box
-    data, report = ns['build_lod'](original, mesh, hosts[0], ref_bones, protect)
-    return widen_skin_box(data, mesh['P']), report
+    from ctrsdk.native.model import ModelError
+    from ctrsdk.skinmaker.kit import write_lod
+    try:
+        data, report = write_lod(original, mesh, hosts, ref_bones, mesh.get('G'), relax, one_format)
+    except ModelError as e:
+        if 'without merging' in str(e):
+            raise PackError(str(e)) from e
+        raise
+    if stats is not None:
+        stats.update(frontier=report['frontier'], atoms=report['atoms'], split_pieces=report['island_splits'], slots=report['paleta'])
+    return data, report

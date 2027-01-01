@@ -58,7 +58,7 @@ def ctr_bones():
 
 def mapping(source_names):
     src = {norm(n): n for n in source_names}
-    out = {b: b for b in ctr_bones() if b in source_names}       # a model already on a CTR skeleton (e.g. a Skin Maker preview export)
+    out = {b: b for b in ctr_bones() if b in source_names}       # a model already on a CTR skeleton (e.g. an exported game model)
 
     def take(bone, rxs):
         if bone in out:
